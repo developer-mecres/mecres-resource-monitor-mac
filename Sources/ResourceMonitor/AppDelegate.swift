@@ -1,0 +1,498 @@
+// The Mac app. Everything runs on the main actor except the folder watcher,
+// which has its own serial queue and only hands results back. So no state
+// is shared between threads, and Swift's strict concurrency checks enforce it.
+
+import AppKit
+import MonitorCore
+import ServiceManagement
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    nonisolated static let showActivityNote = Notification.Name("com.mecres.ResourceMonitor.showActivity")
+    static let repo = "https://github.com/developer-mecres/mecres-resource-monitor-mac"
+
+    private var cfg = Settings()
+    private var settingsDate: Date?
+    private var toldSaveFailed = false
+    private var needsConsent = false
+    private let sampler = Sampler()
+    private var alerts = AlertEngine()
+    private var spikes = SpikeDetector()
+    private var last: Snapshot?
+    private var pausedUntil: UInt64?
+    private var entries: [Entry] = []
+    private var nextID: UInt64 = 1
+    private var statusItem: NSStatusItem!
+    private let readout = ReadoutPanel()
+    private var activity: ActivityWindow?
+    private var notifier: Notifier!
+    private var watcher: FolderWatcher!
+    private var hotKey: HotKey?
+    private var timer: Timer?
+    private var moveSave: Timer?
+
+    func applicationDidFinishLaunching(_ note: Notification) {
+        cfg = Store.loadSettings()
+        let region = Locale.current.region?.identifier
+        needsConsent = ConsentRules.needsConsent(region: region, timeZone: TimeZone.current.identifier)
+        if needsConsent && cfg.consent == .unknown {
+            let yes = askConsent()
+            cfg.consent = yes ? .granted : .denied
+            cfg.shareData = yes
+        }
+        let saved = Store.save(cfg)
+        toldSaveFailed = !saved
+        settingsDate = Store.settingsModified()
+        syncLoginItem()
+
+        entries = Store.loadActivity(now: nowSecs())
+        nextID = ActivityLog.nextID(entries)
+
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        statusItem.button?.font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+        let menu = NSMenu()
+        menu.delegate = self // Rebuilt each time it opens, so it's always current.
+        statusItem.menu = menu
+
+        notifier = Notifier { [weak self] id in self?.openActivity(select: id) }
+        watcher = FolderWatcher { [weak self] list in
+            Task { @MainActor in
+                for g in list { self?.spikes.record(g) }
+            }
+        }
+        hotKey = HotKey { [weak self] in self?.toggleClickThrough() }
+        readout.view.menuProvider = { [weak self] in self?.buildMenu() ?? NSMenu() }
+
+        let nc = NotificationCenter.default
+        nc.addObserver(self, selector: #selector(screensChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        nc.addObserver(self, selector: #selector(widgetMoved), name: NSWindow.didMoveNotification, object: readout.panel)
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(didWake), name: NSWorkspace.didWakeNotification, object: nil)
+        DistributedNotificationCenter.default().addObserver(self, selector: #selector(showActivityFromOtherCopy),
+                                                            name: AppDelegate.showActivityNote, object: nil)
+        if !saved {
+            notifier.post(title: "Settings can't be saved", body: "The app's data folder can't be written. Changes last until you quit.", entryID: nil)
+        }
+        tick()
+        startTimer()
+    }
+
+    func applicationWillTerminate(_ note: Notification) {
+        watcher?.stop()
+    }
+
+    // MARK: Ticks
+
+    private func startTimer() {
+        timer?.invalidate()
+        let t = Timer(timeInterval: TimeInterval(max(cfg.refreshSecs, 1)), repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tick() }
+        }
+        t.tolerance = 0.2 // Lets macOS batch wakeups, which saves battery.
+        RunLoop.main.add(t, forMode: .common) // Keeps ticking while a menu is open.
+        timer = t
+    }
+
+    private func tick() {
+        reloadIfEdited()
+        let s = sampler.sample()
+        watcher.watch(s.volumes.map(\.id))
+        var fired = alerts.evaluate(s, cfg)
+        fired += spikes.check(s, cfg).map { $0.0 }
+        if !fired.isEmpty {
+            var lastID: UInt64?
+            for a in fired {
+                let e = Entry(id: nextID, alert: a)
+                nextID += 1
+                Store.append(e)
+                entries.insert(e, at: 0)
+                lastID = e.id
+            }
+            if entries.count > ActivityLog.maxEntries { entries.removeLast(entries.count - ActivityLog.maxEntries) }
+            if shouldNotify(cfg, now: s.at, pausedUntil: pausedUntil), let newest = fired.last {
+                let more = fired.count - 1
+                notifier.post(title: newest.title, body: more > 0 ? "And \(more) more. Click to see details." : "Click to see details.", entryID: lastID)
+            }
+            activity?.show(entries)
+        }
+        last = s
+        updateStatusItem()
+        updateReadout()
+    }
+
+    private func nowSecs() -> UInt64 { UInt64(max(Date().timeIntervalSince1970, 0)) }
+
+    /// Picks up hand edits to settings.json. A bad value only resets itself.
+    private func reloadIfEdited() {
+        let d = Store.settingsModified()
+        guard let d, d != settingsDate else { return }
+        settingsDate = d
+        guard let u = Store.settingsURL, let data = try? Data(contentsOf: u) else { return }
+        let new = Settings.fromJSON(data)
+        if new != cfg {
+            let old = cfg
+            cfg = new
+            apply(old)
+        }
+    }
+
+    private func save() {
+        let ok = Store.save(cfg)
+        settingsDate = Store.settingsModified()
+        if !ok && !toldSaveFailed {
+            toldSaveFailed = true
+            notifier.post(title: "Settings can't be saved", body: "The app's data folder can't be written. Changes last until you quit.", entryID: nil)
+        }
+    }
+
+    private func apply(_ old: Settings) {
+        if cfg.refreshSecs != old.refreshSecs { startTimer() }
+        if cfg.startWithOS != old.startWithOS { syncLoginItem() }
+        if cfg.displayMode != old.displayMode { readout.close() }
+        updateStatusItem()
+        updateReadout()
+    }
+
+    private func updateReadout() {
+        readout.apply(cfg, lines: lines())
+    }
+
+    private func lines() -> [ReadoutLine] {
+        guard let s = last else { return [ReadoutLine(text: "Reading...", level: 0)] }
+        let metrics = cfg.displayMode == .sidebar ? cfg.sidebarMetrics : cfg.widgetMetrics
+        var out: [ReadoutLine] = []
+        for m in metrics { out += metricLines(m, s, compact: false) }
+        return out.isEmpty ? [ReadoutLine(text: "No metrics picked", level: 0)] : out
+    }
+
+    private func level(_ v: Double, _ limit: Int, _ on: Bool) -> Int {
+        guard on else { return 0 }
+        if v >= Double(limit) { return 2 }
+        return v >= Double(limit) - 10 ? 1 : 0
+    }
+
+    private func metricLines(_ m: Metric, _ s: Snapshot, compact: Bool) -> [ReadoutLine] {
+        let color = cfg.taskbarColorOnLimit || !compact
+        switch m {
+        case .cpu:
+            return [ReadoutLine(text: "CPU \(Format.percent(s.cpuPercent))", level: level(s.cpuPercent, cfg.cpuLimit, color))]
+        case .ram:
+            let t = compact ? "RAM \(Format.percent(s.memPercent))" : "RAM \(Format.percent(s.memPercent))   \(Format.bytes(s.memFree)) free"
+            return [ReadoutLine(text: t, level: level(s.memPercent, cfg.memLimit, color))]
+        case .net:
+            let t = compact ? "\u{2193}\(Format.mbps(s.netDownBps))" : "Net \u{2193} \(Format.mbps(s.netDownBps))   \u{2191} \(Format.mbps(s.netUpBps))"
+            return [ReadoutLine(text: t, level: 0)]
+        case .disk:
+            if compact {
+                guard let v = s.volumes.max(by: { $0.usedPercent < $1.usedPercent }) else { return [] }
+                return [ReadoutLine(text: "Disk \(Format.percent(v.usedPercent))", level: level(v.usedPercent, cfg.diskLimit, color))]
+            }
+            return s.volumes.map { v in
+                ReadoutLine(text: "\(v.label)  \(Format.percent(v.usedPercent)) used   \(Format.bytes(v.free)) free",
+                            level: level(v.usedPercent, cfg.diskLimit, color))
+            }
+        }
+    }
+
+    private func updateStatusItem() {
+        guard let button = statusItem?.button else { return }
+        let s = last
+        if cfg.displayMode == .taskbar, let s {
+            // Menu bar readout: the one or two numbers the user picked.
+            let parts = cfg.taskbarMetrics.flatMap { metricLines($0, s, compact: true) }
+            let title = NSMutableAttributedString()
+            for (i, p) in parts.enumerated() {
+                if i > 0 { title.append(NSAttributedString(string: "  ")) }
+                var attrs: [NSAttributedString.Key: Any] = [.font: NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular)]
+                if p.level == 2 { attrs[.foregroundColor] = NSColor.systemRed }
+                title.append(NSAttributedString(string: p.text, attributes: attrs))
+            }
+            button.image = parts.isEmpty ? symbol() : nil
+            button.attributedTitle = title
+        } else {
+            var text = ""
+            if let s {
+                switch cfg.trayShows {
+                case .cpu: text = Format.percent(s.cpuPercent)
+                case .ram: text = Format.percent(s.memPercent)
+                case .net: text = Format.mbps(s.netDownBps)
+                case .iconOnly: text = ""
+                }
+            }
+            button.image = symbol()
+            button.imagePosition = text.isEmpty ? .imageOnly : .imageLeading
+            button.attributedTitle = NSAttributedString(string: text.isEmpty ? "" : " \(text)")
+        }
+        if let s {
+            var tip = "Mecres Resource Monitor\nCPU \(Format.percent(s.cpuPercent))  Memory \(Format.percent(s.memPercent))"
+            if let p = pausedUntil, p > s.at { tip += "\nAlerts paused" }
+            button.toolTip = tip
+        }
+    }
+
+    private func symbol() -> NSImage? {
+        let i = NSImage(systemSymbolName: "gauge.medium", accessibilityDescription: "Mecres Resource Monitor")
+            ?? NSImage(systemSymbolName: "gauge", accessibilityDescription: "Mecres Resource Monitor")
+        i?.isTemplate = true // Follows light and dark menu bars.
+        return i
+    }
+
+    // MARK: Activity
+
+    func openActivity(select: UInt64? = nil) {
+        if activity == nil { activity = ActivityWindow() }
+        guard let a = activity else { return }
+        a.show(entries, select: select)
+        NSApp.activate(ignoringOtherApps: true)
+        a.window.makeKeyAndOrderFront(nil)
+    }
+
+    @objc private func showActivityFromOtherCopy() { openActivity() }
+
+    // MARK: System events
+
+    @objc private func screensChanged() {
+        updateReadout()
+        readout.resetIfOffScreen(cfg, count: lines().count)
+    }
+
+    @objc private func didWake() {
+        sampler.reset()
+    }
+
+    @objc private func widgetMoved() {
+        guard cfg.displayMode == .widget else { return }
+        // Save once the drag settles, not on every pixel.
+        moveSave?.invalidate()
+        moveSave = Timer.scheduledTimer(withTimeInterval: 1, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                let o = self.readout.panel.frame.origin
+                let p = Point(x: Double(o.x), y: Double(o.y))
+                if self.cfg.widgetPos != p {
+                    self.cfg.widgetPos = p
+                    self.save()
+                }
+            }
+        }
+    }
+
+    func toggleClickThrough() {
+        let old = cfg
+        cfg.widgetClickThrough.toggle()
+        save()
+        apply(old)
+        notifier.post(title: cfg.widgetClickThrough ? "Click-through is on" : "Click-through is off",
+                      body: cfg.widgetClickThrough ? "Clicks go to the window under the widget. Press Control-Option-Command-M to turn it off."
+                                                   : "You can drag the widget again.", entryID: nil)
+    }
+
+    private func syncLoginItem() {
+        // Works only from the .app bundle; when run any other way it fails
+        // quietly and the setting is simply kept for next time.
+        guard Bundle.main.bundleURL.pathExtension == "app" else { return }
+        let svc = SMAppService.mainApp
+        do {
+            if cfg.startWithOS {
+                if svc.status != .enabled { try svc.register() }
+            } else if svc.status == .enabled {
+                try svc.unregister()
+            }
+        } catch {
+            NSLog("Open at login could not be changed: \(error.localizedDescription)")
+        }
+    }
+
+    // MARK: Consent and About
+
+    private func askConsent() -> Bool {
+        NSApp.activate(ignoringOtherApps: true)
+        let a = NSAlert()
+        a.messageText = "Share usage and diagnostic data?"
+        a.informativeText = """
+            This helps us fix crashes and see which features people use. It never sends file, folder or app names, \
+            anything you type, or any personal or financial information.
+
+            The app is open source, so anyone can check the code: \(AppDelegate.repo)
+
+            You can change this later in the menu.
+            """
+        a.addButton(withTitle: "Share data") // First button: the default, picked by Return.
+        a.addButton(withTitle: "Don't share")
+        return a.runModal() == .alertFirstButtonReturn
+    }
+
+    private var version: String {
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "2026.12.19 (development build)"
+    }
+
+    private func showAbout() {
+        NSApp.activate(ignoringOtherApps: true)
+        let scan = (Bundle.main.infoDictionary?["MRMSemgrepDate"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+            .map { "Security scanned with Semgrep on \($0) before release. No high-risk findings." }
+            ?? "This copy was built locally and wasn't security scanned."
+        let a = NSAlert()
+        a.messageText = "Mecres Resource Monitor"
+        a.informativeText = """
+            Version \(version) (\(cfg.beta ? "beta" : "stable"))
+
+            \(scan)
+
+            Open source under the GNU AGPL 3.0. The full code is public: \(AppDelegate.repo)
+
+            \u{a9} 2026 Mecres LLC
+            """
+        a.addButton(withTitle: "OK")
+        a.addButton(withTitle: "View Source Code")
+        if a.runModal() == .alertSecondButtonReturn { open(AppDelegate.repo) }
+    }
+
+    private func open(_ s: String) {
+        guard s.hasPrefix("https://"), let u = URL(string: s) else { return }
+        NSWorkspace.shared.open(u)
+    }
+
+    // MARK: Menu
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        for item in buildMenu().items {
+            item.menu?.removeItem(item)
+            menu.addItem(item)
+        }
+    }
+
+    private func item(_ title: String, _ on: Bool = false, enabled: Bool = true, _ action: @escaping @MainActor () -> Void) -> NSMenuItem {
+        let i = ClosureMenuItem(title: title, run: action)
+        i.state = on ? .on : .off
+        i.isEnabled = enabled
+        return i
+    }
+
+    private func change(_ f: (inout Settings) -> Void) {
+        let old = cfg
+        f(&cfg)
+        cfg.sanitize()
+        guard cfg != old else { return }
+        save()
+        apply(old)
+    }
+
+    private func submenu(_ title: String, _ items: [NSMenuItem]) -> NSMenuItem {
+        let i = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        let m = NSMenu(title: title)
+        m.autoenablesItems = false
+        items.forEach { m.addItem($0) }
+        i.submenu = m
+        return i
+    }
+
+    func buildMenu() -> NSMenu {
+        let m = NSMenu()
+        m.autoenablesItems = false
+        let c = cfg
+        m.addItem(item("Open Activity") { [weak self] in self?.openActivity() })
+        m.addItem(.separator())
+        let modes: [(DisplayMode, String)] = [(.widget, "Desktop widget"), (.taskbar, "Menu bar readout"), (.sidebar, "Floating sidebar")]
+        m.addItem(submenu("Display", modes.map { mode, name in
+            item(name, c.displayMode == mode) { [weak self] in self?.change { $0.displayMode = mode } }
+        }))
+        var widget: [NSMenuItem] = [
+            item("Always on top", c.widgetOnTop) { [weak self] in self?.change { $0.widgetOnTop.toggle() } },
+            item("Click-through (Control-Option-Command-M)", c.widgetClickThrough) { [weak self] in self?.toggleClickThrough() },
+        ]
+        for o in [100, 85, 70, 50] {
+            widget.append(item("Opacity \(o)%", c.widgetOpacity == o) { [weak self] in self?.change { $0.widgetOpacity = o } })
+        }
+        m.addItem(submenu("Widget", widget))
+        let metrics: [(Metric, String)] = [(.cpu, "CPU"), (.ram, "Memory"), (.net, "Network"), (.disk, "Disk")]
+        m.addItem(submenu("Menu bar readout shows (pick two)", metrics.map { metric, name in
+            item(name, c.taskbarMetrics.contains(metric), enabled: !Picks.isDisabled(c.taskbarMetrics, metric)) { [weak self] in
+                self?.change { Picks.toggle(&$0.taskbarMetrics, metric) }
+            }
+        }))
+        m.addItem(submenu("Sidebar", [
+            item("Left edge", c.sidebarEdge == .left) { [weak self] in self?.change { $0.sidebarEdge = .left } },
+            item("Right edge", c.sidebarEdge == .right) { [weak self] in self?.change { $0.sidebarEdge = .right } },
+        ]))
+        let shows: [(TrayShows, String)] = [(.cpu, "CPU"), (.ram, "Memory"), (.net, "Network"), (.iconOnly, "Icon only")]
+        m.addItem(submenu("Menu bar icon shows", shows.map { t, name in
+            item(name, c.trayShows == t) { [weak self] in self?.change { $0.trayShows = t } }
+        }))
+        m.addItem(submenu("Refresh", refreshChoices.map { r in
+            item(r == 1 ? "Every second" : "Every \(r) seconds", c.refreshSecs == r) { [weak self] in self?.change { $0.refreshSecs = r } }
+        }))
+        let paused = pausedUntil.map { $0 > nowSecs() } ?? false
+        var al: [NSMenuItem] = [
+            item("Memory above \(c.memLimit)%", c.memAlert) { [weak self] in self?.change { $0.memAlert.toggle() } },
+            item("CPU above \(c.cpuLimit)%", c.cpuAlert) { [weak self] in self?.change { $0.cpuAlert.toggle() } },
+            item("Storage above \(c.diskLimit)%", c.diskAlert) { [weak self] in self?.change { $0.diskAlert.toggle() } },
+            .separator(),
+            item("Storage spike (\(c.spikeGB) GB in \(Format.window(c.spikeWindowSecs)))", c.storageSpike) { [weak self] in self?.change { $0.storageSpike.toggle() } },
+            item("Memory spike", c.memSpike) { [weak self] in self?.change { $0.memSpike.toggle() } },
+            item("CPU spike", c.cpuSpike) { [weak self] in self?.change { $0.cpuSpike.toggle() } },
+            .separator(),
+            item("Show alert notifications", c.notifications) { [weak self] in self?.change { $0.notifications.toggle() } },
+        ]
+        if paused {
+            al.append(item("Resume alerts") { [weak self] in self?.pausedUntil = nil; self?.updateStatusItem() })
+        } else {
+            al.append(item("Pause alerts for 1 hour") { [weak self] in
+                guard let self else { return }
+                self.pausedUntil = self.nowSecs() + 3600
+                self.updateStatusItem()
+            })
+        }
+        if notifier.isOffInSystemSettings {
+            al.append(item("Notifications are off in System Settings...") { [weak self] in
+                self?.openSystemSettingsNotifications()
+            })
+        }
+        m.addItem(submenu("Alerts", al))
+        m.addItem(.separator())
+        m.addItem(item("Open at login", c.startWithOS) { [weak self] in self?.change { $0.startWithOS.toggle() } })
+        m.addItem(item("Share usage and diagnostic data", c.shareData) { [weak self] in
+            guard let self else { return }
+            let consentNeeded = self.needsConsent
+            self.change {
+                $0.shareData.toggle()
+                if consentNeeded { $0.consent = $0.shareData ? .granted : .denied }
+            }
+        })
+        m.addItem(item("Install updates automatically", c.autoUpdate) { [weak self] in self?.change { $0.autoUpdate.toggle() } })
+        m.addItem(item("Get beta versions", c.beta) { [weak self] in self?.change { $0.beta.toggle() } })
+        m.addItem(item("Edit all settings...") {
+            if let u = Store.settingsURL { NSWorkspace.shared.open(u) }
+        })
+        m.addItem(.separator())
+        m.addItem(submenu("Help and support", [
+            item("Contact support") { [weak self] in self?.open("\(AppDelegate.repo)/issues/new?labels=support") },
+            item("Submit feedback") { [weak self] in self?.open("\(AppDelegate.repo)/issues/new?labels=feedback") },
+        ]))
+        m.addItem(item("Check for updates") { [weak self] in self?.open("\(AppDelegate.repo)/releases") })
+        m.addItem(item("View source code") { [weak self] in self?.open(AppDelegate.repo) })
+        m.addItem(item("About") { [weak self] in self?.showAbout() })
+        m.addItem(.separator())
+        m.addItem(item("Quit") { NSApp.terminate(nil) })
+        return m
+    }
+
+    private func openSystemSettingsNotifications() {
+        if let u = URL(string: "x-apple.systempreferences:com.apple.preference.notifications") {
+            NSWorkspace.shared.open(u)
+        }
+    }
+}
+
+/// A menu item that runs a closure, so menus need no selector plumbing.
+@MainActor
+final class ClosureMenuItem: NSMenuItem {
+    private var run: (@MainActor () -> Void)?
+
+    convenience init(title: String, run: @escaping @MainActor () -> Void) {
+        self.init(title: title, action: #selector(fire), keyEquivalent: "")
+        self.run = run
+        target = self
+    }
+
+    @objc private func fire() { run?() }
+}

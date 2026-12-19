@@ -1,0 +1,188 @@
+// Every user setting, with Arif's defaults. Stored as JSON. Reading is
+// tolerant: each field is read on its own, so one bad or unknown value
+// (a hand edit, or a file from a newer version) only resets that field.
+
+import Foundation
+
+public enum DisplayMode: String, Codable, Sendable, CaseIterable { case widget, taskbar, sidebar }
+public enum Metric: String, Codable, Sendable, CaseIterable { case cpu, ram, net, disk }
+public enum Edge: String, Codable, Sendable { case left, right }
+public enum TrayShows: String, Codable, Sendable { case cpu, ram, net, iconOnly = "icon_only" }
+public enum Consent: String, Codable, Sendable { case unknown, granted, denied }
+
+public let refreshChoices = [1, 3, 5, 10]
+public let spikeWindows = [30, 60, 300]
+public let settingsSchemaVersion = 1
+
+public struct Point: Codable, Equatable, Sendable {
+    public var x: Double
+    public var y: Double
+    public init(x: Double, y: Double) { self.x = x; self.y = y }
+}
+
+public struct Settings: Codable, Equatable, Sendable {
+    public var schemaVersion = settingsSchemaVersion
+    public var refreshSecs = 3
+    public var startWithOS = true
+    public var trayShows = TrayShows.cpu
+
+    public var displayMode = DisplayMode.widget
+    public var widgetOnTop = true
+    public var widgetOpacity = 85
+    public var widgetClickThrough = false
+    public var widgetPos: Point?
+    public var widgetMetrics: [Metric] = [.cpu, .ram, .net, .disk]
+    public var taskbarMetrics: [Metric] = [.cpu, .ram]
+    public var taskbarColorOnLimit = true
+    public var sidebarEdge = Edge.right
+    public var sidebarWidth = 240
+    public var sidebarMonitor = 0
+    public var sidebarMetrics: [Metric] = [.cpu, .ram, .net, .disk]
+
+    public var notifications = true
+    public var memAlert = true
+    public var memLimit = 80
+    public var cpuAlert = true
+    public var cpuLimit = 90
+    public var diskAlert = true
+    public var diskLimit = 90
+    public var storageSpike = true
+    public var spikeGB = 1
+    public var spikeWindowSecs = 30
+    public var memSpike = false
+    public var cpuSpike = false
+    public var ignoredFolders: [String] = []
+    public var adminMode = false
+
+    public var shareData = true
+    public var consent = Consent.unknown
+
+    public var autoUpdate = true
+    public var beta = false
+
+    public init() {}
+
+    enum CodingKeys: String, CodingKey {
+        case schemaVersion = "schema_version", refreshSecs = "refresh_secs", startWithOS = "start_with_os"
+        case trayShows = "tray_shows", displayMode = "display_mode", widgetOnTop = "widget_on_top"
+        case widgetOpacity = "widget_opacity", widgetClickThrough = "widget_click_through", widgetPos = "widget_pos"
+        case widgetMetrics = "widget_metrics", taskbarMetrics = "taskbar_metrics"
+        case taskbarColorOnLimit = "taskbar_color_on_limit", sidebarEdge = "sidebar_edge"
+        case sidebarWidth = "sidebar_width", sidebarMonitor = "sidebar_monitor", sidebarMetrics = "sidebar_metrics"
+        case notifications, memAlert = "mem_alert", memLimit = "mem_limit", cpuAlert = "cpu_alert"
+        case cpuLimit = "cpu_limit", diskAlert = "disk_alert", diskLimit = "disk_limit"
+        case storageSpike = "storage_spike", spikeGB = "spike_gb", spikeWindowSecs = "spike_window_secs"
+        case memSpike = "mem_spike", cpuSpike = "cpu_spike", ignoredFolders = "ignored_folders"
+        case adminMode = "admin_mode", shareData = "share_data", consent, autoUpdate = "auto_update", beta
+    }
+
+    public init(from decoder: Decoder) throws {
+        self.init()
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func get<T: Decodable>(_ k: CodingKeys, _ cur: T) -> T {
+            (try? c.decodeIfPresent(T.self, forKey: k)) ?? cur
+        }
+        schemaVersion = get(.schemaVersion, schemaVersion)
+        refreshSecs = get(.refreshSecs, refreshSecs)
+        startWithOS = get(.startWithOS, startWithOS)
+        trayShows = get(.trayShows, trayShows)
+        displayMode = get(.displayMode, displayMode)
+        widgetOnTop = get(.widgetOnTop, widgetOnTop)
+        widgetOpacity = get(.widgetOpacity, widgetOpacity)
+        widgetClickThrough = get(.widgetClickThrough, widgetClickThrough)
+        widgetPos = (try? c.decodeIfPresent(Point.self, forKey: .widgetPos)) ?? nil
+        widgetMetrics = get(.widgetMetrics, widgetMetrics)
+        taskbarMetrics = get(.taskbarMetrics, taskbarMetrics)
+        taskbarColorOnLimit = get(.taskbarColorOnLimit, taskbarColorOnLimit)
+        sidebarEdge = get(.sidebarEdge, sidebarEdge)
+        sidebarWidth = get(.sidebarWidth, sidebarWidth)
+        sidebarMonitor = get(.sidebarMonitor, sidebarMonitor)
+        sidebarMetrics = get(.sidebarMetrics, sidebarMetrics)
+        notifications = get(.notifications, notifications)
+        memAlert = get(.memAlert, memAlert)
+        memLimit = get(.memLimit, memLimit)
+        cpuAlert = get(.cpuAlert, cpuAlert)
+        cpuLimit = get(.cpuLimit, cpuLimit)
+        diskAlert = get(.diskAlert, diskAlert)
+        diskLimit = get(.diskLimit, diskLimit)
+        storageSpike = get(.storageSpike, storageSpike)
+        spikeGB = get(.spikeGB, spikeGB)
+        spikeWindowSecs = get(.spikeWindowSecs, spikeWindowSecs)
+        memSpike = get(.memSpike, memSpike)
+        cpuSpike = get(.cpuSpike, cpuSpike)
+        ignoredFolders = get(.ignoredFolders, ignoredFolders)
+        adminMode = get(.adminMode, adminMode)
+        shareData = get(.shareData, shareData)
+        consent = get(.consent, consent)
+        autoUpdate = get(.autoUpdate, autoUpdate)
+        beta = get(.beta, beta)
+    }
+
+    /// Parse stored JSON; anything unreadable falls back to defaults.
+    public static func fromJSON(_ data: Data) -> Settings {
+        var s = (try? JSONDecoder().decode(Settings.self, from: data)) ?? Settings()
+        s.migrate()
+        s.sanitize()
+        return s
+    }
+
+    public func toJSON() -> Data {
+        let e = JSONEncoder()
+        e.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return (try? e.encode(self)) ?? Data("{}".utf8)
+    }
+
+    public mutating func migrate() {
+        if schemaVersion < settingsSchemaVersion { schemaVersion = settingsSchemaVersion }
+    }
+
+    /// Clamp every number a user can type and repair impossible states.
+    public mutating func sanitize() {
+        if !refreshChoices.contains(refreshSecs) { refreshSecs = 3 }
+        if !spikeWindows.contains(spikeWindowSecs) { spikeWindowSecs = 30 }
+        widgetOpacity = min(max(widgetOpacity, 20), 100)
+        sidebarWidth = min(max(sidebarWidth, 160), 360)
+        sidebarMonitor = max(sidebarMonitor, 0)
+        memLimit = min(max(memLimit, 10), 99)
+        cpuLimit = min(max(cpuLimit, 50), 100)
+        diskLimit = min(max(diskLimit, 50), 99)
+        spikeGB = min(max(spikeGB, 1), 100)
+        if let p = widgetPos, !(p.x.isFinite && p.y.isFinite) { widgetPos = nil }
+        widgetMetrics = Settings.dedup(widgetMetrics)
+        sidebarMetrics = Settings.dedup(sidebarMetrics)
+        taskbarMetrics = Array(Settings.dedup(taskbarMetrics).prefix(Picks.taskbarMax))
+    }
+
+    /// Whether usage data and crash reports may be sent right now.
+    public func maySendData(needsConsent: Bool) -> Bool {
+        guard shareData else { return false }
+        return !needsConsent || consent == .granted
+    }
+
+    static func dedup(_ v: [Metric]) -> [Metric] {
+        var seen: [Metric] = []
+        for m in v where !seen.contains(m) { seen.append(m) }
+        return seen
+    }
+}
+
+/// The menu bar readout shows at most two numbers.
+public enum Picks {
+    public static let taskbarMax = 2
+
+    /// Returns false when refused because two are already picked.
+    @discardableResult
+    public static func toggle(_ list: inout [Metric], _ m: Metric) -> Bool {
+        if let i = list.firstIndex(of: m) {
+            list.remove(at: i)
+            return true
+        }
+        guard list.count < taskbarMax else { return false }
+        list.append(m)
+        return true
+    }
+
+    public static func isDisabled(_ list: [Metric], _ m: Metric) -> Bool {
+        !list.contains(m) && list.count >= taskbarMax
+    }
+}

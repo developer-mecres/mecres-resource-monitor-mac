@@ -1,0 +1,24 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift version
+        run: swift --version
+      - name: Unit tests (core logic)
+        run: swift test
+      - name: Build the app bundle (universal)
+        run: scripts/make-app.sh --universal
+      - name: Size of the app
+        run: du -sh "build/Mecres Resource Monitor.app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MecresResourceMonitor-mac
+          path: build/

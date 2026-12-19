@@ -1,0 +1,97 @@
+import Foundation
+
+// One reading of the whole system, taken by the sampler on each tick.
+// Everything in MonitorCore is pure: no clocks, no OS calls, no threads.
+// Time is passed in as seconds since 1970, which keeps it testable.
+
+public struct Volume: Equatable, Sendable {
+    /// The mount point, such as "/" or "/Volumes/Backup".
+    public var id: String
+    public var label: String
+    public var free: UInt64
+    public var total: UInt64
+
+    public init(id: String, label: String, free: UInt64, total: UInt64) {
+        self.id = id
+        self.label = label
+        self.free = free
+        self.total = total
+    }
+
+    public var usedPercent: Double {
+        total == 0 ? 0 : Double(total &- min(free, total)) * 100 / Double(total)
+    }
+}
+
+public struct Snapshot: Equatable, Sendable {
+    public var at: UInt64
+    public var cpuPercent: Double
+    public var memUsed: UInt64
+    public var memTotal: UInt64
+    public var netDownBps: Double
+    public var netUpBps: Double
+    public var volumes: [Volume]
+
+    public init(at: UInt64 = 0, cpuPercent: Double = 0, memUsed: UInt64 = 0, memTotal: UInt64 = 0,
+                netDownBps: Double = 0, netUpBps: Double = 0, volumes: [Volume] = []) {
+        self.at = at
+        self.cpuPercent = cpuPercent
+        self.memUsed = memUsed
+        self.memTotal = memTotal
+        self.netDownBps = netDownBps
+        self.netUpBps = netUpBps
+        self.volumes = volumes
+    }
+
+    public var memPercent: Double {
+        memTotal == 0 ? 0 : Double(min(memUsed, memTotal)) * 100 / Double(memTotal)
+    }
+
+    public var memFree: UInt64 { memTotal > memUsed ? memTotal - memUsed : 0 }
+}
+
+/// Counter rates that never go negative or explode.
+public enum Rates {
+    /// A counter that went backwards (reset, wrap) gives 0, not a spike.
+    public static func perSecond(prev: UInt64, now: UInt64, secs: Double) -> Double {
+        guard secs > 0, now >= prev else { return 0 }
+        return Double(now - prev) / secs
+    }
+
+    public static func cpuPercent(idlePrev: UInt64, totalPrev: UInt64, idleNow: UInt64, totalNow: UInt64) -> Double {
+        guard totalNow > totalPrev, idleNow >= idlePrev else { return 0 }
+        let total = Double(totalNow - totalPrev)
+        let idle = Double(idleNow - idlePrev)
+        return min(max((total - idle) * 100 / total, 0), 100)
+    }
+}
+
+public enum Format {
+    private static let kb = 1024.0
+
+    /// "6.3 GB", "846 MB", "12 KB". Binary units, like Activity Monitor.
+    public static func bytes(_ n: UInt64) -> String {
+        let v = Double(n)
+        if v >= kb * kb * kb * kb { return String(format: "%.1f TB", v / (kb * kb * kb * kb)) }
+        if v >= kb * kb * kb { return String(format: "%.1f GB", v / (kb * kb * kb)) }
+        if v >= kb * kb { return String(format: "%.0f MB", v / (kb * kb)) }
+        if v >= kb { return String(format: "%.0f KB", v / kb) }
+        return "\(n) B"
+    }
+
+    public static func mbps(_ bytesPerSec: Double) -> String {
+        let v = max(bytesPerSec, 0) * 8 / 1_000_000
+        return v >= 100 ? String(format: "%.0f Mbps", v) : String(format: "%.1f Mbps", v)
+    }
+
+    public static func percent(_ v: Double) -> String {
+        let c = v.isFinite ? min(max(v, 0), 100) : 0
+        return String(format: "%.0f%%", c)
+    }
+
+    public static func window(_ secs: Int) -> String {
+        if secs < 60 { return "\(secs) seconds" }
+        if secs == 60 { return "1 minute" }
+        return "\(secs / 60) minutes"
+    }
+}

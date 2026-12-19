@@ -1,0 +1,19 @@
+# Runs before every release (and on every push). High-risk findings fail
+# the job, and a release must not ship while it fails.
+name: Security scan
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - name: Semgrep (blocks on ERROR severity)
+        run: semgrep scan --config p/swift --config p/secrets --config p/github-actions --severity ERROR --error

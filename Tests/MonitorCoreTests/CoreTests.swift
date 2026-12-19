@@ -1,0 +1,278 @@
+import XCTest
+@testable import MonitorCore
+
+private let GB: UInt64 = 1024 * 1024 * 1024
+
+final class SettingsTests: XCTestCase {
+    func testDefaultsMatchDecisions() {
+        let s = Settings()
+        XCTAssertEqual(s.refreshSecs, 3)
+        XCTAssertTrue(s.memAlert); XCTAssertEqual(s.memLimit, 80)
+        XCTAssertTrue(s.cpuAlert); XCTAssertEqual(s.cpuLimit, 90)
+        XCTAssertTrue(s.diskAlert); XCTAssertEqual(s.diskLimit, 90)
+        XCTAssertTrue(s.storageSpike); XCTAssertFalse(s.memSpike); XCTAssertFalse(s.cpuSpike)
+        XCTAssertTrue(s.autoUpdate); XCTAssertFalse(s.beta)
+        XCTAssertTrue(s.shareData)
+        XCTAssertEqual(s.taskbarMetrics, [.cpu, .ram])
+    }
+
+    func testCorruptJSONGivesDefaults() {
+        XCTAssertEqual(Settings.fromJSON(Data("{not json".utf8)), Settings())
+        XCTAssertEqual(Settings.fromJSON(Data()), Settings())
+        XCTAssertEqual(Settings.fromJSON(Data("[1,2]".utf8)), Settings())
+    }
+
+    func testOneBadFieldKeepsTheOthers() {
+        let s = Settings.fromJSON(Data(#"{"refresh_secs":5,"display_mode":"bogus","beta":true,"future":1}"#.utf8))
+        XCTAssertEqual(s.refreshSecs, 5)
+        XCTAssertTrue(s.beta)
+        XCTAssertEqual(s.displayMode, .widget)
+    }
+
+    func testValuesAreClamped() {
+        let s = Settings.fromJSON(Data(#"{"refresh_secs":7,"mem_limit":500,"cpu_limit":1,"spike_gb":0,"widget_opacity":5,"spike_window_secs":45}"#.utf8))
+        XCTAssertEqual(s.refreshSecs, 3)
+        XCTAssertEqual(s.memLimit, 99)
+        XCTAssertEqual(s.cpuLimit, 50)
+        XCTAssertEqual(s.spikeGB, 1)
+        XCTAssertEqual(s.widgetOpacity, 20)
+        XCTAssertEqual(s.spikeWindowSecs, 30)
+    }
+
+    func testTaskbarNeverMoreThanTwoAndNoDuplicates() {
+        let s = Settings.fromJSON(Data(#"{"taskbar_metrics":["cpu","cpu","ram","net"]}"#.utf8))
+        XCTAssertEqual(s.taskbarMetrics, [.cpu, .ram])
+    }
+
+    func testRoundTrip() {
+        var s = Settings()
+        s.beta = true
+        s.widgetPos = Point(x: 10, y: 20)
+        XCTAssertEqual(Settings.fromJSON(s.toJSON()), s)
+    }
+
+    func testDataSendingRules() {
+        var s = Settings()
+        XCTAssertTrue(s.maySendData(needsConsent: false))
+        XCTAssertFalse(s.maySendData(needsConsent: true))
+        s.consent = .granted
+        XCTAssertTrue(s.maySendData(needsConsent: true))
+        s.shareData = false
+        XCTAssertFalse(s.maySendData(needsConsent: false))
+    }
+
+    func testPicks() {
+        var l: [Metric] = [.cpu, .ram]
+        XCTAssertFalse(Picks.toggle(&l, .net))
+        XCTAssertTrue(Picks.isDisabled(l, .net))
+        XCTAssertTrue(Picks.toggle(&l, .cpu))
+        XCTAssertEqual(l, [.ram])
+        XCTAssertTrue(Picks.toggle(&l, .net))
+        XCTAssertEqual(l, [.ram, .net])
+    }
+}
+
+final class AlertTests: XCTestCase {
+    func snap(_ at: UInt64, cpu: Double = 10, memUsedGB: Double = 4) -> Snapshot {
+        Snapshot(at: at, cpuPercent: cpu, memUsed: UInt64(memUsedGB * Double(GB)), memTotal: 16 * GB)
+    }
+
+    func testMemoryFiresOnceAndRearms() {
+        var e = AlertEngine()
+        let c = Settings()
+        XCTAssertTrue(e.evaluate(snap(0, memUsedGB: 14), c).contains { $0.kind == .memory })
+        XCTAssertTrue(e.evaluate(snap(3, memUsedGB: 14), c).isEmpty)
+        XCTAssertTrue(e.evaluate(snap(6, memUsedGB: 4), c).isEmpty)
+        // Re-armed, but the cool-down still holds.
+        XCTAssertTrue(e.evaluate(snap(9, memUsedGB: 14), c).isEmpty)
+        _ = e.evaluate(snap(12, memUsedGB: 4), c)
+        XCTAssertTrue(e.evaluate(snap(15 + AlertLimits.cooldownSecs, memUsedGB: 14), c).isEmpty == false)
+    }
+
+    func testExactlyAtLimitDoesNotFire() {
+        var e = AlertEngine()
+        XCTAssertTrue(e.evaluate(snap(0, memUsedGB: 12.8), Settings()).isEmpty)
+    }
+
+    func testCPUNeedsOneMinute() {
+        var e = AlertEngine()
+        let c = Settings()
+        var fired = false
+        for t in stride(from: UInt64(0), through: 57, by: 3) {
+            fired = fired || !e.evaluate(snap(t, cpu: 95), c).isEmpty
+        }
+        XCTAssertFalse(fired)
+        XCTAssertTrue(e.evaluate(snap(60, cpu: 95), c).contains { $0.kind == .cpu })
+    }
+
+    func testSleepGapResetsSustain() {
+        var e = AlertEngine()
+        let c = Settings()
+        _ = e.evaluate(snap(0, cpu: 95), c)
+        // Woke up 10 minutes later: the gap must not count as sustained load.
+        XCTAssertTrue(e.evaluate(snap(600, cpu: 95), c).isEmpty)
+    }
+
+    func testSpikesOffByDefault() {
+        var e = AlertEngine()
+        let c = Settings()
+        _ = e.evaluate(snap(0, memUsedGB: 2), c)
+        XCTAssertFalse(e.evaluate(snap(30, memUsedGB: 9), c).contains { $0.kind == .memorySpike })
+    }
+
+    func testMemorySpikeWhenOn() {
+        var e = AlertEngine()
+        var c = Settings()
+        c.memSpike = true
+        c.memAlert = false
+        _ = e.evaluate(snap(0, memUsedGB: 2), c)
+        XCTAssertTrue(e.evaluate(snap(30, memUsedGB: 6), c).contains { $0.kind == .memorySpike })
+    }
+
+    func testShouldNotify() {
+        var c = Settings()
+        XCTAssertTrue(shouldNotify(c, now: 10, pausedUntil: nil))
+        XCTAssertFalse(shouldNotify(c, now: 10, pausedUntil: 20))
+        XCTAssertTrue(shouldNotify(c, now: 20, pausedUntil: 20))
+        c.notifications = false
+        XCTAssertFalse(shouldNotify(c, now: 10, pausedUntil: nil))
+    }
+
+    func testZeroTotalsAreSafe() {
+        XCTAssertEqual(Snapshot().memPercent, 0)
+        XCTAssertEqual(Volume(id: "/", label: "x", free: 5, total: 0).usedPercent, 0)
+        XCTAssertEqual(Volume(id: "/", label: "x", free: 10, total: 5).usedPercent, 0)
+    }
+}
+
+final class SpikeTests: XCTestCase {
+    func snap(_ at: UInt64, freeGB: Double) -> Snapshot {
+        Snapshot(at: at, volumes: [Volume(id: "/", label: "Macintosh HD", free: UInt64(freeGB * Double(GB)), total: 500 * GB)])
+    }
+
+    func testNamesTheFolder() {
+        var d = SpikeDetector()
+        let c = Settings()
+        _ = d.check(snap(0, freeGB: 100), c)
+        d.record(Growth(at: 10, volume: "/", folder: "/Users/arif/Downloads", bytes: 900_000_000))
+        d.record(Growth(at: 12, volume: "/", folder: "/Users/arif/Downloads/sub", bytes: 300_000_000))
+        let r = d.check(snap(15, freeGB: 98.8), c)
+        XCTAssertEqual(r.count, 1)
+        XCTAssertEqual(r.first?.1.folder, "/Users/arif/Downloads")
+        XCTAssertTrue(r.first?.0.title.hasPrefix("Downloads grew by") ?? false)
+        // Same drop doesn't fire twice.
+        XCTAssertTrue(d.check(snap(18, freeGB: 98.8), c).isEmpty)
+    }
+
+    func testBelowLimitNoAlert() {
+        var d = SpikeDetector()
+        _ = d.check(snap(0, freeGB: 100), Settings())
+        XCTAssertTrue(d.check(snap(10, freeGB: 99.5), Settings()).isEmpty)
+    }
+
+    func testNoGrowthRecordsMeansNoFolder() {
+        var d = SpikeDetector()
+        _ = d.check(snap(0, freeGB: 100), Settings())
+        let r = d.check(snap(10, freeGB: 97), Settings())
+        XCTAssertNil(r.first?.1.folder)
+    }
+
+    func testIgnoredFolderIsCaseInsensitive() {
+        var d = SpikeDetector()
+        var c = Settings()
+        c.ignoredFolders = ["/users/ARIF/downloads"]
+        _ = d.check(snap(0, freeGB: 100), c)
+        d.record(Growth(at: 5, volume: "/", folder: "/Users/arif/Downloads", bytes: 2 * GB))
+        XCTAssertTrue(d.check(snap(10, freeGB: 98), c).isEmpty)
+    }
+
+    func testOldDropOutsideWindowIgnored() {
+        var d = SpikeDetector()
+        let c = Settings()
+        _ = d.check(snap(0, freeGB: 100), c)
+        _ = d.check(snap(30, freeGB: 99.4), c)
+        XCTAssertTrue(d.check(snap(60, freeGB: 98.8), c).isEmpty)
+    }
+
+    func testOffSwitch() {
+        var d = SpikeDetector()
+        var c = Settings()
+        c.storageSpike = false
+        _ = d.check(snap(0, freeGB: 100), c)
+        XCTAssertTrue(d.check(snap(10, freeGB: 90), c).isEmpty)
+    }
+
+    func testPathHelpers() {
+        XCTAssertTrue(PathUtil.isWithin("/a/b/c", "/a/b"))
+        XCTAssertFalse(PathUtil.isWithin("/a/bc", "/a/b"))
+        XCTAssertEqual(PathUtil.ancestors("/a/b"), ["/a", "/a/b"])
+        XCTAssertEqual(PathUtil.lastSegment("/a/b/"), "b")
+    }
+}
+
+final class OtherTests: XCTestCase {
+    func testConsent() {
+        XCTAssertFalse(ConsentRules.needsConsent(region: "IN", timeZone: "Asia/Kolkata"))
+        XCTAssertTrue(ConsentRules.needsConsent(region: "de", timeZone: "Asia/Kolkata"))
+        XCTAssertTrue(ConsentRules.needsConsent(region: "US", timeZone: "Europe/London"))
+        XCTAssertTrue(ConsentRules.needsConsent(region: "UK", timeZone: nil))
+        XCTAssertFalse(ConsentRules.needsConsent(region: nil, timeZone: nil))
+        XCTAssertFalse(ConsentRules.needsConsent(region: "CH", timeZone: "Europe/Zurich"))
+    }
+
+    func testVersionParsing() {
+        XCTAssertEqual(Version("v2026.12.19")?.display, "2026.12.19")
+        XCTAssertEqual(Version("2026.12.19.3")?.build, 3)
+        XCTAssertEqual(Version("2026.12.19-beta")?.build, 0)
+        XCTAssertNil(Version("2026.13.01"))
+        XCTAssertNil(Version("1.2"))
+        XCTAssertNil(Version("2026..19"))
+        XCTAssertEqual(Version("2026.12.19.3")?.bundleVersion, "2026121903")
+    }
+
+    func testChooseUpdate() {
+        let cur = Version("2026.12.19")!
+        let rels = [Release(tag: "v2026.12.20", prerelease: true), Release(tag: "v2026.12.18", prerelease: false),
+                    Release(tag: "v2026.12.21", prerelease: false, draft: true), Release(tag: "garbage", prerelease: false)]
+        XCTAssertNil(chooseUpdate(current: cur, releases: rels, beta: false))
+        XCTAssertEqual(chooseUpdate(current: cur, releases: rels, beta: true)?.tag, "v2026.12.20")
+    }
+
+    func testActivityLog() {
+        let a = Entry(id: 1, kind: .cpu, at: 10, title: "t", details: [Detail("k", "line1\nline2")])
+        let b = Entry(id: 2, kind: .storageSpike, at: 20, title: "s", details: [])
+        let text = ActivityLog.serialize([b, a]) + "broken line\n"
+        let back = ActivityLog.parse(text)
+        XCTAssertEqual(back, [b, a])
+        XCTAssertEqual(ActivityLog.filter(back, "storage"), [b])
+        XCTAssertEqual(ActivityLog.nextID(back), 3)
+        XCTAssertEqual(ActivityLog.nextID([]), 1)
+        XCTAssertEqual(ActivityLog.trim(back, now: ActivityLog.maxAgeSecs + 15), [b])
+    }
+
+    func testTelemetryFilter() {
+        let ev = TelemetryEvent(name: "alert_shown", props: [
+            "kind": .text("storage_spike"),
+            "folder": .text("/Users/arif"),
+            "answer": .text("/Users/arif"),
+            "site": .text("4111111111111111"),
+            "self_mem_mb": .num(.nan),
+            "enabled": .bool(true),
+        ])
+        let f = Telemetry.filter(ev)
+        XCTAssertEqual(f?.props, ["kind": .text("storage_spike"), "enabled": .bool(true)])
+        XCTAssertNil(Telemetry.filter(TelemetryEvent(name: "file_opened", props: [:])))
+        XCTAssertTrue(Telemetry.safeText("2026.12.19"))
+    }
+
+    func testRatesAndFormat() {
+        XCTAssertEqual(Rates.perSecond(prev: 10, now: 5, secs: 3), 0)
+        XCTAssertEqual(Rates.perSecond(prev: 0, now: 300, secs: 3), 100)
+        XCTAssertEqual(Rates.cpuPercent(idlePrev: 0, totalPrev: 0, idleNow: 25, totalNow: 100), 75)
+        XCTAssertEqual(Rates.cpuPercent(idlePrev: 5, totalPrev: 100, idleNow: 5, totalNow: 100), 0)
+        XCTAssertEqual(Format.bytes(512), "512 B")
+        XCTAssertEqual(Format.window(30), "30 seconds")
+        XCTAssertEqual(Format.window(60), "1 minute")
+        XCTAssertEqual(Format.percent(.nan), "0%")
+    }
+}
