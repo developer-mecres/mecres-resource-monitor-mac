@@ -12,7 +12,7 @@ and efficiency. Every finding marked **Fixed** is fixed in this repository.
 | Unit tests, core logic (`swift test`) | GitHub Actions, macOS | 31 tests pass |
 | Build with strict concurrency checking | GitHub Actions, macOS | Builds with no warnings |
 | Universal app bundle (Apple silicon + Intel) | GitHub Actions, macOS | Builds; the app is about 1.4 MB |
-| Smoke test: start the app, keep it running 10 s | GitHub Actions, macOS | Stays up; about 46 MB resident (most of it shared system frameworks), 0.23 s CPU in 10 s |
+| Smoke test: start the app, keep it running 10 s | GitHub Actions, macOS | Stays up; 11.8 MB memory (physical footprint, the number Activity Monitor shows), 0.23 s CPU in 10 s |
 | Semgrep (Swift, secrets, GitHub Actions rules), blocks on high risk | GitHub Actions | No findings |
 
 **Not checked yet:** nobody has clicked through the app on a real Mac. The
