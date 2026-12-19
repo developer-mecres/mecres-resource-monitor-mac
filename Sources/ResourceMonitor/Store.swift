@@ -6,13 +6,15 @@ import Foundation
 import MonitorCore
 
 enum Store {
-    static var dir: URL? {
+    /// Worked out once per run (Swift runs this initializer exactly once,
+    /// thread-safely); the folder is created on first use.
+    static let dir: URL? = {
         guard let base = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                       appropriateFor: nil, create: true) else { return nil }
         let d = base.appendingPathComponent("Mecres/ResourceMonitor", isDirectory: true)
         try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
         return d
-    }
+    }()
 
     static var settingsURL: URL? { dir?.appendingPathComponent("settings.json") }
     static var activityURL: URL? { dir?.appendingPathComponent("activity.jsonl") }
@@ -44,6 +46,14 @@ enum Store {
             try? Data(ActivityLog.serialize(kept).utf8).write(to: u, options: .atomic)
         }
         return kept
+    }
+
+    /// Rewrites the whole log from memory, when appends have made the file
+    /// much longer than the limit.
+    @discardableResult
+    static func rewriteActivity(_ entries: [Entry]) -> Bool {
+        guard let u = activityURL else { return false }
+        return (try? Data(ActivityLog.serialize(entries).utf8).write(to: u, options: .atomic)) != nil
     }
 
     @discardableResult

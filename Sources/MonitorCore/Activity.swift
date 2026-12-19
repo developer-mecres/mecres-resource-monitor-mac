@@ -29,6 +29,11 @@ public struct Entry: Codable, Equatable, Sendable {
 public enum ActivityLog {
     public static let maxEntries = 2000
     public static let maxAgeSecs: UInt64 = 90 * 24 * 3600
+    /// Entries dated further ahead than this are from a clock that was wrong.
+    public static let maxFutureSecs: UInt64 = 24 * 3600
+    /// A storage-full alert for the same volume inside this window is not
+    /// shown again, so a disk that stays full doesn't alert at every login.
+    public static let storageRepeatSecs: UInt64 = 24 * 3600
 
     /// Newest first; lines that don't parse are skipped.
     public static func parse(_ text: String) -> [Entry] {
@@ -40,7 +45,8 @@ public enum ActivityLog {
 
     public static func trim(_ entries: [Entry], now: UInt64) -> [Entry] {
         let oldest = sub(now, maxAgeSecs)
-        return Array(entries.filter { $0.at >= oldest }.prefix(maxEntries))
+        let newest = now > UInt64.max - maxFutureSecs ? UInt64.max : now + maxFutureSecs
+        return Array(entries.filter { $0.at >= oldest && $0.at <= newest }.prefix(maxEntries))
     }
 
     /// Oldest line first, as the file is appended.
@@ -50,6 +56,16 @@ public enum ActivityLog {
 
     public static func filter(_ entries: [Entry], _ f: String) -> [Entry] {
         entries.filter { f == "all" || $0.kind.filter == f }
+    }
+
+    /// True when this repeats a storage-full alert for the same volume from
+    /// the last day. Other kinds already have their own cool-down.
+    public static func isRepeat(_ entries: [Entry], _ a: Alert) -> Bool {
+        guard a.kind == .storage, let vol = a.details.first(where: { $0.label == "Volume" })?.value else { return false }
+        let from = sub(a.at, storageRepeatSecs)
+        return entries.contains { e in
+            e.kind == .storage && e.at >= from && e.at <= a.at && e.details.first(where: { $0.label == "Volume" })?.value == vol
+        }
     }
 
     public static func nextID(_ entries: [Entry]) -> UInt64 {

@@ -83,7 +83,7 @@ public struct AlertEngine {
                 let pct = v.usedPercent
                 if crossed("disk:\(v.id)", pct > Double(cfg.diskLimit), now, 0) {
                     out.append(Alert(kind: .storage, at: now, title: "\(v.label) is \(Format.percent(pct)) full",
-                        details: [Detail("Free", Format.bytes(v.free)), Detail("Total", Format.bytes(v.total))]))
+                        details: [Detail("Volume", v.label), Detail("Free", Format.bytes(v.free)), Detail("Total", Format.bytes(v.total))]))
                 }
             }
         }

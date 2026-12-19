@@ -18,6 +18,14 @@ jobs:
         run: scripts/make-app.sh --universal
       - name: Size of the app
         run: du -sh "build/Mecres Resource Monitor.app"
+      - name: Smoke test (starts, stays up, memory use)
+        run: |
+          "build/Mecres Resource Monitor.app/Contents/MacOS/ResourceMonitor" &
+          PID=$!
+          sleep 10
+          if ! kill -0 "$PID" 2>/dev/null; then echo "The app exited early"; wait "$PID"; exit 1; fi
+          ps -o rss=,time= -p "$PID" | awk '{printf "Memory (RSS): %.1f MB, CPU time: %s\n", $1/1024, $2}'
+          kill "$PID"
       - uses: actions/upload-artifact@v4
         with:
           name: MecresResourceMonitor-mac

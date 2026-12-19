@@ -68,12 +68,16 @@ final class ReadoutPanel {
         view.lines = lines
         switch cfg.displayMode {
         case .widget:
+            // The widget may stay over full-screen apps, as asked for.
+            panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
             panel.level = cfg.widgetOnTop ? .floating : .normal
             panel.alphaValue = CGFloat(cfg.widgetOpacity) / 100
             panel.ignoresMouseEvents = cfg.widgetClickThrough
             panel.isMovableByWindowBackground = !cfg.widgetClickThrough
             placeWidget(cfg, count: lines.count)
         case .sidebar:
+            // A full-screen game or video covers the sidebar, as on Windows.
+            panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
             panel.level = .floating
             panel.alphaValue = 1
             panel.ignoresMouseEvents = false

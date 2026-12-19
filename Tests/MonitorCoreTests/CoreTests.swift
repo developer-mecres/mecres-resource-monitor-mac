@@ -250,6 +250,27 @@ final class OtherTests: XCTestCase {
         XCTAssertEqual(ActivityLog.trim(back, now: ActivityLog.maxAgeSecs + 15), [b])
     }
 
+    func testFutureEntriesDropped() {
+        let now: UInt64 = 1_000_000
+        let v = [Entry(id: 2, kind: .cpu, at: now + ActivityLog.maxFutureSecs + 1, title: "f", details: []),
+                 Entry(id: 1, kind: .cpu, at: now - 5, title: "p", details: [])]
+        XCTAssertEqual(ActivityLog.trim(v, now: now).map(\.id), [1])
+        XCTAssertTrue(ActivityLog.trim([Entry(id: 3, kind: .cpu, at: .max, title: "x", details: [])], now: .max).count == 1)
+    }
+
+    func testStorageRepeatWithinADay() {
+        func full(_ at: UInt64, _ vol: String) -> Alert {
+            Alert(kind: .storage, at: at, title: "x", details: [Detail("Volume", vol)])
+        }
+        let log = [Entry(id: 1, alert: full(1000, "Macintosh HD"))]
+        XCTAssertTrue(ActivityLog.isRepeat(log, full(5000, "Macintosh HD")))
+        XCTAssertFalse(ActivityLog.isRepeat(log, full(5000, "Backup")))
+        XCTAssertFalse(ActivityLog.isRepeat(log, full(1000 + ActivityLog.storageRepeatSecs + 1, "Macintosh HD")))
+        var cpu = full(5000, "Macintosh HD")
+        cpu.kind = .cpu
+        XCTAssertFalse(ActivityLog.isRepeat(log, cpu))
+    }
+
     func testTelemetryFilter() {
         let ev = TelemetryEvent(name: "alert_shown", props: [
             "kind": .text("storage_spike"),

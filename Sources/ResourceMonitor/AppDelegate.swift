@@ -30,6 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var hotKey: HotKey?
     private var timer: Timer?
     private var moveSave: Timer?
+    private var appended = 0
 
     func applicationDidFinishLaunching(_ note: Notification) {
         cfg = Store.loadSettings()
@@ -72,8 +73,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if !saved {
             notifier.post(title: "Settings can't be saved", body: "The app's data folder can't be written. Changes last until you quit.", entryID: nil)
         }
-        tick()
-        startTimer()
+        // Take a first reading now so the first numbers shown are real (CPU
+        // and network need two readings), then the first tick in half a second.
+        _ = sampler.sample()
+        Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.tick()
+                self?.startTimer()
+            }
+        }
+        updateStatusItem()
+        updateReadout()
     }
 
     func applicationWillTerminate(_ note: Notification) {
@@ -98,16 +108,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         watcher.watch(s.volumes.map(\.id))
         var fired = alerts.evaluate(s, cfg)
         fired += spikes.check(s, cfg).map { $0.0 }
+        // A disk that stays full alerts once a day, not at every login.
+        fired.removeAll { ActivityLog.isRepeat(entries, $0) }
         if !fired.isEmpty {
             var lastID: UInt64?
             for a in fired {
                 let e = Entry(id: nextID, alert: a)
                 nextID += 1
                 Store.append(e)
+                appended += 1
                 entries.insert(e, at: 0)
                 lastID = e.id
             }
             if entries.count > ActivityLog.maxEntries { entries.removeLast(entries.count - ActivityLog.maxEntries) }
+            // Keep the file near the limit too, without rewriting it often.
+            if appended > ActivityLog.maxEntries / 4 && entries.count >= ActivityLog.maxEntries {
+                Store.rewriteActivity(entries)
+                appended = 0
+            }
             if shouldNotify(cfg, now: s.at, pausedUntil: pausedUntil), let newest = fired.last {
                 let more = fired.count - 1
                 notifier.post(title: newest.title, body: more > 0 ? "And \(more) more. Click to see details." : "Click to see details.", entryID: lastID)
@@ -277,6 +295,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func toggleClickThrough() {
+        guard cfg.displayMode == .widget else { return } // Only the widget has click-through.
         let old = cfg
         cfg.widgetClickThrough.toggle()
         save()
@@ -354,6 +373,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: Menu
 
     func menuNeedsUpdate(_ menu: NSMenu) {
+        notifier.refreshPermission() // The user may have changed it in System Settings.
         menu.removeAllItems()
         for item in buildMenu().items {
             item.menu?.removeItem(item)

@@ -17,6 +17,7 @@ final class FolderWatcher: @unchecked Sendable {
     // queue-only state
     private var stream: FSEventStreamRef?
     private var mounts: [String] = []
+    private var mountsLower: [String] = [] // Same order as mounts; made once per change.
     private var sizes: [String: UInt64] = [:]
     private static let maxTracked = 200_000
 
@@ -32,6 +33,7 @@ final class FolderWatcher: @unchecked Sendable {
             guard wanted != mounts else { return }
             stopOnQueue()
             mounts = wanted
+            mountsLower = wanted.map { $0.lowercased() }
             sizes.removeAll()
             guard !wanted.isEmpty else { return }
             var ctx = FSEventStreamContext(version: 0, info: Unmanaged.passUnretained(self).toOpaque(),
@@ -43,7 +45,9 @@ final class FolderWatcher: @unchecked Sendable {
                 let fl = Array(UnsafeBufferPointer(start: flags, count: count))
                 me.handle(list, fl)
             }
-            let flags = UInt32(kFSEventStreamCreateFlagUseCFTypes | kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagNoDefer)
+            // IgnoreSelf: our own settings and log writes are never counted.
+            // No NoDefer: letting events gather for a second means fewer wakeups.
+            let flags = UInt32(kFSEventStreamCreateFlagUseCFTypes | kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagIgnoreSelf)
             guard let s = FSEventStreamCreate(kCFAllocatorDefault, cb, &ctx, wanted as CFArray,
                                               FSEventStreamEventId(kFSEventStreamEventIdSinceNow), 1.0, flags) else { return }
             FSEventStreamSetDispatchQueue(s, queue)
@@ -115,10 +119,15 @@ final class FolderWatcher: @unchecked Sendable {
     /// The mount point that holds this path (longest match).
     private func volume(for path: String) -> String {
         let p = path.lowercased()
-        return mounts.filter { m in
-            let ml = m.lowercased()
-            return ml == "/" || p == ml || p.hasPrefix(ml.hasSuffix("/") ? ml : ml + "/")
-        }.max { $0.count < $1.count } ?? "/"
+        var best = "/"
+        var bestLen = 0
+        for (i, ml) in mountsLower.enumerated() where ml.count > bestLen {
+            if ml == "/" || p == ml || p.hasPrefix(ml.hasSuffix("/") ? ml : ml + "/") {
+                best = mounts[i]
+                bestLen = ml.count
+            }
+        }
+        return best
     }
 
     private static func fileSize(_ path: String) -> UInt64? {
