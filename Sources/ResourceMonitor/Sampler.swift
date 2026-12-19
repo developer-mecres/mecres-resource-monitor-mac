@@ -60,9 +60,9 @@ final class Sampler {
         guard r == KERN_SUCCESS, host_page_size(host, &page) == KERN_SUCCESS else { return (0, total) }
         // Same idea as Activity Monitor's "Memory Used": app memory
         // (internal minus purgeable) + wired + compressed.
-        let internal = UInt64(stats.internal_page_count)
+        let appPages = UInt64(stats.internal_page_count)
         let purgeable = UInt64(stats.purgeable_count)
-        let pages = (internal > purgeable ? internal - purgeable : 0) + UInt64(stats.wire_count) + UInt64(stats.compressor_page_count)
+        let pages = (appPages > purgeable ? appPages - purgeable : 0) + UInt64(stats.wire_count) + UInt64(stats.compressor_page_count)
         return (min(pages * UInt64(page), total), total)
     }
 
