@@ -1,6 +1,10 @@
 // Storage spike detection: free space on a volume fell by at least the
 // user's limit within the window. The folder watcher's growth records name
-// the folder (the deepest one holding at least 70% of the growth).
+// the folder (the deepest one holding at least 70% of the growth). Without
+// Endpoint Security the watcher can't say which app wrote a file, so we also
+// keep each process's running write total (see Writers.swift) and name the
+// app that wrote the most during the window as "likely". If no app wrote
+// enough, the alert names the folder only.
 
 public struct Growth: Equatable, Sendable {
     public var at: UInt64
@@ -25,7 +29,15 @@ public struct SpikeInfo: Equatable, Sendable {
     public var grew: UInt64
     public var windowSecs: Int
     public var app: String?
+    /// The app that most likely did it, from write totals, when `app` is nil.
+    public var likely: LikelyWriter?
     public var freeNow: UInt64
+
+    /// One short line for the notification, naming the app if we can.
+    public var appLine: String? {
+        if let a = app { return "Written by \(a)." }
+        return likely.map { "Likely \($0.name)." }
+    }
 }
 
 public enum SpikeLimits {
@@ -42,6 +54,7 @@ public enum SpikeLimits {
 public struct SpikeDetector {
     private var free: [String: [(at: UInt64, free: UInt64)]] = [:]
     private var growth: [Growth] = []
+    private(set) var writes = WriteTracker()
     private var lastAt: UInt64?
     /// Per volume: when it last alerted and its free space then.
     private var alerted: [String: (at: UInt64, free: UInt64)] = [:]
@@ -55,6 +68,12 @@ public struct SpikeDetector {
         }
     }
 
+    /// One reading of every process's write total. Call it on each tick
+    /// before `check`, only while storage spike alerts are on.
+    public mutating func recordWrites(at: UInt64, _ samples: [IoSample], _ cfg: Settings) {
+        writes.record(at: at, samples, windowSecs: UInt64(max(cfg.spikeWindowSecs, 1)))
+    }
+
     public mutating func check(_ s: Snapshot, _ cfg: Settings) -> [(Alert, SpikeInfo)] {
         let now = s.at
         let window = UInt64(max(cfg.spikeWindowSecs, 1))
@@ -62,6 +81,7 @@ public struct SpikeDetector {
             free.removeAll()
             growth.removeAll()
             alerted.removeAll()
+            writes.clear()
         }
         lastAt = now
         let keepFrom = sub(now, window)
@@ -92,19 +112,20 @@ public struct SpikeDetector {
                 continue
             }
             let name = folder.map(PathUtil.lastSegment) ?? v.label
+            let likely = app == nil ? writes.likely(from: keepFrom, drop: drop) : nil
             var details = [
                 Detail("Folder", folder ?? "Couldn't name the folder"),
                 Detail("Grew by", Format.bytes(drop)),
                 Detail("Window", Format.window(cfg.spikeWindowSecs)),
-                Detail("Written by", app ?? "Unknown app"),
-                Detail("Volume", "\(v.label), \(Format.bytes(v.free)) free"),
             ]
+            details += SpikeDetector.writerDetails(app: app, likely: likely)
+            details.append(Detail("Volume", "\(v.label), \(Format.bytes(v.free)) free"))
             if folder == nil {
                 details.append(Detail("Why", "The app can't see where this happened without Full Disk Access"))
             }
             let alert = Alert(kind: .storageSpike, at: now,
                 title: "\(name) grew by \(Format.bytes(drop)) in \(Format.window(cfg.spikeWindowSecs))", details: details)
-            out.append((alert, SpikeInfo(volume: v.id, folder: folder, grew: drop, windowSecs: cfg.spikeWindowSecs, app: app, freeNow: v.free)))
+            out.append((alert, SpikeInfo(volume: v.id, folder: folder, grew: drop, windowSecs: cfg.spikeWindowSecs, app: app, likely: likely, freeNow: v.free)))
             alerted[v.id] = (now, v.free)
             // Fresh baseline so the same drop doesn't fire again.
             hist = [(now, v.free)]
@@ -113,6 +134,17 @@ public struct SpikeDetector {
         // Two volumes can show the same folder: one alert for it.
         var seen = Set<String>()
         return out.filter { seen.insert($0.0.title).inserted }
+    }
+
+    /// Detail rows naming the app: the exact one, the likely one, or neither.
+    static func writerDetails(app: String?, likely: LikelyWriter?) -> [Detail] {
+        if let a = app { return [Detail("Written by", a)] }
+        guard let l = likely else { return [Detail("Written by", "Unknown app")] }
+        let who = l.count > 1 ? "\(l.name) (\(l.count) processes)" : l.name
+        var v = [Detail("Likely written by", "\(who), wrote \(Format.bytes(l.written)) in this time")]
+        if let a = l.also { v.append(Detail("Also writing", "\(a.name), \(Format.bytes(a.written))")) }
+        v.append(Detail("How we know", "From how much each app wrote during this time. Naming the exact app needs Endpoint Security permission"))
+        return v
     }
 
     private func attribute(_ events: [Growth], _ drop: UInt64) -> (String?, String?) {
