@@ -23,6 +23,8 @@ APP="build/Mecres Resource Monitor.app"
 rm -rf "build/Mecres Resource Monitor.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_DIR/ResourceMonitor" "$APP/Contents/MacOS/ResourceMonitor"
+# The Mecres app icon (from branding/signature-rings/svg/signature-rings-icon-macos.svg).
+cp scripts/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUNDLE_VERSION/" \
     -e "s/__SCAN_DATE__/${MRM_SEMGREP_DATE:-}/" scripts/Info.plist > "$APP/Contents/Info.plist"
 # Ad-hoc signature so macOS will run it on this Mac. Releases for other
