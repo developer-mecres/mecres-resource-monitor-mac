@@ -5,6 +5,8 @@
 # Optional: VERSION=2026.12.19 BUILD_NUMBER=0 MRM_SEMGREP_DATE="19 Dec 2026"
 #           SPARKLE_PUBLIC_KEY=<base64 EdDSA public key> (without it the app
 #           runs but doesn't update itself)
+# Optional: SENTRY_DSN, POSTHOG_KEY, POSTHOG_HOST (crash reports and usage
+# data; see docs/TELEMETRY.md). Without them the app sends nothing.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -37,6 +39,15 @@ cp scripts/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUNDLE_VERSION/" \
     -e "s/__SCAN_DATE__/${MRM_SEMGREP_DATE:-}/" -e "s|__SPARKLE_PUBLIC_KEY__|$SPARKLE_PUBLIC_KEY|" \
     scripts/Info.plist > "$APP/Contents/Info.plist"
+# Keys go in with plutil, which takes each value as one plain string, so no
+# character in a key can change the file. The app checks their format and
+# turns that half off if one is malformed.
+plutil -replace MecresSentryDSN -string "${SENTRY_DSN:-}" "$APP/Contents/Info.plist"
+plutil -replace MecresPostHogKey -string "${POSTHOG_KEY:-}" "$APP/Contents/Info.plist"
+plutil -replace MecresPostHogHost -string "${POSTHOG_HOST:-}" "$APP/Contents/Info.plist"
+for k in SENTRY_DSN POSTHOG_KEY; do
+  if [[ -n "${!k:-}" ]]; then echo "$k: built in"; else echo "$k: not set (that part sends nothing)"; fi
+done
 # Sparkle (automatic updates). SwiftPM checks the download's checksum.
 SPARKLE="$(find .build/artifacts -type d -path '*Sparkle.xcframework/macos-*/Sparkle.framework' -prune | head -n 1)"
 if [[ -z "$SPARKLE" ]]; then echo "Sparkle.framework not found in .build/artifacts" >&2; exit 1; fi

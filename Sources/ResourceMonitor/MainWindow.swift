@@ -50,6 +50,7 @@ enum Page: Int, CaseIterable {
 protocol MainWindowHost: AnyObject {
     var settings: Settings { get }
     func change(_ f: (inout Settings) -> Void)
+    func screenViewed(_ page: Page)
     func openLink(_ s: String)
     func openSettingsFile()
     var versionText: String { get }
@@ -212,6 +213,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
 
     func show(_ p: Page) {
         page = p
+        host?.screenViewed(p)
         for b in navButtons { b.isCurrent = b.page == p }
         pageTitle.stringValue = p.title
         displayButton.isHidden = p != .overview

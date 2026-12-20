@@ -42,8 +42,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     private var moveSave: Timer?
     private var appended = 0
     private let updater = Updater()
+    /// Crash reports and usage data; sends only while maySendData allows.
+    private let telemetry = TelemetrySender.fromBundle(dataDir: Store.dir)
+    private var telemetryOn: Bool?
+    private var selfUsage = SelfUsage()
+    private var usageTimer: Timer?
 
     func applicationDidFinishLaunching(_ note: Notification) {
+        CrashCapture.install(dataDir: Store.dir, app: telemetry.app) // Writes nothing until allowed.
         cfg = Store.loadSettings()
         let region = Locale.current.region?.identifier
         needsConsent = ConsentRules.needsConsent(region: region, timeZone: TimeZone.current.identifier)
@@ -52,8 +58,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
             cfg.consent = yes ? .granted : .denied
             cfg.shareData = yes
         }
+        var pickedAtFirstRun = false
         if !cfg.displayChosen {
-            if let m = askDisplayMode(current: cfg.displayMode) { cfg.displayMode = m }
+            if let m = askDisplayMode(current: cfg.displayMode) {
+                cfg.displayMode = m
+                pickedAtFirstRun = true
+            }
             cfg.displayChosen = true // Asked once; the menu and Display screen can change it.
         }
         // Opened as a login item at startup: stay in the menu bar. Opened by
@@ -66,6 +76,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         settingsDate = Store.settingsModified()
         syncLoginItem()
         updater.start(cfg)
+        syncTelemetry()
+        telemetry.track("app_opened", ["mode": .text(cfg.displayMode.rawValue)])
+        if pickedAtFirstRun { telemetry.track("display_mode_chosen", ["mode": .text(cfg.displayMode.rawValue)]) }
+        let hourly = Timer(timeInterval: 3600, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.reportSelfUsage() }
+        }
+        hourly.tolerance = 60
+        RunLoop.main.add(hourly, forMode: .common)
+        usageTimer = hourly
 
         entries = Store.loadActivity(now: nowSecs())
         nextID = ActivityLog.nextID(entries)
@@ -76,7 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         menu.delegate = self // Rebuilt each time it opens, so it's always current.
         statusItem.menu = menu
 
-        notifier = Notifier { [weak self] id in self?.openMain(.activity, select: id) }
+        notifier = Notifier { [weak self] id in self?.alertClicked(id) }
         watcher = FolderWatcher { [weak self] list in
             Task { @MainActor in
                 for g in list { self?.spikes.record(g) }
@@ -126,6 +145,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
 
     func applicationWillTerminate(_ note: Notification) {
         watcher?.stop()
+        telemetry.track("session_ended")
+        telemetry.flush(timeout: 2) // Waits at most 2 seconds.
     }
 
     // MARK: Ticks
@@ -166,6 +187,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
             for a in fired {
                 let e = Entry(id: nextID, alert: a)
                 nextID += 1
+                telemetry.track("alert_shown", ["kind": .text(a.kind.rawValue)])
                 Store.append(e)
                 appended += 1
                 entries.insert(e, at: 0)
@@ -224,6 +246,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
             last?.volumes.removeAll { !cfg.monitorsVolume($0.id) }
             watcher.watch(last?.volumes.map(\.id) ?? [])
         }
+        syncTelemetry()
+        trackChanges(from: old)
         if cfg.refreshSecs != old.refreshSecs { startTimer() }
         if cfg.startWithOS != old.startWithOS { syncLoginItem() }
         if cfg.displayMode != old.displayMode { readout.close() }
@@ -372,6 +396,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     // MARK: Activity
 
     func openMain(_ page: Page, select: UInt64? = nil) {
+        if page == .activity { telemetry.track("activity_opened") }
         if main == nil { main = MainWindow(host: self) }
         guard let w = main else { return }
         w.sync()
@@ -400,9 +425,52 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
 
     @objc private func showActivityFromOtherCopy() { openMain(.overview) }
 
+    private func alertClicked(_ id: UInt64?) {
+        if let id, let kind = entries.first(where: { $0.id == id })?.kind {
+            telemetry.track("alert_clicked", ["kind": .text(kind.rawValue)])
+        }
+        openMain(.activity, select: id)
+    }
+
+    // MARK: Crash reports and usage data
+
+    /// Turns sending on or off to match the settings. Runs at startup and
+    /// after every change: the menu, the Settings switch and a hand edit
+    /// of settings.json all go through apply().
+    private func syncTelemetry() {
+        let on = cfg.maySendData(needsConsent: needsConsent)
+        CrashCapture.setEnabled(on && telemetry.keys.sentry != nil)
+        guard on != telemetryOn else { return }
+        telemetryOn = on
+        telemetry.setEnabled(on)
+    }
+
+    private func trackChanges(from old: Settings) {
+        if cfg.displayMode != old.displayMode {
+            telemetry.track("display_mode_chosen", ["mode": .text(cfg.displayMode.rawValue)])
+        }
+        if cfg.refreshSecs != old.refreshSecs {
+            telemetry.track("refresh_rate_set", ["refresh_secs": .num(Double(cfg.refreshSecs))])
+        }
+        let switches: [(AlertKind, Bool, Bool)] = [
+            (.memory, old.memAlert, cfg.memAlert), (.cpu, old.cpuAlert, cfg.cpuAlert),
+            (.storage, old.diskAlert, cfg.diskAlert), (.storageSpike, old.storageSpike, cfg.storageSpike),
+            (.memorySpike, old.memSpike, cfg.memSpike), (.cpuSpike, old.cpuSpike, cfg.cpuSpike),
+        ]
+        for (kind, was, now) in switches where was != now {
+            telemetry.track("alert_switch_changed", ["alert": .text(kind.rawValue), "enabled": .bool(now)])
+        }
+    }
+
+    private func reportSelfUsage() {
+        let u = selfUsage.sample()
+        telemetry.track("self_usage", ["self_mem_mb": .num(u.memMB), "self_cpu_pct": .num(u.cpuPct)])
+    }
+
     // MARK: MainWindowHost
 
     var settings: Settings { cfg }
+    func screenViewed(_ page: Page) { telemetry.track("screen_viewed", ["screen": .text("\(page)")]) }
     func openLink(_ s: String) { open(s) }
     func openSettingsFile() { if let u = Store.settingsURL { NSWorkspace.shared.open(u) } }
     var versionText: String { "Version \(version) (\(cfg.beta ? "beta" : "stable"))" }
