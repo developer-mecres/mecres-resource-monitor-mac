@@ -46,7 +46,7 @@ public enum Processes {
     }
 
     public static func topMemory(_ now: [ProcSample], _ n: Int) -> [TopProc] {
-        Array(grouped(now) { $0.mem.map(Double.init) }.filter { $0.value > 0 }.prefix(n))
+        Array(grouped(now) { p in p.mem.map { Double($0) } }.filter { $0.value > 0 }.prefix(n))
     }
 
     /// CPU between two samples `elapsed` seconds apart on `cores` cores. A
