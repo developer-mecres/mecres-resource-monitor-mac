@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     private let sampler = Sampler()
     private var alerts = AlertEngine()
     private var spikes = SpikeDetector()
+    private let io = IoReader()
     private var last: Snapshot?
     /// Every volume found, turned-off ones included, for the Settings list.
     private(set) var allVolumes: [Volume] = []
@@ -148,7 +149,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         watcher.watch(s.volumes.map(\.id))
         if listChanged { main?.sync() }
         var fired = alerts.evaluate(s, cfg)
-        fired += spikes.check(s, cfg).map { $0.0 }
+        if cfg.storageSpike {
+            // Write totals, to name the app that most likely caused a spike.
+            // Skipped while spike alerts are off, so they cost nothing then.
+            spikes.recordWrites(at: s.at, io.read(), cfg)
+        }
+        let spikeHits = spikes.check(s, cfg)
+        let appLine = spikeHits.last?.1.appLine
+        fired += spikeHits.map { $0.0 }
         // A disk that stays full alerts once a day, not at every login.
         fired.removeAll { ActivityLog.isRepeat(entries, $0) }
         if !fired.isEmpty {
@@ -169,7 +177,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
             }
             if shouldNotify(cfg, now: s.at, pausedUntil: pausedUntil), let newest = fired.last {
                 let more = fired.count - 1
-                notifier.post(title: newest.title, body: more > 0 ? "And \(more) more. Click to see details." : "Click to see details.", entryID: lastID)
+                // The newest alert is a storage spike: say which app did it.
+                let who = newest.kind == .storageSpike ? (appLine.map { "\($0) " } ?? "") : ""
+                notifier.post(title: newest.title, body: more > 0 ? "\(who)And \(more) more. Click to see details." : "\(who)Click to see details.", entryID: lastID)
             }
             main?.activity.show(entries)
         }

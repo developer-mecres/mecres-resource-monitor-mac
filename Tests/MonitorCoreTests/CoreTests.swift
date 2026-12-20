@@ -395,3 +395,176 @@ final class SpikeRepeatTests: XCTestCase {
         XCTAssertEqual(d.check(snap(later + 3, 45), cfg).count, 1)
     }
 }
+
+final class WriterTests: XCTestCase {
+    func s(_ pid: Int32, _ name: String, _ written: UInt64) -> IoSample {
+        IoSample(pid: pid, start: UInt64(pid) * 10, name: name, written: written)
+    }
+
+    func testNamesTheBiggestWriterInTheWindow() {
+        var t = WriteTracker()
+        t.record(at: 0, [s(1, "Safari", 5 * GB), s(2, "Xcode", GB)], windowSecs: 30)
+        t.record(at: 10, [s(1, "Safari", 6 * GB), s(2, "Xcode", GB)], windowSecs: 30)
+        t.record(at: 20, [s(1, "Safari", 7 * GB), s(2, "Xcode", GB + 100)], windowSecs: 30)
+        let w = t.likely(from: 0, drop: 2 * GB)
+        XCTAssertEqual(w?.name, "Safari")
+        XCTAssertEqual(w?.written, 2 * GB)
+        XCTAssertNil(w?.also)
+    }
+
+    func testWritesBeforeTheWindowDontCount() {
+        var t = WriteTracker()
+        t.record(at: 0, [s(1, "a", 0), s(2, "b", 0)], windowSecs: 30)
+        t.record(at: 10, [s(1, "a", 10 * GB), s(2, "b", 0)], windowSecs: 30)
+        t.record(at: 40, [s(1, "a", 10 * GB), s(2, "b", 2 * GB)], windowSecs: 30)
+        XCTAssertEqual(t.likely(from: 10, drop: 2 * GB)?.name, "b")
+    }
+
+    func testTooLittleNamesNobody() {
+        var t = WriteTracker()
+        t.record(at: 0, [s(1, "a", 0)], windowSecs: 30)
+        t.record(at: 20, [s(1, "a", GB / 4)], windowSecs: 30)
+        XCTAssertNil(t.likely(from: 0, drop: 2 * GB))
+    }
+
+    func testHelpersAddUpAndSecondIsMentioned() {
+        var t = WriteTracker()
+        t.record(at: 0, [s(1, "Google Chrome Helper", 0), s(2, "google chrome helper", 0), s(3, "x", 0)], windowSecs: 30)
+        t.record(at: 20, [s(1, "Google Chrome Helper", GB), s(2, "google chrome helper", GB / 2), s(3, "x", GB)], windowSecs: 30)
+        let w = t.likely(from: 0, drop: 2 * GB)
+        XCTAssertEqual(w?.name, "Google Chrome Helper")
+        XCTAssertEqual(w?.count, 2)
+        XCTAssertEqual(w?.written, GB + GB / 2)
+        XCTAssertEqual(w?.also?.name, "x")
+    }
+
+    func testStartedInWindowCountsFromZeroAndQuitStillCounts() {
+        var t = WriteTracker()
+        t.record(at: 0, [s(1, "a", 3 * GB)], windowSecs: 30)
+        t.record(at: 10, [s(1, "a", 3 * GB), s(9, "installer", 2 * GB)], windowSecs: 30)
+        t.record(at: 20, [s(1, "a", 3 * GB)], windowSecs: 30)
+        XCTAssertEqual(t.likely(from: 0, drop: 2 * GB)?.name, "installer")
+    }
+
+    func testReusedPidIsANewProcess() {
+        var t = WriteTracker()
+        t.record(at: 0, [IoSample(pid: 5, start: 1, name: "old", written: 50 * GB)], windowSecs: 30)
+        t.record(at: 20, [IoSample(pid: 5, start: 2, name: "new", written: 2 * GB)], windowSecs: 30)
+        XCTAssertEqual(t.likely(from: 0, drop: 2 * GB)?.name, "new")
+    }
+
+    func testKernelIsNeverNamed() {
+        var t = WriteTracker()
+        t.record(at: 0, [s(0, "kernel_task", 0), s(1, "app", 0)], windowSecs: 30)
+        t.record(at: 20, [s(0, "kernel_task", 9 * GB), s(1, "app", 2 * GB)], windowSecs: 30)
+        XCTAssertEqual(t.likely(from: 0, drop: 2 * GB)?.name, "app")
+    }
+
+    func testNeedsTwoReadingsAndCounterBackwards() {
+        var t = WriteTracker()
+        XCTAssertNil(t.likely(from: 0, drop: GB))
+        t.record(at: 0, [s(1, "a", 5 * GB)], windowSecs: 30)
+        XCTAssertNil(t.likely(from: 0, drop: GB))
+        t.record(at: 20, [s(1, "a", GB)], windowSecs: 30)
+        XCTAssertNil(t.likely(from: 0, drop: GB))
+    }
+
+    func testMemoryBoundedForLongWindows() {
+        var t = WriteTracker()
+        for i in UInt64(0)..<1000 { t.record(at: i * 3, [s(1, "a", i * GB)], windowSecs: 300) }
+        XCTAssertLessThanOrEqual(t.count, Int(WriterLimits.readingsPerWindow) + 3)
+        let w = t.likely(from: 999 * 3 - 300, drop: GB)
+        XCTAssertNotNil(w)
+        XCTAssertGreaterThanOrEqual(w?.written ?? 0, 100 * GB)
+        XCTAssertLessThanOrEqual(w?.written ?? 0, 112 * GB)
+    }
+
+    func testShortWindowKeepsEveryTick() {
+        var t = WriteTracker()
+        for i in UInt64(0)..<20 { t.record(at: i * 3, [s(1, "a", i * GB)], windowSecs: 30) }
+        XCTAssertEqual(t.likely(from: 27, drop: GB)?.written, 10 * GB)
+    }
+
+    func testClockBackwardsStartsOver() {
+        var t = WriteTracker()
+        t.record(at: 100, [s(1, "a", 0)], windowSecs: 30)
+        t.record(at: 50, [s(1, "a", 5 * GB)], windowSecs: 30)
+        XCTAssertEqual(t.count, 1)
+    }
+}
+
+final class SpikeAppTests: XCTestCase {
+    func snap(_ at: UInt64, freeGB: Double) -> Snapshot {
+        Snapshot(at: at, volumes: [Volume(id: "/", label: "Macintosh HD", free: UInt64(freeGB * Double(GB)), total: 500 * GB)])
+    }
+
+    func io(_ pid: Int32, _ name: String, _ gb: Double) -> IoSample {
+        IoSample(pid: pid, start: 1, name: name, written: UInt64(gb * Double(GB)))
+    }
+
+    func testLikelyAppNamed() {
+        var d = SpikeDetector()
+        let c = Settings()
+        d.recordWrites(at: 0, [io(1, "Steam", 10), io(2, "Xcode", 1)], c)
+        _ = d.check(snap(0, freeGB: 100), c)
+        d.record(Growth(at: 10, volume: "/", folder: "/Users/arif/Library/Steam", bytes: 2 * GB))
+        d.recordWrites(at: 20, [io(1, "Steam", 12.1), io(2, "Xcode", 1)], c)
+        let r = d.check(snap(20, freeGB: 98), c)
+        XCTAssertEqual(r.count, 1)
+        XCTAssertNil(r.first?.1.app)
+        XCTAssertEqual(r.first?.1.likely?.name, "Steam")
+        XCTAssertEqual(r.first?.1.appLine, "Likely Steam.")
+        let details = r.first?.0.details ?? []
+        XCTAssertEqual(details.first { $0.label == "Likely written by" }?.value, "Steam, wrote 2.1 GB in this time")
+        XCTAssertTrue(details.contains { $0.label == "How we know" })
+        XCTAssertFalse(details.contains { $0.label == "Written by" })
+    }
+
+    func testLikelyAppEvenWithoutFolder() {
+        var d = SpikeDetector()
+        let c = Settings()
+        d.recordWrites(at: 0, [io(1, "Time Machine", 0)], c)
+        _ = d.check(snap(0, freeGB: 100), c)
+        d.recordWrites(at: 20, [io(1, "Time Machine", 3)], c)
+        let r = d.check(snap(20, freeGB: 97), c)
+        XCTAssertNil(r.first?.1.folder)
+        XCTAssertEqual(r.first?.1.likely?.name, "Time Machine")
+    }
+
+    func testExactAppWins() {
+        var d = SpikeDetector()
+        let c = Settings()
+        d.recordWrites(at: 0, [io(1, "other", 0)], c)
+        _ = d.check(snap(0, freeGB: 100), c)
+        d.record(Growth(at: 5, volume: "/", folder: "/Users/arif/Downloads", bytes: 2 * GB, app: "Safari"))
+        d.recordWrites(at: 20, [io(1, "other", 5)], c)
+        let r = d.check(snap(20, freeGB: 98), c)
+        XCTAssertNil(r.first?.1.likely)
+        XCTAssertEqual(r.first?.1.appLine, "Written by Safari.")
+        XCTAssertTrue(r.first?.0.details.contains(Detail("Written by", "Safari")) ?? false)
+    }
+
+    func testSmallWritersFallBackToFolderOnly() {
+        var d = SpikeDetector()
+        let c = Settings()
+        d.recordWrites(at: 0, [io(1, "a", 0)], c)
+        _ = d.check(snap(0, freeGB: 100), c)
+        d.record(Growth(at: 5, volume: "/", folder: "/Users/arif/Downloads", bytes: 2 * GB))
+        d.recordWrites(at: 20, [io(1, "a", 0.3)], c)
+        let r = d.check(snap(20, freeGB: 98), c)
+        XCTAssertEqual(r.first?.1.folder, "/Users/arif/Downloads")
+        XCTAssertNil(r.first?.1.likely)
+        XCTAssertNil(r.first?.1.appLine)
+        XCTAssertTrue(r.first?.0.details.contains(Detail("Written by", "Unknown app")) ?? false)
+    }
+
+    func testSleepGapForgetsWriteTotals() {
+        var d = SpikeDetector()
+        let c = Settings()
+        d.recordWrites(at: 0, [io(1, "a", 0)], c)
+        _ = d.check(snap(0, freeGB: 100), c)
+        d.recordWrites(at: 3600, [io(1, "a", 50)], c)
+        _ = d.check(snap(3600, freeGB: 100), c)
+        XCTAssertLessThanOrEqual(d.writes.count, 1)
+    }
+}
