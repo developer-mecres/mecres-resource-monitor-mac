@@ -58,7 +58,7 @@ See "Edge cases not verified" at the end.
 | 19 | Efficiency | The Activity file grew without limit between restarts. | **Fixed**: rewritten from memory when well past 2,000 entries. |
 | 20 | Efficiency | `mach_host_self()` adds a port reference on every call. | **Fixed** (first version): fetched once. |
 | 21 | Security | Links. | **Checked**: only fixed `https://` links built into the app are opened. |
-| 22 | Security | Data leaving the Mac. | **Checked**: no network calls at all yet. The telemetry filter is in place and tested for when sending is added. |
+| 22 | Security | Data leaving the Mac. | **Checked**: only crash reports (Sentry) and usage events (PostHog), only while sharing is allowed and keys are built in. Every event passes the allow-list twice; crash text is scrubbed (tested). Ephemeral HTTPS session, no cookies or cache. |
 | 23 | Security | Files. | **Checked**: writes only to `~/Library/Application Support/Mecres/ResourceMonitor`; file sizes are read with `lstat`, so a symlink is never followed. |
 | 28 | Functionality (same gap Arif found on Windows, 20 Dec) | No main window with the mockup's screens, no way to reach one from the menu bar, and no question about how to show the numbers. | **Fixed**: a main window with all ten screens (Overview, Activity, Memory, CPU, Network, Disks, Display, Settings, Help and support, About), opened at launch (not at login), from the menu, from a notification and when the app is opened again in Finder. First run asks for the display mode; the choices also sit at the top of the menu. |
 | 24 | Known limit | macOS has no public way to reserve a screen edge, so the sidebar floats over other windows instead of pushing them aside. | Open, by design. |
@@ -100,7 +100,9 @@ numbers, NaN, unknown events.
 
 - Sparkle auto-update. The two update switches on the About screen are
   stored but don't do anything yet; "Check for updates" opens the Releases page.
-- Sentry crash reports and PostHog usage events. The app sends nothing today.
+- Sentry and PostHog keys. Sending is built (see `docs/TELEMETRY.md`) but
+  sends nothing until the `SENTRY_DSN` and `POSTHOG_KEY` secrets are added;
+  real delivery to Sentry and PostHog hasn't been tested yet.
 - Naming the app behind a spike (Endpoint Security).
 - The TrustRadius and Capterra review links on the "Liking Mecres Resource
   Monitor so far?" prompt (the thank-you text is there; the links aren't yet).

@@ -108,6 +108,21 @@ One-time setup, on a Mac (not done yet):
 
 Sparkle adds about 3 MB to the app.
 
+## Crash reports and usage data
+
+The app can send crash reports to Sentry and usage events to PostHog, only
+while **Share usage and diagnostic data** is on (on by default, except in
+the EU and UK, where the app asks once). It never sends file, folder or app
+names, anything you type, or personal or financial information. Turning it
+off drops queued events, deletes waiting crash reports and the random
+install id. Details: `docs/TELEMETRY.md`.
+
+The keys are not in the code. Builds read them from the environment
+(`SENTRY_DSN`, `POSTHOG_KEY`, optional `POSTHOG_HOST`); CI reads them from
+GitHub Actions secrets of the same names (Settings > Secrets and variables >
+Actions). A build without them sends nothing and works normally. In PostHog,
+also turn on "Discard client IP data" in the project settings.
+
 ## Project layout
 
 - `Sources/MonitorCore`: all the logic (alerts, spike detection, settings,
@@ -119,7 +134,6 @@ Sparkle adds about 3 MB to the app.
 
 ## Not built yet
 
-See `REVIEW.md`. In short: the update keys (see Updates), Sentry and PostHog sending,
-naming the app behind a storage spike (needs Apple's Endpoint Security
+See `REVIEW.md`. In short: the update keys (see Updates), naming the app behind a storage spike (needs Apple's Endpoint Security
 approval), the review links on the rating prompt, and Developer ID signing
 and notarization for releases.
