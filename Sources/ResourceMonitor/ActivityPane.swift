@@ -1,13 +1,13 @@
-// The Activity window: every alert, newest first, a filter, and a details
+// The Activity screen: every alert, newest first, a filter, and a details
 // pane. Clicking a notification opens it on that alert.
 
 import AppKit
 import MonitorCore
 
 @MainActor
-final class ActivityWindow: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSWindowDelegate {
+final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
     static let filters = [("all", "All"), ("storage", "Storage"), ("memory", "Memory"), ("cpu", "CPU")]
-    let window: NSWindow
+    let view = NSView()
     private let segment = NSSegmentedControl()
     private let table = NSTableView()
     private let details = NSTextView()
@@ -21,24 +21,13 @@ final class ActivityWindow: NSObject, NSTableViewDataSource, NSTableViewDelegate
     }()
 
     override init() {
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 820, height: 520),
-                          styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
         super.init()
-        window.title = "Activity"
-        window.minSize = NSSize(width: 480, height: 300)
-        window.isReleasedWhenClosed = false
-        window.delegate = self
-        let content = NSView(frame: window.contentRect(forFrameRect: window.frame))
-        window.contentView = content
-
-        segment.segmentCount = ActivityWindow.filters.count
-        for (i, f) in ActivityWindow.filters.enumerated() { segment.setLabel(f.1, forSegment: i) }
+        segment.segmentCount = ActivityPane.filters.count
+        for (i, f) in ActivityPane.filters.enumerated() { segment.setLabel(f.1, forSegment: i) }
         segment.selectedSegment = 0
         segment.target = self
         segment.action = #selector(filterChanged)
-        segment.frame = NSRect(x: 12, y: content.bounds.height - 40, width: 300, height: 28)
-        segment.autoresizingMask = [.minYMargin]
-        content.addSubview(segment)
+        segment.translatesAutoresizingMaskIntoConstraints = false
 
         let col = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("alert"))
         col.title = "Alert"
@@ -49,28 +38,40 @@ final class ActivityWindow: NSObject, NSTableViewDataSource, NSTableViewDelegate
         table.delegate = self
         table.allowsEmptySelection = true
         table.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
-        let listW = content.bounds.width * 0.45
-        let listScroll = NSScrollView(frame: NSRect(x: 12, y: 12, width: listW - 18, height: content.bounds.height - 60))
+        let listScroll = NSScrollView()
         listScroll.documentView = table
         listScroll.hasVerticalScroller = true
-        listScroll.autoresizingMask = [.height, .width]
-        content.addSubview(listScroll)
+        listScroll.borderType = .bezelBorder
+        listScroll.translatesAutoresizingMaskIntoConstraints = false
 
-        let detScroll = NSScrollView(frame: NSRect(x: listW, y: 12, width: content.bounds.width - listW - 12, height: content.bounds.height - 60))
         details.isEditable = false
         details.isSelectable = true
         details.font = NSFont.systemFont(ofSize: 13)
         details.textContainerInset = NSSize(width: 8, height: 8)
         details.autoresizingMask = [.width]
-        details.frame = NSRect(origin: .zero, size: detScroll.contentSize)
+        details.isVerticallyResizable = true
+        let detScroll = NSScrollView()
         detScroll.documentView = details
         detScroll.hasVerticalScroller = true
-        detScroll.autoresizingMask = [.height, .width, .minXMargin]
-        content.addSubview(detScroll)
-        window.center()
+        detScroll.borderType = .bezelBorder
+        detScroll.translatesAutoresizingMaskIntoConstraints = false
+
+        for v in [segment, listScroll, detScroll] { view.addSubview(v) }
+        NSLayoutConstraint.activate([
+            segment.topAnchor.constraint(equalTo: view.topAnchor),
+            segment.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            listScroll.topAnchor.constraint(equalTo: segment.bottomAnchor, constant: 12),
+            listScroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            listScroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            listScroll.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 0.45),
+            detScroll.topAnchor.constraint(equalTo: listScroll.topAnchor),
+            detScroll.leadingAnchor.constraint(equalTo: listScroll.trailingAnchor, constant: 12),
+            detScroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            detScroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        ])
     }
 
-    var filterKey: String { ActivityWindow.filters[max(0, min(segment.selectedSegment, ActivityWindow.filters.count - 1))].0 }
+    var filterKey: String { ActivityPane.filters[max(0, min(segment.selectedSegment, ActivityPane.filters.count - 1))].0 }
 
     /// Refill, keeping the selection by alert id rather than row number, so
     /// a new alert arriving doesn't move the selection to another alert.

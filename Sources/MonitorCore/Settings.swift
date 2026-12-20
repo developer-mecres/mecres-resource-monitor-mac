@@ -27,6 +27,8 @@ public struct Settings: Codable, Equatable, Sendable {
     public var trayShows = TrayShows.cpu
 
     public var displayMode = DisplayMode.widget
+    /// False until the user has been asked how to show the numbers.
+    public var displayChosen = false
     public var widgetOnTop = true
     public var widgetOpacity = 85
     public var widgetClickThrough = false
@@ -64,7 +66,7 @@ public struct Settings: Codable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case schemaVersion = "schema_version", refreshSecs = "refresh_secs", startWithOS = "start_with_os"
-        case trayShows = "tray_shows", displayMode = "display_mode", widgetOnTop = "widget_on_top"
+        case trayShows = "tray_shows", displayMode = "display_mode", displayChosen = "display_chosen", widgetOnTop = "widget_on_top"
         case widgetOpacity = "widget_opacity", widgetClickThrough = "widget_click_through", widgetPos = "widget_pos"
         case widgetMetrics = "widget_metrics", taskbarMetrics = "taskbar_metrics"
         case taskbarColorOnLimit = "taskbar_color_on_limit", sidebarEdge = "sidebar_edge"
@@ -87,6 +89,7 @@ public struct Settings: Codable, Equatable, Sendable {
         startWithOS = get(.startWithOS, startWithOS)
         trayShows = get(.trayShows, trayShows)
         displayMode = get(.displayMode, displayMode)
+        displayChosen = get(.displayChosen, displayChosen)
         widgetOnTop = get(.widgetOnTop, widgetOnTop)
         widgetOpacity = get(.widgetOpacity, widgetOpacity)
         widgetClickThrough = get(.widgetClickThrough, widgetClickThrough)

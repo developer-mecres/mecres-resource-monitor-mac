@@ -3,11 +3,12 @@
 // is shared between threads, and Swift's strict concurrency checks enforce it.
 
 import AppKit
+import Carbon
 import MonitorCore
 import ServiceManagement
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWindowHost {
     nonisolated static let showActivityNote = Notification.Name("com.mecres.ResourceMonitor.showActivity")
     static let repo = "https://github.com/developer-mecres/mecres-resource-monitor-mac"
 
@@ -24,7 +25,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var nextID: UInt64 = 1
     private var statusItem: NSStatusItem!
     private let readout = ReadoutPanel()
-    private var activity: ActivityWindow?
+    private var main: MainWindow?
+    /// Recent readings for the graphs: (cpu %, memory %, down, up).
+    private var hist: [(Double, Double, Double, Double)] = []
+    private static let historyLength = 120
     private var notifier: Notifier!
     private var watcher: FolderWatcher!
     private var hotKey: HotKey?
@@ -41,6 +45,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             cfg.consent = yes ? .granted : .denied
             cfg.shareData = yes
         }
+        if !cfg.displayChosen {
+            if let m = askDisplayMode(current: cfg.displayMode) { cfg.displayMode = m }
+            cfg.displayChosen = true // Asked once; the menu and Display screen can change it.
+        }
+        // Opened as a login item at startup: stay in the menu bar. Opened by
+        // the user: show the main window.
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let atLogin = event?.eventID == AEEventID(kAEOpenApplication)
+            && event?.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue == OSType(keyAELaunchedAsLogInItem)
         let saved = Store.save(cfg)
         toldSaveFailed = !saved
         settingsDate = Store.settingsModified()
@@ -55,7 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self // Rebuilt each time it opens, so it's always current.
         statusItem.menu = menu
 
-        notifier = Notifier { [weak self] id in self?.openActivity(select: id) }
+        notifier = Notifier { [weak self] id in self?.openMain(.activity, select: id) }
         watcher = FolderWatcher { [weak self] list in
             Task { @MainActor in
                 for g in list { self?.spikes.record(g) }
@@ -84,6 +97,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         updateStatusItem()
         updateReadout()
+        if !atLogin { openMain(.overview) }
+    }
+
+    /// Double-clicking the app in Finder while it runs.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        openMain(.overview)
+        return false
     }
 
     func applicationWillTerminate(_ note: Notification) {
@@ -130,9 +150,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 let more = fired.count - 1
                 notifier.post(title: newest.title, body: more > 0 ? "And \(more) more. Click to see details." : "Click to see details.", entryID: lastID)
             }
-            activity?.show(entries)
+            main?.activity.show(entries)
         }
+        hist.append((s.cpuPercent, s.memPercent, s.netDownBps, s.netUpBps))
+        if hist.count > AppDelegate.historyLength { hist.removeFirst(hist.count - AppDelegate.historyLength) }
         last = s
+        pushView()
         updateStatusItem()
         updateReadout()
     }
@@ -168,6 +191,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if cfg.displayMode != old.displayMode { readout.close() }
         updateStatusItem()
         updateReadout()
+        main?.sync()
+        pushView()
     }
 
     private func updateReadout() {
@@ -256,15 +281,47 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: Activity
 
-    func openActivity(select: UInt64? = nil) {
-        if activity == nil { activity = ActivityWindow() }
-        guard let a = activity else { return }
-        a.show(entries, select: select)
+    func openMain(_ page: Page, select: UInt64? = nil) {
+        if main == nil { main = MainWindow(host: self) }
+        guard let w = main else { return }
+        w.sync()
+        w.activity.show(entries, select: select)
+        w.show(page)
+        pushView()
         NSApp.activate(ignoringOtherApps: true)
-        a.window.makeKeyAndOrderFront(nil)
+        w.window.makeKeyAndOrderFront(nil)
     }
 
-    @objc private func showActivityFromOtherCopy() { openActivity() }
+    private func pushView() {
+        guard let w = main else { return }
+        let c = cfg
+        let mode: String
+        switch c.displayMode {
+        case .widget: mode = "Showing as: desktop widget."
+        case .taskbar: mode = "Showing as: menu bar readout."
+        case .sidebar: mode = "Showing as: floating sidebar."
+        }
+        let spike = c.storageSpike ? "On: alert when a folder grows by \(c.spikeGB) GB within \(Format.window(c.spikeWindowSecs))." : "Off."
+        w.update(ViewData(snap: last, hist: hist, memLimit: c.memLimit, cpuLimit: c.cpuLimit, diskLimit: c.diskLimit,
+                          modeText: "\(mode) Change it under Display.", spikeText: spike))
+    }
+
+    @objc private func showActivityFromOtherCopy() { openMain(.overview) }
+
+    // MARK: MainWindowHost
+
+    var settings: Settings { cfg }
+    func openLink(_ s: String) { open(s) }
+    func openSettingsFile() { if let u = Store.settingsURL { NSWorkspace.shared.open(u) } }
+    var versionText: String { "Version \(version) (\(cfg.beta ? "beta" : "stable"))" }
+    var scanText: String {
+        (Bundle.main.infoDictionary?["MRMSemgrepDate"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+            .map { "Security scanned with Semgrep. This version was scanned on \($0) before release. No high-risk findings." }
+            ?? "This copy was built on your own Mac, so it wasn't security scanned. Release builds are."
+    }
+    var feedbackURL: String { "\(AppDelegate.repo)/issues/new?labels=feedback" }
+    var supportURL: String { "\(AppDelegate.repo)/issues/new?labels=support" }
+    var repoURL: String { AppDelegate.repo }
 
     // MARK: System events
 
@@ -340,29 +397,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return a.runModal() == .alertFirstButtonReturn
     }
 
-    private var version: String {
-        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "2026.12.19 (development build)"
+    /// Shown on first run, and from "Help me choose..." in the menu.
+    private func askDisplayMode(current: DisplayMode) -> DisplayMode? {
+        NSApp.activate(ignoringOtherApps: true)
+        let a = NSAlert()
+        a.messageText = "How do you want to see your numbers?"
+        a.informativeText = """
+            Desktop widget: a small panel you can drag anywhere.
+            Menu bar readout: one or two numbers in the menu bar.
+            Floating sidebar: a panel along a screen edge. It floats over windows; macOS can't reserve the space.
+
+            You can change this any time from the menu bar icon or the Display screen.
+            """
+        let modes: [DisplayMode] = [.widget, .taskbar, .sidebar]
+        // The current choice comes first, so Return keeps it.
+        let ordered = [current] + modes.filter { $0 != current }
+        for m in ordered {
+            a.addButton(withTitle: m == .widget ? "Desktop widget" : (m == .taskbar ? "Menu bar readout" : "Floating sidebar"))
+        }
+        let r = a.runModal().rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
+        return (0..<ordered.count).contains(r) ? ordered[r] : nil
     }
 
-    private func showAbout() {
-        NSApp.activate(ignoringOtherApps: true)
-        let scan = (Bundle.main.infoDictionary?["MRMSemgrepDate"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-            .map { "Security scanned with Semgrep on \($0) before release. No high-risk findings." }
-            ?? "This copy was built locally and wasn't security scanned."
-        let a = NSAlert()
-        a.messageText = "Mecres Resource Monitor"
-        a.informativeText = """
-            Version \(version) (\(cfg.beta ? "beta" : "stable"))
-
-            \(scan)
-
-            Open source under the GNU AGPL 3.0. The full code is public: \(AppDelegate.repo)
-
-            \u{a9} 2026 Mecres LLC
-            """
-        a.addButton(withTitle: "OK")
-        a.addButton(withTitle: "View Source Code")
-        if a.runModal() == .alertSecondButtonReturn { open(AppDelegate.repo) }
+    private var version: String {
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "2026.12.19 (development build)"
     }
 
     private func open(_ s: String) {
@@ -388,7 +446,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return i
     }
 
-    private func change(_ f: (inout Settings) -> Void) {
+    func change(_ f: (inout Settings) -> Void) {
         let old = cfg
         f(&cfg)
         cfg.sanitize()
@@ -410,12 +468,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let m = NSMenu()
         m.autoenablesItems = false
         let c = cfg
-        m.addItem(item("Open Activity") { [weak self] in self?.openActivity() })
+        m.addItem(item("Open Mecres Resource Monitor") { [weak self] in self?.openMain(.overview) })
+        m.addItem(item("Activity") { [weak self] in self?.openMain(.activity) })
         m.addItem(.separator())
+        // The display choice sits at the top level, the first thing seen.
+        let label = NSMenuItem(title: "Display", action: nil, keyEquivalent: "")
+        label.isEnabled = false
+        m.addItem(label)
         let modes: [(DisplayMode, String)] = [(.widget, "Desktop widget"), (.taskbar, "Menu bar readout"), (.sidebar, "Floating sidebar")]
-        m.addItem(submenu("Display", modes.map { mode, name in
-            item(name, c.displayMode == mode) { [weak self] in self?.change { $0.displayMode = mode } }
-        }))
+        for (mode, name) in modes {
+            m.addItem(item(name, c.displayMode == mode) { [weak self] in self?.change { $0.displayMode = mode; $0.displayChosen = true } })
+        }
+        m.addItem(item("Help me choose...") { [weak self] in
+            guard let self else { return }
+            if let pick = self.askDisplayMode(current: self.cfg.displayMode) { self.change { $0.displayMode = pick } }
+        })
+        m.addItem(.separator())
         var widget: [NSMenuItem] = [
             item("Always on top", c.widgetOnTop) { [weak self] in self?.change { $0.widgetOnTop.toggle() } },
             item("Click-through (Control-Option-Command-M)", c.widgetClickThrough) { [weak self] in self?.toggleClickThrough() },
@@ -480,7 +548,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         })
         m.addItem(item("Install updates automatically", c.autoUpdate) { [weak self] in self?.change { $0.autoUpdate.toggle() } })
         m.addItem(item("Get beta versions", c.beta) { [weak self] in self?.change { $0.beta.toggle() } })
-        m.addItem(item("Edit all settings...") {
+        m.addItem(item("Open the settings file") {
             if let u = Store.settingsURL { NSWorkspace.shared.open(u) }
         })
         m.addItem(.separator())
@@ -490,7 +558,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         ]))
         m.addItem(item("Check for updates") { [weak self] in self?.open("\(AppDelegate.repo)/releases") })
         m.addItem(item("View source code") { [weak self] in self?.open(AppDelegate.repo) })
-        m.addItem(item("About") { [weak self] in self?.showAbout() })
+        m.addItem(item("Settings...") { [weak self] in self?.openMain(.settings) })
+        m.addItem(item("About") { [weak self] in self?.openMain(.about) })
         m.addItem(.separator())
         m.addItem(item("Quit") { NSApp.terminate(nil) })
         return m

@@ -16,6 +16,14 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(s.taskbarMetrics, [.cpu, .ram])
     }
 
+    func testDisplayChoiceAskedOnce() {
+        XCTAssertFalse(Settings().displayChosen)
+        XCTAssertFalse(Settings.fromJSON(Data(#"{"display_mode":"sidebar"}"#.utf8)).displayChosen)
+        var s = Settings()
+        s.displayChosen = true
+        XCTAssertTrue(Settings.fromJSON(s.toJSON()).displayChosen)
+    }
+
     func testCorruptJSONGivesDefaults() {
         XCTAssertEqual(Settings.fromJSON(Data("{not json".utf8)), Settings())
         XCTAssertEqual(Settings.fromJSON(Data()), Settings())
