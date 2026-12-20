@@ -393,7 +393,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         }
         let spike = c.storageSpike ? "On: alert when a folder grows by \(c.spikeGB) GB within \(Format.window(c.spikeWindowSecs))." : "Off."
         w.update(ViewData(snap: last, hist: hist, memLimit: c.memLimit, cpuLimit: c.cpuLimit, diskLimit: c.diskLimit,
-                          modeText: "\(mode) Change it under Display.", spikeText: spike))
+                          modeText: "\(mode) Change it under Display.", spikeText: spike, refreshSecs: c.refreshSecs,
+                          memOn: c.memAlert, cpuOn: c.cpuAlert, diskOn: c.diskAlert,
+                          recent: entries.prefix(3).map { ($0.title, $0.at) }))
     }
 
     @objc private func showActivityFromOtherCopy() { openMain(.overview) }
