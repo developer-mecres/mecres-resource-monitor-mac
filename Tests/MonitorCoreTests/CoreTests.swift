@@ -338,3 +338,60 @@ final class OtherTests: XCTestCase {
         XCTAssertEqual(Format.percent(.nan), "0%")
     }
 }
+
+final class ProcessTests: XCTestCase {
+    private func p(_ pid: Int32, _ name: String, _ cpu: Double, _ mem: UInt64) -> ProcSample {
+        ProcSample(pid: pid, name: name, cpuSecs: cpu, mem: mem)
+    }
+
+    func testMemoryGroupsByNameAndKeepsFive() {
+        let now = [p(1, "Safari", 0, 300), p(2, "safari", 0, 400), p(3, "Xcode", 0, 500),
+                   p(4, "a", 0, 10), p(5, "b", 0, 20), p(6, "c", 0, 30), p(7, "d", 0, 40),
+                   ProcSample(pid: 8, name: "WindowServer", cpuSecs: nil, mem: nil)]
+        let t = Processes.topMemory(now, 5)
+        XCTAssertEqual(t.count, 5)
+        XCTAssertEqual(t[0].name, "Safari"); XCTAssertEqual(t[0].count, 2); XCTAssertEqual(t[0].value, 700)
+        XCTAssertEqual(Processes.label(t[0]), "Safari (2)")
+        XCTAssertFalse(t.contains { $0.name == "WindowServer" })
+    }
+
+    func testCPUIsShareOfTheWholeMac() {
+        let before = [p(1, "game", 10, 0), p(2, "idle", 5, 0), p(3, "x", 1, 0)]
+        let now = [p(1, "game", 12, 0), p(2, "idle", 5, 0), p(3, "x", 1.4, 0)]
+        let t = Processes.topCPU(before: before, now: now, elapsed: 1, cores: 4, 3)
+        XCTAssertEqual(t.map(\.name), ["game", "x"])
+        XCTAssertEqual(t[0].value, 50, accuracy: 1e-9)
+        XCTAssertEqual(t[1].value, 10, accuracy: 1e-9)
+    }
+
+    func testCPUSkipsNewReusedAndUnreadable() {
+        let before = [p(1, "old", 1, 0), p(2, "keep", 1, 0)]
+        let now = [p(1, "new", 9, 0), p(2, "keep", 2, 0), p(3, "started", 5, 0), ProcSample(pid: 4, name: "root", cpuSecs: nil, mem: nil)]
+        XCTAssertEqual(Processes.topCPU(before: before, now: now, elapsed: 1, cores: 1, 3).map(\.name), ["keep"])
+        XCTAssertTrue(Processes.topCPU(before: before, now: now, elapsed: 0, cores: 1, 3).isEmpty)
+        XCTAssertTrue(Processes.topCPU(before: [p(1, "a", 5, 0)], now: [p(1, "a", 4, 0)], elapsed: 1, cores: 1, 3).isEmpty)
+    }
+}
+
+final class SpikeRepeatTests: XCTestCase {
+    private func snap(_ at: UInt64, _ freeGB: UInt64) -> Snapshot {
+        Snapshot(at: at, volumes: [Volume(id: "/Volumes/GoogleDrive", label: "Google Drive", free: freeGB * GB, total: 100 * GB)])
+    }
+
+    func testCloudCacheWavesAlertOnce() {
+        let cfg = Settings()
+        var d = SpikeDetector()
+        XCTAssertTrue(d.check(snap(0, 50), cfg).isEmpty)
+        XCTAssertEqual(d.check(snap(3, 48), cfg).count, 1)
+        var t: UInt64 = 6
+        for _ in 0..<3 {
+            XCTAssertTrue(d.check(snap(t, 50), cfg).isEmpty)
+            XCTAssertTrue(d.check(snap(t + 3, 48), cfg).isEmpty)
+            t += 6
+        }
+        XCTAssertEqual(d.check(snap(t, 46), cfg).count, 1)
+        let later = t + SpikeLimits.repeatSecs + 3
+        XCTAssertTrue(d.check(snap(later, 48), cfg).isEmpty)
+        XCTAssertEqual(d.check(snap(later + 3, 45), cfg).count, 1)
+    }
+}

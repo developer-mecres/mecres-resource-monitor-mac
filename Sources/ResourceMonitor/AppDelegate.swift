@@ -20,6 +20,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     private var alerts = AlertEngine()
     private var spikes = SpikeDetector()
     private var last: Snapshot?
+    /// Every volume found, turned-off ones included, for the Settings list.
+    private(set) var allVolumes: [Volume] = []
+    private let hoverCard = HoverCard()
+    private let statusHover = HoverTracker()
+    private let readoutHover = HoverTracker()
     private var pausedUntil: UInt64?
     private var entries: [Entry] = []
     private var nextID: UInt64 = 1
@@ -76,6 +81,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         }
         hotKey = HotKey { [weak self] in self?.toggleClickThrough() }
         readout.view.menuProvider = { [weak self] in self?.buildMenu() ?? NSMenu() }
+        // Rest the pointer on the menu bar icon, widget or sidebar to see
+        // the busiest processes.
+        if let b = statusItem.button {
+            statusHover.attach(to: b)
+            statusHover.entered = { [weak self] in self?.hoverCard.hover(below: true) }
+            statusHover.exited = { [weak self] in self?.hoverCard.hide() }
+        }
+        readoutHover.attach(to: readout.view)
+        readoutHover.entered = { [weak self] in self?.hoverCard.hover(below: false) }
+        readoutHover.exited = { [weak self] in self?.hoverCard.hide() }
 
         let nc = NotificationCenter.default
         nc.addObserver(self, selector: #selector(screensChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
@@ -124,8 +139,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
 
     private func tick() {
         reloadIfEdited()
-        let s = sampler.sample()
+        var s = sampler.sample()
+        // Volumes the user turned off leave everything: screens, readouts,
+        // alerts and growth tracking. New volumes start on.
+        let listChanged = s.volumes.map(\.id) != allVolumes.map(\.id)
+        allVolumes = s.volumes
+        s.volumes.removeAll { !cfg.monitorsVolume($0.id) }
         watcher.watch(s.volumes.map(\.id))
+        if listChanged { main?.sync() }
         var fired = alerts.evaluate(s, cfg)
         fired += spikes.check(s, cfg).map { $0.0 }
         // A disk that stays full alerts once a day, not at every login.
@@ -186,6 +207,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     }
 
     private func apply(_ old: Settings) {
+        if cfg.hiddenVolumes != old.hiddenVolumes {
+            // A volume turned off leaves the readout now, not at the next reading.
+            last?.volumes.removeAll { !cfg.monitorsVolume($0.id) }
+            watcher.watch(last?.volumes.map(\.id) ?? [])
+        }
         if cfg.refreshSecs != old.refreshSecs { startTimer() }
         if cfg.startWithOS != old.startWithOS { syncLoginItem() }
         if cfg.displayMode != old.displayMode { readout.close() }
@@ -202,9 +228,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     private func lines() -> [ReadoutLine] {
         guard let s = last else { return [ReadoutLine(text: "Reading...", level: 0)] }
         let metrics = cfg.displayMode == .sidebar ? cfg.sidebarMetrics : cfg.widgetMetrics
-        var out: [ReadoutLine] = []
-        for m in metrics { out += metricLines(m, s, compact: false) }
-        return out.isEmpty ? [ReadoutLine(text: "No metrics picked", level: 0)] : out
+        // A heading with the Mecres icon, then a line between each part.
+        var out = [ReadoutLine(text: "Resource Monitor", level: 0, kind: .heading)]
+        for m in metrics {
+            out.append(ReadoutLine(text: "", level: 0, kind: .separator))
+            out += metricLines(m, s, compact: false)
+        }
+        if metrics.isEmpty { out.append(ReadoutLine(text: "Nothing picked. Pick under Display.", level: 0)) }
+        return out
     }
 
     private func level(_ v: Double, _ limit: Int, _ on: Bool) -> Int {
@@ -215,24 +246,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
 
     private func metricLines(_ m: Metric, _ s: Snapshot, compact: Bool) -> [ReadoutLine] {
         let color = cfg.taskbarColorOnLimit || !compact
-        switch m {
-        case .cpu:
-            return [ReadoutLine(text: "CPU \(Format.percent(s.cpuPercent))", level: level(s.cpuPercent, cfg.cpuLimit, color))]
-        case .ram:
-            let t = compact ? "RAM \(Format.percent(s.memPercent))" : "RAM \(Format.percent(s.memPercent))   \(Format.bytes(s.memFree)) free"
-            return [ReadoutLine(text: t, level: level(s.memPercent, cfg.memLimit, color))]
-        case .net:
-            let t = compact ? "\u{2193}\(Format.mbps(s.netDownBps))" : "Net \u{2193} \(Format.mbps(s.netDownBps))   \u{2191} \(Format.mbps(s.netUpBps))"
-            return [ReadoutLine(text: t, level: 0)]
-        case .disk:
-            if compact {
+        if compact {
+            // The menu bar readout: only the numbers, each with its short name.
+            switch m {
+            case .cpu: return [ReadoutLine(text: "CPU \(Format.percent(s.cpuPercent))", level: level(s.cpuPercent, cfg.cpuLimit, color))]
+            case .ram: return [ReadoutLine(text: "RAM \(Format.percent(s.memPercent))", level: level(s.memPercent, cfg.memLimit, color))]
+            case .net: return [ReadoutLine(text: "\u{2193}\(Format.mbps(s.netDownBps))", level: 0)]
+            case .disk:
                 guard let v = s.volumes.max(by: { $0.usedPercent < $1.usedPercent }) else { return [] }
                 return [ReadoutLine(text: "Disk \(Format.percent(v.usedPercent))", level: level(v.usedPercent, cfg.diskLimit, color))]
             }
-            return s.volumes.map { v in
-                ReadoutLine(text: "\(v.label)  \(Format.percent(v.usedPercent)) used   \(Format.bytes(v.free)) free",
-                            level: level(v.usedPercent, cfg.diskLimit, color))
+        }
+        // The widget and the sidebar: each number on its own row with the
+        // value on the right, so nothing is cut off even 180 points wide.
+        switch m {
+        case .cpu:
+            return [ReadoutLine(text: "CPU", right: Format.percent(s.cpuPercent), level: level(s.cpuPercent, cfg.cpuLimit, color), kind: .label)]
+        case .ram:
+            return [ReadoutLine(text: "Memory", right: Format.percent(s.memPercent), level: level(s.memPercent, cfg.memLimit, color), kind: .label),
+                    ReadoutLine(text: "Free", right: Format.bytes(s.memFree), level: 0, kind: .sub)]
+        case .net:
+            return [ReadoutLine(text: "Network", level: 0, kind: .label),
+                    ReadoutLine(text: "\u{2193} Down", right: Format.mbps(s.netDownBps), level: 0),
+                    ReadoutLine(text: "\u{2191} Up", right: Format.mbps(s.netUpBps), level: 0)]
+        case .disk:
+            var out = [ReadoutLine(text: "Disks", level: 0, kind: .label)]
+            if s.volumes.isEmpty { out.append(ReadoutLine(text: "None monitored", level: 0, kind: .sub)) }
+            for v in s.volumes {
+                out.append(ReadoutLine(text: v.label, right: "\(Format.percent(v.usedPercent)) used", level: level(v.usedPercent, cfg.diskLimit, color)))
+                out.append(ReadoutLine(text: "Free", right: Format.bytes(v.free), level: 0, kind: .sub))
             }
+            return out
         }
     }
 
@@ -268,16 +312,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         if let s {
             var tip = "Mecres Resource Monitor\nCPU \(Format.percent(s.cpuPercent))  Memory \(Format.percent(s.memPercent))"
             if let p = pausedUntil, p > s.at { tip += "\nAlerts paused" }
-            button.toolTip = tip
+            // The hover card replaces the plain tooltip; screen readers still get the numbers.
+            button.toolTip = nil
+            button.setAccessibilityValue(tip)
         }
     }
 
+    /// The Mecres mark (the ring, the twelve segments and the hexagon from
+    /// the logo) as a template image, so macOS draws it black or white to
+    /// match light and dark menu bars. The full-colour icon would not read
+    /// there.
     private func symbol() -> NSImage? {
-        let i = NSImage(systemSymbolName: "gauge.medium", accessibilityDescription: "Mecres Resource Monitor")
-            ?? NSImage(systemSymbolName: "gauge", accessibilityDescription: "Mecres Resource Monitor")
-        i?.isTemplate = true // Follows light and dark menu bars.
+        if let i = AppDelegate.mark { return i }
+        let i = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { r in
+            let c = NSPoint(x: r.midX, y: r.midY)
+            let unit = r.width / 64 // The logo is drawn on 64 units.
+            NSColor.black.set()
+            let ring = NSBezierPath(ovalIn: NSRect(x: c.x - 28 * unit, y: c.y - 28 * unit, width: 56 * unit, height: 56 * unit))
+            ring.lineWidth = 4.5 * unit
+            ring.stroke()
+            for k in 0..<12 {
+                let mid = CGFloat(k) * 30
+                let seg = NSBezierPath()
+                seg.appendArc(withCenter: c, radius: 22.5 * unit, startAngle: mid - 8, endAngle: mid + 8)
+                seg.appendArc(withCenter: c, radius: 17 * unit, startAngle: mid + 8, endAngle: mid - 8, clockwise: true)
+                seg.close()
+                seg.fill()
+            }
+            let hex = NSBezierPath()
+            for k in 0..<6 {
+                let a = (CGFloat(k) * 60 + 90) * .pi / 180
+                let p = NSPoint(x: c.x + 10.5 * unit * cos(a), y: c.y + 10.5 * unit * sin(a))
+                if k == 0 { hex.move(to: p) } else { hex.line(to: p) }
+            }
+            hex.close()
+            hex.fill()
+            return true
+        }
+        i.isTemplate = true
+        i.accessibilityDescription = "Mecres Resource Monitor"
+        AppDelegate.mark = i
         return i
     }
+    private static var mark: NSImage?
 
     // MARK: Activity
 
@@ -322,12 +399,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     var feedbackURL: String { "\(AppDelegate.repo)/issues/new?labels=feedback" }
     var supportURL: String { "\(AppDelegate.repo)/issues/new?labels=support" }
     var repoURL: String { AppDelegate.repo }
+    func showWelcome() {
+        if let pick = askDisplayMode(current: cfg.displayMode) { change { $0.displayMode = pick; $0.displayChosen = true } }
+    }
 
     // MARK: System events
 
     @objc private func screensChanged() {
         updateReadout()
-        readout.resetIfOffScreen(cfg, count: lines().count)
+        readout.resetIfOffScreen(cfg, lines: lines())
     }
 
     @objc private func didWake() {
@@ -412,6 +492,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     }
 
     // MARK: Menu
+
+    func menuWillOpen(_ menu: NSMenu) { hoverCard.hide() }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         notifier.refreshPermission() // The user may have changed it in System Settings.

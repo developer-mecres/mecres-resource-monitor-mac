@@ -32,12 +32,19 @@ public enum SpikeLimits {
     public static let attributionShare = 0.70
     public static let minCoverage = 0.50
     public static let maxGrowthRecords = 100_000
+    /// After a spike on a volume, the same volume alerts again within this
+    /// time only if it lost another full limit beyond where it was at the
+    /// alert. Cloud drives fill and empty their cache in waves, and each
+    /// wave looked like a new spike (found on Arif's Windows laptop, 20 Dec).
+    public static let repeatSecs: UInt64 = 10 * 60
 }
 
 public struct SpikeDetector {
     private var free: [String: [(at: UInt64, free: UInt64)]] = [:]
     private var growth: [Growth] = []
     private var lastAt: UInt64?
+    /// Per volume: when it last alerted and its free space then.
+    private var alerted: [String: (at: UInt64, free: UInt64)] = [:]
 
     public init() {}
 
@@ -54,12 +61,14 @@ public struct SpikeDetector {
         if let prev = lastAt, now < prev || now - prev > AlertLimits.maxGapSecs {
             free.removeAll()
             growth.removeAll()
+            alerted.removeAll()
         }
         lastAt = now
         let keepFrom = sub(now, window)
         growth.removeAll { $0.at < keepFrom }
         let live = Set(s.volumes.map(\.id))
         free = free.filter { live.contains($0.key) }
+        alerted = alerted.filter { live.contains($0.key) && $0.value.at <= now && now - $0.value.at < SpikeLimits.repeatSecs }
 
         var out: [(Alert, SpikeInfo)] = []
         let limit = UInt64(cfg.spikeGB) * 1024 * 1024 * 1024
@@ -72,6 +81,11 @@ public struct SpikeDetector {
             let maxFree = hist.map(\.free).max() ?? v.free
             let drop = sub(maxFree, v.free)
             guard drop >= limit else { continue }
+            if let then = alerted[v.id], v.free &+ limit > then.free {
+                // A cache wave that comes back to where it was: not new.
+                hist = [(now, v.free)]
+                continue
+            }
             let (folder, app) = attribute(growth.filter { $0.volume == v.id && $0.at >= keepFrom }, drop)
             if let f = folder, cfg.ignoredFolders.contains(where: { PathUtil.isWithin(f, $0) }) {
                 hist = [(now, v.free)]
@@ -91,11 +105,14 @@ public struct SpikeDetector {
             let alert = Alert(kind: .storageSpike, at: now,
                 title: "\(name) grew by \(Format.bytes(drop)) in \(Format.window(cfg.spikeWindowSecs))", details: details)
             out.append((alert, SpikeInfo(volume: v.id, folder: folder, grew: drop, windowSecs: cfg.spikeWindowSecs, app: app, freeNow: v.free)))
+            alerted[v.id] = (now, v.free)
             // Fresh baseline so the same drop doesn't fire again.
             hist = [(now, v.free)]
             growth.removeAll { $0.volume == v.id }
         }
-        return out
+        // Two volumes can show the same folder: one alert for it.
+        var seen = Set<String>()
+        return out.filter { seen.insert($0.0.title).inserted }
     }
 
     private func attribute(_ events: [Growth], _ drop: UInt64) -> (String?, String?) {
