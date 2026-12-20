@@ -1,0 +1,71 @@
+# Runs when a release is published (by hand, from the draft that
+# release.yml made). Signs the zip with the Sparkle EdDSA key and adds it to
+# appcast.xml on the "appcast" branch, which the app reads once a day.
+# A pre-release goes on the beta channel.
+name: Appcast
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+concurrency:
+  group: appcast
+  cancel-in-progress: false
+jobs:
+  appcast:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Signing key present?
+        id: key
+        env:
+          KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          if [[ -z "$KEY" ]]; then
+            echo "::warning::SPARKLE_PRIVATE_KEY is not set, so the appcast was not updated. See README, Updates."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Get Sparkle's sign_update (SwiftPM checks its checksum)
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          swift package resolve
+          TOOL="$(find .build/artifacts -type f -path '*/bin/sign_update' -not -path '*old_dsa*' | head -n 1)"
+          if [[ -z "$TOOL" ]]; then echo "sign_update not found" >&2; exit 1; fi
+          echo "SIGN_UPDATE=$PWD/$TOOL" >> "$GITHUB_ENV"
+      - name: Download, sign, update the feed
+        if: steps.key.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          TAG: ${{ github.event.release.tag_name }}
+          PRE: ${{ github.event.release.prerelease }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]{4}\.[0-9]{2}\.[0-9]{2}(\.[0-9]{1,2})?$ ]]; then
+            echo "Tag must look like v2026.12.21" >&2; exit 1
+          fi
+          mkdir -p dist
+          gh release download "$TAG" --repo "$REPO" --pattern '*.zip' --dir dist
+          ZIP="$(ls dist/*.zip | head -n 1)"
+          NAME="$(basename "$ZIP")"
+          if [[ ! "$NAME" =~ ^Mecres-Resource-Monitor-[0-9.]+\.zip$ ]]; then echo "Unexpected zip name" >&2; exit 1; fi
+          OUT="$(printf '%s' "$KEY" | "$SIGN_UPDATE" --ed-key-file - "$ZIP")"
+          SIG="$(printf '%s' "$OUT" | sed -n 's/.*sparkle:edSignature="\([^"]*\)".*/\1/p')"
+          LEN="$(printf '%s' "$OUT" | sed -n 's/.*length="\([0-9]*\)".*/\1/p')"
+          URL="https://github.com/$REPO/releases/download/$TAG/$NAME"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth=1 origin appcast; then
+            git worktree add feed FETCH_HEAD
+            git -C feed checkout -B appcast
+          else
+            git worktree add --detach feed
+            git -C feed checkout --orphan appcast
+            git -C feed rm -rf --quiet .
+          fi
+          python3 -I scripts/appcast.py feed/appcast.xml "$TAG" "$URL" "$LEN" "$SIG" "$PRE"
+          git -C feed add appcast.xml
+          git -C feed commit -m "Appcast: $TAG"
+          git -C feed push origin appcast

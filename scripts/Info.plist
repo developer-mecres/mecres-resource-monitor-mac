@@ -15,5 +15,13 @@
   <key>NSHighResolutionCapable</key><true/>
   <key>NSHumanReadableCopyright</key><string>© 2026 Mecres LLC. GNU AGPL 3.0.</string>
   <key>MRMSemgrepDate</key><string>__SCAN_DATE__</string>
+  <!-- Automatic updates (Sparkle). The appcast is on the repo's "appcast" branch.
+       SUPublicEDKey is filled in by the release build; a build without it
+       doesn't start the updater. -->
+  <key>SUFeedURL</key><string>https://raw.githubusercontent.com/developer-mecres/mecres-resource-monitor-mac/appcast/appcast.xml</string>
+  <key>SUPublicEDKey</key><string>__SPARKLE_PUBLIC_KEY__</string>
+  <key>SUEnableAutomaticChecks</key><true/>
+  <key>SUScheduledCheckInterval</key><integer>86400</integer>
+  <key>SUAllowsAutomaticUpdates</key><true/>
 </dict>
 </plist>

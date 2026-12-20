@@ -14,10 +14,23 @@ jobs:
         run: swift --version
       - name: Unit tests (core logic)
         run: swift test
+      - name: Appcast script tests
+        run: python3 -I -m unittest discover -s scripts -p 'test_*.py' -v
       - name: Build the app bundle (universal)
         run: scripts/make-app.sh --universal
       - name: Size of the app
-        run: du -sh "build/Mecres Resource Monitor.app"
+        run: |
+          du -sh "build/Mecres Resource Monitor.app"
+          du -sh "build/Mecres Resource Monitor.app/Contents/Frameworks/Sparkle.framework"
+      - name: Sparkle is bundled and the app finds it
+        run: |
+          APP="build/Mecres Resource Monitor.app"
+          test -d "$APP/Contents/Frameworks/Sparkle.framework"
+          otool -L "$APP/Contents/MacOS/ResourceMonitor" | grep "@rpath/Sparkle.framework"
+          otool -l "$APP/Contents/MacOS/ResourceMonitor" | grep "@executable_path/../Frameworks"
+          codesign --verify --deep --strict "$APP"
+          # Built without a key: the updater must stay off.
+          test -z "$(/usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' "$APP/Contents/Info.plist")"
       - name: Smoke test (starts, stays up, memory use)
         run: |
           "build/Mecres Resource Monitor.app/Contents/MacOS/ResourceMonitor" &
