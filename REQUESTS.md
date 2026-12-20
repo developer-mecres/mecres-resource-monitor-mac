@@ -22,8 +22,8 @@ Summary: 28 done, 2 not started, 4 partly, 1 not applicable, 1 in progress.
 | 12 | Activity screen listing every alert, each clickable for details | 19 Dec | Done |  |
 | 13 | About screen: version, branding, open-source repo link, AGPL 3.0 | 19 Dec | Done |  |
 | 14 | About screen: "Security scanned with Semgrep" with the scan date; Semgrep before every release | 19 Dec | Done | date filled in by the release build |
-| 15 | Auto update from GitHub Releases; "Install updates automatically" ON, user can turn off | 19 Dec | Partly | switch is there; Sparkle not built |
-| 16 | Beta versions opt-in, OFF by default | 19 Dec | Partly | switch is there; needs the updater |
+| 15 | Auto update from GitHub Releases; "Install updates automatically" ON, user can turn off | 19 Dec | Partly | Sparkle built in, switch wired; needs the signing keys (README, Updates), the repo public, and notarization |
+| 16 | Beta versions opt-in, OFF by default | 19 Dec | Partly | wired: pre-releases go on the beta channel; same three steps left |
 | 17 | Help and support: open a support ticket and submit feedback | 19 Dec | Done | same |
 | 18 | "Liking it so far?" thumbs up / down; down offers feedback, up asks for a TrustRadius or Capterra review | 19 Dec | Partly | same |
 | 19 | Sentry crash reports and PostHog usage data | 19 Dec | Not started | same |

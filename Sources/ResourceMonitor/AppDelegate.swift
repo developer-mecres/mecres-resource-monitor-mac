@@ -41,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     private var timer: Timer?
     private var moveSave: Timer?
     private var appended = 0
+    private let updater = Updater()
 
     func applicationDidFinishLaunching(_ note: Notification) {
         cfg = Store.loadSettings()
@@ -64,6 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         toldSaveFailed = !saved
         settingsDate = Store.settingsModified()
         syncLoginItem()
+        updater.start(cfg)
 
         entries = Store.loadActivity(now: nowSecs())
         nextID = ActivityLog.nextID(entries)
@@ -225,6 +227,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         if cfg.refreshSecs != old.refreshSecs { startTimer() }
         if cfg.startWithOS != old.startWithOS { syncLoginItem() }
         if cfg.displayMode != old.displayMode { readout.close() }
+        if cfg.autoUpdate != old.autoUpdate || cfg.beta != old.beta { updater.apply(cfg) }
         updateStatusItem()
         updateReadout()
         main?.sync()
@@ -411,6 +414,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     var repoURL: String { AppDelegate.repo }
     func showWelcome() {
         if let pick = askDisplayMode(current: cfg.displayMode) { change { $0.displayMode = pick; $0.displayChosen = true } }
+    }
+    func checkForUpdates() {
+        if updater.canCheck { updater.checkNow() } else { open("\(AppDelegate.repo)/releases") }
+    }
+    var updateNote: String {
+        guard updater.isSetUp else {
+            return "This copy can't update itself (it was built without the update signing key). Check for updates opens the releases page."
+        }
+        return "New versions come from GitHub Releases. Each one is checked against Mecres's signature before it's installed."
     }
 
     // MARK: System events
@@ -631,7 +643,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
             item("Contact support") { [weak self] in self?.open("\(AppDelegate.repo)/issues/new?labels=support") },
             item("Submit feedback") { [weak self] in self?.open("\(AppDelegate.repo)/issues/new?labels=feedback") },
         ]))
-        m.addItem(item("Check for updates") { [weak self] in self?.open("\(AppDelegate.repo)/releases") })
+        m.addItem(item("Check for updates") { [weak self] in self?.checkForUpdates() })
         m.addItem(item("View source code") { [weak self] in self?.open(AppDelegate.repo) })
         m.addItem(item("Settings...") { [weak self] in self?.openMain(.settings) })
         m.addItem(item("About") { [weak self] in self?.openMain(.about) })

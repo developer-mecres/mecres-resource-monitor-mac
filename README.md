@@ -69,6 +69,45 @@ it the alert still fires and says it couldn't name the folder.
 
 To reset the app, quit it and delete that folder.
 
+## Updates
+
+The app updates itself with [Sparkle](https://sparkle-project.org) from
+GitHub only: the update feed (`appcast.xml`) is on this repo's `appcast`
+branch and the zips are GitHub Releases. Sparkle checks once a day and
+installs a new version only if its EdDSA signature matches the public key
+built into the app.
+
+- **Install updates automatically** (on by default): Sparkle downloads and
+  installs by itself. Off: it shows the new version and asks.
+- **Get beta versions** (off by default): also offers pre-releases. Turning it
+  off never moves anyone back to an older version; they get the next stable one.
+- **Check for updates** checks now. In a copy built without the key (any
+  local build) the updater is off and the button opens the releases page.
+
+To ship a version: push a tag such as `v2026.12.21` (`v2026.12.21.2` for a
+second build that day). `release.yml` scans with Semgrep, tests, builds and
+makes a draft release with the zip. Publish the draft on GitHub (tick
+"Set as a pre-release" for a beta); `appcast.yml` then signs the zip and adds
+it to the feed.
+
+One-time setup, on a Mac (not done yet):
+
+1. Get Sparkle's tools: `swift package resolve`, then the `generate_keys` tool
+   is in `.build/artifacts/.../bin/`. Run it once; it saves the private key in
+   your login keychain and prints the public key.
+2. Repo **Settings > Secrets and variables > Actions**: add the public key as
+   the variable `SPARKLE_PUBLIC_KEY`, and the private key
+   (`generate_keys -x private-key.txt`, then delete that file) as the secret
+   `SPARKLE_PRIVATE_KEY`. Keep a backup of the private key: without it,
+   copies already installed can never be updated again.
+3. Make the repo public. While it is private, the feed and the zips give
+   404 to everyone else, so no one's copy can update.
+4. For people other than you, sign the app with a Developer ID and notarize
+   it (needs an Apple Developer account). Without that, macOS blocks the
+   first download. Updates after that are checked by Sparkle's signature.
+
+Sparkle adds about 3 MB to the app.
+
 ## Project layout
 
 - `Sources/MonitorCore`: all the logic (alerts, spike detection, settings,
@@ -80,7 +119,7 @@ To reset the app, quit it and delete that folder.
 
 ## Not built yet
 
-See `REVIEW.md`. In short: Sparkle auto-update, Sentry and PostHog sending,
+See `REVIEW.md`. In short: the update keys (see Updates), Sentry and PostHog sending,
 naming the app behind a storage spike (needs Apple's Endpoint Security
 approval), the review links on the rating prompt, and Developer ID signing
 and notarization for releases.
