@@ -4,7 +4,7 @@ Checked against the code before every push. Each report goes item by item
 through this list and names anything that isn't done. Status is for this
 repo; the Windows repo has its own copy.
 
-Summary: 20 done, 6 not started, 6 partly, 1 not applicable.
+Summary: 28 done, 3 not started, 3 partly, 1 not applicable, 1 in progress.
 
 | # | Request | Asked | Status | Notes |
 |---|---|---|---|---|
@@ -34,11 +34,14 @@ Summary: 20 done, 6 not started, 6 partly, 1 not applicable.
 | 24 | Mecres logo as the app icon | 20 Dec | Done | PR #1 |
 | 25 | One file, no installer | 20 Dec | Not applicable | Mac apps are one bundle |
 | 26 | First-run choice of display, as a bigger window with a preview and explanation of each and a Next button | 20 Dec | Done | 72b9fe7 |
-| 27 | Main window matches the mockup: left side and margins, spacing, fonts, colours, cards, graphs | 20 Dec | Not started | screens exist in a plain layout |
-| 28 | Network off by default in the widget and strip, can be turned back on | 20 Dec | Partly | setting done 72b9fe7; Display screen switch not yet |
-| 29 | Pick which drives are monitored; all on, new ones on; off drives leave screens, readouts, alerts and spike tracking | 20 Dec | Partly | setting done 72b9fe7; Settings list and filtering not yet |
-| 30 | Strip at 180 px and long Google Drive names cut off numbers | 20 Dec | Not started |  |
-| 31 | Heading with an icon and separator lines in the widget and strip; taskbar shows only numbers | 20 Dec | Not started |  |
-| 32 | Tray / menu bar icon is the Mecres icon | 20 Dec | Partly | default changed 72b9fe7; icon itself still a gauge symbol |
-| 33 | Hover on widget, strip or tray icon shows top 3 processes by CPU and top 5 by memory | 20 Dec | Not started |  |
+| 27 | Main window matches the mockup: left side and margins, spacing, fonts, colours, cards, graphs | 20 Dec | In progress | screens exist in a plain layout; restyle next |
+| 28 | Network off by default in the widget and strip, can be turned back on | 20 Dec | Done | 72b9fe7, PR #2 |
+| 29 | Pick which drives are monitored; all on, new ones on; off drives leave screens, readouts, alerts and spike tracking | 20 Dec | Done | 72b9fe7, PR #2 |
+| 30 | Strip at 180 px and long Google Drive names cut off numbers | 20 Dec | Done | PR #2: values right-aligned on their own rows |
+| 31 | Heading with an icon and separator lines in the widget and strip; taskbar shows only numbers | 20 Dec | Done | PR #2 |
+| 32 | Tray / menu bar icon is the Mecres icon | 20 Dec | Done | PR #2: the Mecres mark as a template image for light and dark menu bars |
+| 33 | Hover on widget, strip or tray icon shows top 3 processes by CPU and top 5 by memory | 20 Dec | Done | PR #2; other users' processes can't be read without admin |
+| 34 | Bug (laptop check): welcome screen's last line of explanation cut off just above Next | 20 Dec | Done | Mac window lays out the text above Next |
+| 35 | Bug (laptop check): Overview alert titles cut off ("over your 80...") | 20 Dec | Not started | Mac Overview to check with the mockup restyle |
+| 36 | Bug (laptop check): repeated "Google Drive grew by" storage alerts | 20 Dec | Done | PR #2, same rule |
 
