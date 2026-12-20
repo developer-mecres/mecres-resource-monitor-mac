@@ -22,6 +22,39 @@ final class SettingsTests: XCTestCase {
         var s = Settings()
         s.displayChosen = true
         XCTAssertTrue(Settings.fromJSON(s.toJSON()).displayChosen)
+        // Files from before the welcome window ask once more.
+        XCTAssertFalse(Settings.fromJSON(Data(#"{"schema_version":1,"display_chosen":true}"#.utf8)).displayChosen)
+    }
+
+    func testNetworkOffByDefaultAndForOldFiles() {
+        XCTAssertFalse(Settings().widgetMetrics.contains(.net))
+        XCTAssertFalse(Settings().sidebarMetrics.contains(.net))
+        let old = Settings.fromJSON(Data(#"{"schema_version":1,"widget_metrics":["cpu","ram","net","disk"],"sidebar_metrics":["net"]}"#.utf8))
+        XCTAssertEqual(old.widgetMetrics, [.cpu, .ram, .disk])
+        XCTAssertEqual(old.sidebarMetrics, [.cpu, .ram, .disk])
+        XCTAssertEqual(Settings.fromJSON(Data(#"{"widget_metrics":["net","cpu"]}"#.utf8)).widgetMetrics, [.cpu])
+        // Turned back on after the change, it stays on.
+        let new = Settings.fromJSON(Data(#"{"schema_version":2,"widget_metrics":["net"]}"#.utf8))
+        XCTAssertEqual(new.widgetMetrics, [.net])
+    }
+
+    func testMenuBarShowsTheMecresIconByDefault() {
+        XCTAssertEqual(Settings().trayShows, .iconOnly)
+        XCTAssertEqual(Settings.fromJSON(Data(#"{"schema_version":1,"tray_shows":"cpu"}"#.utf8)).trayShows, .iconOnly)
+        XCTAssertEqual(Settings.fromJSON(Data(#"{"schema_version":1,"tray_shows":"ram"}"#.utf8)).trayShows, .ram)
+        XCTAssertEqual(Settings.fromJSON(Data(#"{"schema_version":2,"tray_shows":"cpu"}"#.utf8)).trayShows, .cpu)
+    }
+
+    func testDrivesOnByDefaultAndCanBeTurnedOff() {
+        var s = Settings()
+        XCTAssertTrue(s.monitorsVolume("/"))
+        s.setVolumeMonitored("/Volumes/GoogleDrive", false)
+        XCTAssertFalse(s.monitorsVolume("/volumes/googledrive"))
+        XCTAssertTrue(s.monitorsVolume("/Volumes/Backup"))
+        let back = Settings.fromJSON(s.toJSON())
+        XCTAssertFalse(back.monitorsVolume("/Volumes/GoogleDrive"))
+        s.setVolumeMonitored("/Volumes/GoogleDrive", true)
+        XCTAssertTrue(s.hiddenVolumes.isEmpty)
     }
 
     func testCorruptJSONGivesDefaults() {

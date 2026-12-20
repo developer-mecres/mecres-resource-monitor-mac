@@ -12,7 +12,9 @@ public enum Consent: String, Codable, Sendable { case unknown, granted, denied }
 
 public let refreshChoices = [1, 3, 5, 10]
 public let spikeWindows = [30, 60, 300]
-public let settingsSchemaVersion = 1
+/// 2: network off by default in the widget and sidebar, Mecres icon in the
+/// menu bar (Arif, 20 Dec).
+public let settingsSchemaVersion = 2
 
 public struct Point: Codable, Equatable, Sendable {
     public var x: Double
@@ -24,7 +26,7 @@ public struct Settings: Codable, Equatable, Sendable {
     public var schemaVersion = settingsSchemaVersion
     public var refreshSecs = 3
     public var startWithOS = true
-    public var trayShows = TrayShows.cpu
+    public var trayShows = TrayShows.iconOnly
 
     public var displayMode = DisplayMode.widget
     /// False until the user has been asked how to show the numbers.
@@ -33,13 +35,17 @@ public struct Settings: Codable, Equatable, Sendable {
     public var widgetOpacity = 85
     public var widgetClickThrough = false
     public var widgetPos: Point?
-    public var widgetMetrics: [Metric] = [.cpu, .ram, .net, .disk]
+    public var widgetMetrics: [Metric] = [.cpu, .ram, .disk]
     public var taskbarMetrics: [Metric] = [.cpu, .ram]
     public var taskbarColorOnLimit = true
     public var sidebarEdge = Edge.right
     public var sidebarWidth = 240
     public var sidebarMonitor = 0
-    public var sidebarMetrics: [Metric] = [.cpu, .ram, .net, .disk]
+    public var sidebarMetrics: [Metric] = [.cpu, .ram, .disk]
+
+    /// Drives the user turned off. Every other drive is monitored, so a new
+    /// drive starts on.
+    public var hiddenVolumes: [String] = []
 
     public var notifications = true
     public var memAlert = true
@@ -71,6 +77,7 @@ public struct Settings: Codable, Equatable, Sendable {
         case widgetMetrics = "widget_metrics", taskbarMetrics = "taskbar_metrics"
         case taskbarColorOnLimit = "taskbar_color_on_limit", sidebarEdge = "sidebar_edge"
         case sidebarWidth = "sidebar_width", sidebarMonitor = "sidebar_monitor", sidebarMetrics = "sidebar_metrics"
+        case hiddenVolumes = "hidden_volumes"
         case notifications, memAlert = "mem_alert", memLimit = "mem_limit", cpuAlert = "cpu_alert"
         case cpuLimit = "cpu_limit", diskAlert = "disk_alert", diskLimit = "disk_limit"
         case storageSpike = "storage_spike", spikeGB = "spike_gb", spikeWindowSecs = "spike_window_secs"
@@ -84,7 +91,8 @@ public struct Settings: Codable, Equatable, Sendable {
         func get<T: Decodable>(_ k: CodingKeys, _ cur: T) -> T {
             (try? c.decodeIfPresent(T.self, forKey: k)) ?? cur
         }
-        schemaVersion = get(.schemaVersion, schemaVersion)
+        // A file with no version is older than versioning.
+        schemaVersion = get(.schemaVersion, 0)
         refreshSecs = get(.refreshSecs, refreshSecs)
         startWithOS = get(.startWithOS, startWithOS)
         trayShows = get(.trayShows, trayShows)
@@ -101,6 +109,7 @@ public struct Settings: Codable, Equatable, Sendable {
         sidebarWidth = get(.sidebarWidth, sidebarWidth)
         sidebarMonitor = get(.sidebarMonitor, sidebarMonitor)
         sidebarMetrics = get(.sidebarMetrics, sidebarMetrics)
+        hiddenVolumes = get(.hiddenVolumes, hiddenVolumes)
         notifications = get(.notifications, notifications)
         memAlert = get(.memAlert, memAlert)
         memLimit = get(.memLimit, memLimit)
@@ -136,7 +145,26 @@ public struct Settings: Codable, Equatable, Sendable {
     }
 
     public mutating func migrate() {
+        if schemaVersion < 2 {
+            // Network was on by default; it can be turned back on under Display.
+            widgetMetrics.removeAll { $0 == .net }
+            sidebarMetrics.removeAll { $0 == .net }
+            if widgetMetrics.isEmpty { widgetMetrics = [.cpu, .ram, .disk] }
+            if sidebarMetrics.isEmpty { sidebarMetrics = [.cpu, .ram, .disk] }
+            if trayShows == .cpu { trayShows = .iconOnly }
+            // The new welcome window with previews is shown once after the update.
+            displayChosen = false
+        }
         if schemaVersion < settingsSchemaVersion { schemaVersion = settingsSchemaVersion }
+    }
+
+    public func monitorsVolume(_ id: String) -> Bool {
+        !hiddenVolumes.contains { $0.caseInsensitiveCompare(id) == .orderedSame }
+    }
+
+    public mutating func setVolumeMonitored(_ id: String, _ on: Bool) {
+        hiddenVolumes.removeAll { $0.caseInsensitiveCompare(id) == .orderedSame }
+        if !on { hiddenVolumes.append(id) }
     }
 
     /// Clamp every number a user can type and repair impossible states.

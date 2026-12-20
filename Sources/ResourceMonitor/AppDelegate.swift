@@ -399,24 +399,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
 
     /// Shown on first run, and from "Help me choose..." in the menu.
     private func askDisplayMode(current: DisplayMode) -> DisplayMode? {
-        NSApp.activate(ignoringOtherApps: true)
-        let a = NSAlert()
-        a.messageText = "How do you want to see your numbers?"
-        a.informativeText = """
-            Desktop widget: a small panel you can drag anywhere.
-            Menu bar readout: one or two numbers in the menu bar.
-            Floating sidebar: a panel along a screen edge. It floats over windows; macOS can't reserve the space.
-
-            You can change this any time from the menu bar icon or the Display screen.
-            """
-        let modes: [DisplayMode] = [.widget, .taskbar, .sidebar]
-        // The current choice comes first, so Return keeps it.
-        let ordered = [current] + modes.filter { $0 != current }
-        for m in ordered {
-            a.addButton(withTitle: m == .widget ? "Desktop widget" : (m == .taskbar ? "Menu bar readout" : "Floating sidebar"))
-        }
-        let r = a.runModal().rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
-        return (0..<ordered.count).contains(r) ? ordered[r] : nil
+        WelcomeWindow.ask(current: current)
     }
 
     private var version: String {
