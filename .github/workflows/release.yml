@@ -34,7 +34,14 @@ jobs:
       - name: Build the app (universal)
         env:
           SPARKLE_PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
+          # Crash reports and usage data (docs/TELEMETRY.md); empty = sends nothing.
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
+          POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
         run: |
+          if [[ -z "$SENTRY_DSN" || -z "$POSTHOG_KEY" ]]; then
+            echo "::warning::SENTRY_DSN or POSTHOG_KEY is not set, so this build sends no crash reports or usage data. See docs/TELEMETRY.md."
+          fi
           if [[ -z "$SPARKLE_PUBLIC_KEY" ]]; then
             echo "::warning::SPARKLE_PUBLIC_KEY is not set, so this build can't update itself. See README, Updates."
           fi

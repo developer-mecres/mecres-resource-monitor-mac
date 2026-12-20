@@ -23,5 +23,8 @@
   <key>SUEnableAutomaticChecks</key><true/>
   <key>SUScheduledCheckInterval</key><integer>86400</integer>
   <key>SUAllowsAutomaticUpdates</key><true/>
+  <key>MecresSentryDSN</key><string></string>
+  <key>MecresPostHogKey</key><string></string>
+  <key>MecresPostHogHost</key><string></string>
 </dict>
 </plist>
