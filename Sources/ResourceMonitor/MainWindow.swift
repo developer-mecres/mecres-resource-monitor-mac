@@ -54,6 +54,8 @@ protocol MainWindowHost: AnyObject {
     /// Every volume found, turned-off ones included.
     var allVolumes: [Volume] { get }
     func showWelcome()
+    func checkForUpdates()
+    var updateNote: String { get }
 }
 
 /// A button target that runs a closure.
@@ -412,7 +414,8 @@ final class MainWindow: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
             gap(), head("Updates"),
             check("autoUpdate", "Install updates automatically") { s, on in s.autoUpdate = on },
             check("beta", "Get beta versions") { s, on in s.beta = on },
-            button("Check for updates") { [weak self] in if let h = self?.host { h.openLink(h.repoURL + "/releases") } },
+            button("Check for updates") { [weak self] in self?.host?.checkForUpdates() },
+            note(host?.updateNote ?? ""),
             gap(), head("\u{1F512} Security"),
             note(host?.scanText ?? ""),
             gap(), head("Open source"),

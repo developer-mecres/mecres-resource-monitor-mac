@@ -3,6 +3,8 @@
 #   scripts/make-app.sh              native build for this Mac
 #   scripts/make-app.sh --universal  Apple silicon + Intel (needs full Xcode)
 # Optional: VERSION=2026.12.19 BUILD_NUMBER=0 MRM_SEMGREP_DATE="19 Dec 2026"
+#           SPARKLE_PUBLIC_KEY=<base64 EdDSA public key> (without it the app
+#           runs but doesn't update itself)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -11,7 +13,14 @@ BUILD_NUMBER="${BUILD_NUMBER:-0}"
 if ! [[ "$VERSION" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}$ ]]; then
   echo "VERSION must look like 2026.12.19" >&2; exit 1
 fi
-BUNDLE_VERSION="$(echo "$VERSION" | tr -d .)$(printf '%02d' "$BUILD_NUMBER")"
+if ! [[ "$BUILD_NUMBER" =~ ^[0-9]{1,2}$ ]]; then
+  echo "BUILD_NUMBER must be 0 to 99" >&2; exit 1
+fi
+BUNDLE_VERSION="$(echo "$VERSION" | tr -d .)$(printf '%02d' "$((10#$BUILD_NUMBER))")"
+SPARKLE_PUBLIC_KEY="${SPARKLE_PUBLIC_KEY:-}"
+if ! [[ "$SPARKLE_PUBLIC_KEY" =~ ^[A-Za-z0-9+/=]*$ ]]; then
+  echo "SPARKLE_PUBLIC_KEY must be base64" >&2; exit 1
+fi
 
 ARCHS=()
 if [[ "${1:-}" == "--universal" ]]; then ARCHS=(--arch arm64 --arch x86_64); fi
@@ -21,13 +30,23 @@ BIN_DIR="$(swift build -c release ${ARCHS[@]+"${ARCHS[@]}"} --show-bin-path)"
 
 APP="build/Mecres Resource Monitor.app"
 rm -rf "build/Mecres Resource Monitor.app"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 cp "$BIN_DIR/ResourceMonitor" "$APP/Contents/MacOS/ResourceMonitor"
 # The Mecres app icon (from branding/signature-rings/svg/signature-rings-icon-macos.svg).
 cp scripts/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUNDLE_VERSION/" \
-    -e "s/__SCAN_DATE__/${MRM_SEMGREP_DATE:-}/" scripts/Info.plist > "$APP/Contents/Info.plist"
+    -e "s/__SCAN_DATE__/${MRM_SEMGREP_DATE:-}/" -e "s|__SPARKLE_PUBLIC_KEY__|$SPARKLE_PUBLIC_KEY|" \
+    scripts/Info.plist > "$APP/Contents/Info.plist"
+# Sparkle (automatic updates). SwiftPM checks the download's checksum.
+SPARKLE="$(find .build/artifacts -type d -path '*Sparkle.xcframework/macos-*/Sparkle.framework' -prune | head -n 1)"
+if [[ -z "$SPARKLE" ]]; then echo "Sparkle.framework not found in .build/artifacts" >&2; exit 1; fi
+ditto "$SPARKLE" "$APP/Contents/Frameworks/Sparkle.framework"
+if ! otool -l "$APP/Contents/MacOS/ResourceMonitor" | grep -q "@executable_path/../Frameworks"; then
+  install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP/Contents/MacOS/ResourceMonitor"
+fi
 # Ad-hoc signature so macOS will run it on this Mac. Releases for other
 # people need a Developer ID signature and notarization instead.
+# Sparkle's helpers are signed first, then the app around them.
+codesign --force --deep --sign - "$APP/Contents/Frameworks/Sparkle.framework"
 codesign --force --sign - "$APP"
 echo "Built: $APP"
