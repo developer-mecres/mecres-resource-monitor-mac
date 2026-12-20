@@ -7,40 +7,90 @@ import AppKit
 import MonitorCore
 
 struct ReadoutLine {
+    enum Kind { case heading, separator, label, text, sub }
     var text: String
+    /// Drawn right-aligned and first, so a long name is cut, never a number.
+    var right = ""
     /// 0 normal, 1 near the limit, 2 over the limit.
     var level: Int
+    var kind = Kind.text
+
+    var height: CGFloat {
+        switch kind {
+        case .heading: return 32
+        case .separator: return 13
+        case .label: return 24
+        case .text: return 20
+        case .sub: return 17
+        }
+    }
 }
 
 @MainActor
 final class ReadoutView: NSView {
     var lines: [ReadoutLine] = [] { didSet { needsDisplay = true } }
     var menuProvider: (() -> NSMenu)?
-    static let rowHeight: CGFloat = 20
-    static let pad: CGFloat = 10
+    static let pad: CGFloat = 12
 
     override var isFlipped: Bool { true }
+
+    private func color(_ level: Int, _ normal: NSColor) -> NSColor {
+        level == 2 ? .systemRed : (level == 1 ? .systemOrange : normal)
+    }
 
     override func draw(_ dirtyRect: NSRect) {
         NSColor(calibratedRed: 0.12, green: 0.14, blue: 0.19, alpha: 1).setFill()
         NSBezierPath(roundedRect: bounds, xRadius: 8, yRadius: 8).fill()
-        let font = NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .medium)
-        for (i, l) in lines.enumerated() {
-            let color: NSColor = l.level == 2 ? .systemRed : (l.level == 1 ? .systemOrange : .white)
-            let para = NSMutableParagraphStyle()
-            para.lineBreakMode = .byTruncatingTail
-            let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color, .paragraphStyle: para]
-            let r = NSRect(x: ReadoutView.pad, y: ReadoutView.pad + CGFloat(i) * ReadoutView.rowHeight,
-                           width: bounds.width - ReadoutView.pad * 2, height: ReadoutView.rowHeight)
-            (l.text as NSString).draw(with: r, options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], attributes: attrs)
+        let muted = NSColor(white: 0.68, alpha: 1)
+        var y: CGFloat = 8
+        let w = bounds.width - ReadoutView.pad * 2
+        for l in lines {
+            let r = NSRect(x: ReadoutView.pad, y: y, width: w, height: l.height)
+            switch l.kind {
+            case .separator:
+                NSColor(white: 1, alpha: 0.16).setFill()
+                NSRect(x: r.minX, y: r.midY, width: r.width, height: 1).fill()
+            case .heading:
+                // The Mecres icon and the app's name.
+                let icon = NSApp.applicationIconImage
+                let iconR = NSRect(x: r.minX, y: r.midY - 10, width: 20, height: 20)
+                icon?.draw(in: iconR, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+                draw(l.text, in: NSRect(x: iconR.maxX + 8, y: r.minY, width: r.width - 28, height: r.height),
+                     font: .systemFont(ofSize: 13, weight: .semibold), color: .white, right: false)
+            default:
+                let small = l.kind == .label || l.kind == .sub
+                let nameFont: NSFont = small ? .systemFont(ofSize: 11) : .systemFont(ofSize: 12, weight: .medium)
+                let valueFont: NSFont = l.kind == .sub ? .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
+                    : .monospacedDigitSystemFont(ofSize: 13, weight: .medium)
+                var used: CGFloat = 0
+                if !l.right.isEmpty {
+                    used = draw(l.right, in: r, font: valueFont, color: color(l.level, l.kind == .sub ? muted : .white), right: true)
+                }
+                let nameR = NSRect(x: r.minX, y: r.minY, width: max(r.width - used - (used > 0 ? 8 : 0), 0), height: r.height)
+                draw(l.text, in: nameR, font: nameFont, color: l.right.isEmpty ? color(l.level, small ? muted : .white) : (small ? muted : .white), right: false)
+            }
+            y += l.height
         }
+    }
+
+    /// Draws one line centred in `r`; returns its width.
+    @discardableResult
+    private func draw(_ s: String, in r: NSRect, font: NSFont, color: NSColor, right: Bool) -> CGFloat {
+        let para = NSMutableParagraphStyle()
+        para.lineBreakMode = .byTruncatingTail
+        para.alignment = right ? .right : .left
+        let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color, .paragraphStyle: para]
+        let size = (s as NSString).size(withAttributes: attrs)
+        let box = NSRect(x: r.minX, y: r.midY - size.height / 2, width: r.width, height: size.height)
+        (s as NSString).draw(with: box, options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], attributes: attrs)
+        return min(size.width, r.width)
     }
 
     override func rightMouseDown(with event: NSEvent) {
         if let m = menuProvider?() { NSMenu.popUpContextMenu(m, with: event, for: self) }
     }
 
-    static func height(for count: Int) -> CGFloat { pad * 2 + rowHeight * CGFloat(max(count, 1)) }
+    static func height(for lines: [ReadoutLine]) -> CGFloat { 8 + 12 + max(lines.reduce(0) { $0 + $1.height }, 20) }
 }
 
 @MainActor
@@ -74,7 +124,7 @@ final class ReadoutPanel {
             panel.alphaValue = CGFloat(cfg.widgetOpacity) / 100
             panel.ignoresMouseEvents = cfg.widgetClickThrough
             panel.isMovableByWindowBackground = !cfg.widgetClickThrough
-            placeWidget(cfg, count: lines.count)
+            placeWidget(cfg, lines: lines)
         case .sidebar:
             // A full-screen game or video covers the sidebar, as on Windows.
             panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
@@ -90,8 +140,8 @@ final class ReadoutPanel {
         panel.orderFrontRegardless()
     }
 
-    private func placeWidget(_ cfg: Settings, count: Int) {
-        let size = NSSize(width: 240, height: ReadoutView.height(for: count))
+    private func placeWidget(_ cfg: Settings, lines: [ReadoutLine]) {
+        let size = NSSize(width: 240, height: ReadoutView.height(for: lines))
         let frame = panel.frame
         // Already placed: only keep the top-left corner steady when the
         // number of lines changes.
@@ -116,10 +166,10 @@ final class ReadoutPanel {
 
     /// Moves the widget back to the default corner (after a display change
     /// left it off screen).
-    func resetIfOffScreen(_ cfg: Settings, count: Int) {
+    func resetIfOffScreen(_ cfg: Settings, lines: [ReadoutLine]) {
         if cfg.displayMode == .widget, !ReadoutPanel.onScreen(panel.frame) {
             panel.orderOut(nil)
-            placeWidget(cfg, count: count)
+            placeWidget(cfg, lines: lines)
             panel.orderFrontRegardless()
         }
     }

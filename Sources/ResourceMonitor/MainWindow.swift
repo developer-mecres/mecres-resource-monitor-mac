@@ -51,6 +51,9 @@ protocol MainWindowHost: AnyObject {
     var feedbackURL: String { get }
     var supportURL: String { get }
     var repoURL: String { get }
+    /// Every volume found, turned-off ones included.
+    var allVolumes: [Volume] { get }
+    func showWelcome()
 }
 
 /// A button target that runs a closure.
@@ -78,6 +81,8 @@ final class MainWindow: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
     private var numbers: [String: NSTextField] = [:]
     private var rateText = NSTextField(wrappingLabelWithString: "")
     private var shareDetails = NSButton()
+    private let drives = NSStackView()
+    private var driveIDs: [String] = []
 
     init(host: MainWindowHost) {
         self.host = host
@@ -304,6 +309,7 @@ final class MainWindow: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
             (.taskbar, "Menu bar readout", "One or two numbers in the menu bar."),
             (.sidebar, "Floating sidebar", "A panel along the left or right edge. It floats over windows; macOS can't reserve the space."),
         ]
+        defer { modeViews.append(button("See previews of each") { [weak self] in self?.host?.showWelcome() }) }
         for (m, title, desc) in modes {
             let a = target { [weak self] _ in self?.host?.change { $0.displayMode = m; $0.displayChosen = true } }
             let r = NSButton(radioButtonWithTitle: title, target: a, action: #selector(Action.fire(_:)))
@@ -314,7 +320,24 @@ final class MainWindow: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
         let tbChecks = metricsList.map { m, name in
             check("tb_\(m.rawValue)", name) { s, _ in Picks.toggle(&s.taskbarMetrics, m) }
         }
+        // One choice for both the widget and the sidebar. The last one can't
+        // be turned off, or they would show nothing.
+        let showChecks = metricsList.map { m, name in
+            check("ws_\(m.rawValue)", name) { s, on in
+                if !on && s.widgetMetrics == [m] { return }
+                for path in [\Settings.widgetMetrics, \Settings.sidebarMetrics] {
+                    s[keyPath: path].removeAll { $0 == m }
+                    if on {
+                        s[keyPath: path].append(m)
+                        s[keyPath: path].sort { a, b in Metric.allCases.firstIndex(of: a)! < Metric.allCases.firstIndex(of: b)! }
+                    }
+                }
+            }
+        }
         forms[.display] = form(modeViews + [
+            gap(), head("Widget and sidebar show"),
+            row(showChecks),
+            note("Network is off by default."),
             gap(), head("Desktop widget"),
             check("ontop", "Always on top") { s, on in s.widgetOnTop = on },
             check("click", "Click-through (Control-Option-Command-M turns it off)") { s, on in s.widgetClickThrough = on },
@@ -328,13 +351,16 @@ final class MainWindow: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
         ])
 
         // Settings
+        drives.orientation = .vertical
+        drives.alignment = .leading
+        drives.spacing = 8
         forms[.settings] = form([
             head("General"),
             row([NSTextField(labelWithString: "Refresh every"),
                  popup("refresh", ["1 second", "3 seconds", "5 seconds", "10 seconds"]) { s, i in s.refreshSecs = refreshChoices[i] }]),
             check("login", "Open at login") { s, on in s.startWithOS = on },
             row([NSTextField(labelWithString: "Menu bar icon shows"),
-                 popup("tray", ["CPU", "Memory", "Network", "Icon only"]) { s, i in s.trayShows = [.cpu, .ram, .net, .iconOnly][i] }]),
+                 popup("tray", ["CPU", "Memory", "Network", "Mecres icon"]) { s, i in s.trayShows = [.cpu, .ram, .net, .iconOnly][i] }]),
             check("notify", "Show alert notifications") { s, on in s.notifications = on },
             gap(), head("Alerts"),
             row([check("mem", "Memory above") { s, on in s.memAlert = on }, number("memLimit", 10...99) { s, v in s.memLimit = v }, NSTextField(labelWithString: "%")]),
@@ -346,6 +372,9 @@ final class MainWindow: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
             check("memSpike", "Memory spike (free RAM falls 3 GB in a minute)") { s, on in s.memSpike = on },
             check("cpuSpike", "CPU spike (jumps 50 points and stays up)") { s, on in s.cpuSpike = on },
             note("There are no network alerts."),
+            gap(), head("Drives to monitor"),
+            note("Turned-off drives leave the screens, the readouts and the alerts. New drives start on."),
+            drives,
             gap(), head("Privacy"),
             check("share", "Share usage and diagnostic data") { s, on in
                 s.shareData = on
@@ -395,6 +424,31 @@ final class MainWindow: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
         sync()
     }
 
+    /// The drive list: one switch for every volume found.
+    private func syncDrives(_ c: Settings) {
+        let vols = host?.allVolumes ?? []
+        if vols.map(\.id) != driveIDs {
+            driveIDs = vols.map(\.id)
+            drives.arrangedSubviews.forEach { $0.removeFromSuperview() }
+            for v in vols {
+                let id = v.id
+                let a = target { [weak self] sender in
+                    guard let b = sender as? NSButton else { return }
+                    let on = b.state == .on
+                    self?.host?.change { $0.setVolumeMonitored(id, on) }
+                }
+                // The sizes come first, so a long name is the part that's cut.
+                let b = NSButton(checkboxWithTitle: "\(Format.bytes(v.free)) free of \(Format.bytes(v.total))  \u{b7}  \(v.label)",
+                                 target: a, action: #selector(Action.fire(_:)))
+                b.lineBreakMode = .byTruncatingTail
+                checks["drive:\(id)"] = b
+                drives.addArrangedSubview(b)
+            }
+            if vols.isEmpty { drives.addArrangedSubview(note("Reading your drives...")) }
+        }
+        for v in vols { checks["drive:\(v.id)"]?.state = c.monitorsVolume(v.id) ? .on : .off }
+    }
+
     private func rated(_ liked: Bool) {
         rateText.stringValue = liked
             ? "Thank you for the feedback, and for your continued trust and support! If you're feeling generous, a review on TrustRadius or Capterra helps other people find us."
@@ -414,6 +468,7 @@ final class MainWindow: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
         ]
         for (k, v) in on { checks[k]?.state = v ? .on : .off }
         for m in Metric.allCases {
+            checks["ws_\(m.rawValue)"]?.state = c.widgetMetrics.contains(m) ? .on : .off
             checks["tb_\(m.rawValue)"]?.state = c.taskbarMetrics.contains(m) ? .on : .off
             checks["tb_\(m.rawValue)"]?.isEnabled = !Picks.isDisabled(c.taskbarMetrics, m)
         }
@@ -441,6 +496,7 @@ final class MainWindow: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
             if let e = editing, e.delegate === f { continue }
             f.stringValue = String(v)
         }
+        syncDrives(c)
         numbers["memLimit"]?.isEnabled = c.memAlert
         numbers["cpuLimit"]?.isEnabled = c.cpuAlert
         numbers["diskLimit"]?.isEnabled = c.diskAlert
