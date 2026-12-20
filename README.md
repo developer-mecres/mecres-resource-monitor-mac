@@ -31,9 +31,19 @@ You need macOS 13 Ventura or later.
    open "build/Mecres Resource Monitor.app"
    ```
 
-The app appears in the menu bar (a gauge icon with the CPU number). Click it
-for the menu. The first time, macOS asks whether the app may send
-notifications; say Allow so alerts can pop up.
+On first run the app asks how you want to see your numbers: **Desktop
+widget**, **Menu bar readout** or **Floating sidebar**. Then the main window
+opens. It has the screens from the mockup on the left: Overview, Activity,
+Memory, CPU, Network, Disks, Display, Settings, Help and support, and About.
+macOS also asks whether the app may send notifications; say Allow so alerts
+can pop up.
+
+After that the app lives in the menu bar (a gauge icon with the CPU number).
+Click it for the menu: **Open Mecres Resource Monitor** is at the top, then
+the three display choices and **Help me choose...**. Clicking an alert
+notification opens Activity on that alert. Opening the app again from
+Finder or Launchpad also brings up the main window; at login it starts
+quietly in the menu bar.
 
 To keep it, drag `build/Mecres Resource Monitor.app` into Applications.
 **Open at login** is on by default (System Settings > General > Login Items).
@@ -52,8 +62,8 @@ it the alert still fires and says it couldn't name the folder.
 
 `~/Library/Application Support/Mecres/ResourceMonitor/`
 
-- `settings.json`: every setting. **Edit all settings...** in the menu opens
-  it; the app picks up your changes within one refresh. A value it can't
+- `settings.json`: every setting (the same ones as the Settings and
+  Display screens). **Open the settings file** in the menu opens it; the app picks up your changes within one refresh. A value it can't
   read is reset to its default; the rest are kept.
 - `activity.jsonl`: the alert history (newest 2,000 alerts, at most 90 days).
 
@@ -72,6 +82,5 @@ To reset the app, quit it and delete that folder.
 
 See `REVIEW.md`. In short: Sparkle auto-update, Sentry and PostHog sending,
 naming the app behind a storage spike (needs Apple's Endpoint Security
-approval), the full Settings and Overview screens from the mockup (settings
-are in the menu and `settings.json` for now), the rating prompt, and
-Developer ID signing and notarization for releases.
+approval), the review links on the rating prompt, and Developer ID signing
+and notarization for releases.

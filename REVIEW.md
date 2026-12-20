@@ -60,6 +60,7 @@ See "Edge cases not verified" at the end.
 | 21 | Security | Links. | **Checked**: only fixed `https://` links built into the app are opened. |
 | 22 | Security | Data leaving the Mac. | **Checked**: no network calls at all yet. The telemetry filter is in place and tested for when sending is added. |
 | 23 | Security | Files. | **Checked**: writes only to `~/Library/Application Support/Mecres/ResourceMonitor`; file sizes are read with `lstat`, so a symlink is never followed. |
+| 28 | Functionality (same gap Arif found on Windows, 20 Dec) | No main window with the mockup's screens, no way to reach one from the menu bar, and no question about how to show the numbers. | **Fixed**: a main window with all ten screens (Overview, Activity, Memory, CPU, Network, Disks, Display, Settings, Help and support, About), opened at launch (not at login), from the menu, from a notification and when the app is opened again in Finder. First run asks for the display mode; the choices also sit at the top of the menu. |
 | 24 | Known limit | macOS has no public way to reserve a screen edge, so the sidebar floats over other windows instead of pushing them aside. | Open, by design. |
 | 25 | Known limit | A spike can name the folder but not the app that wrote it. Naming the app needs Apple's Endpoint Security entitlement, which Apple must approve. | Open. |
 | 26 | Known limit | Without Full Disk Access, macOS hides file events in protected folders (Mail, Messages). The alert still fires and says it couldn't name the folder. | Open, by design. |
@@ -82,7 +83,8 @@ numbers, NaN, unknown events.
 
 ## Edge cases not verified (need a real Mac)
 
-1. How the widget and sidebar look on a 13-inch MacBook, a 4K or 5K display
+1. How the main window's ten screens look in light and dark mode, and
+   Tab moving between controls. How the widget and sidebar look on a 13-inch MacBook, a 4K or 5K display
    and a 1080p external display, and with the menu bar set to auto-hide.
 2. The menu bar readout when the menu bar is crowded (on MacBooks with a
    notch, macOS hides items that don't fit).
@@ -96,16 +98,15 @@ numbers, NaN, unknown events.
 
 ## Not built yet
 
-- Sparkle auto-update. The two update switches are stored but don't do
-  anything yet; "Check for updates" opens the Releases page.
+- Sparkle auto-update. The two update switches on the About screen are
+  stored but don't do anything yet; "Check for updates" opens the Releases page.
 - Sentry crash reports and PostHog usage events. The app sends nothing today.
 - Naming the app behind a spike (Endpoint Security).
-- Overview, Memory, CPU, Network, Disks, Display modes, Settings and Help
-  screens from the mockup; today there is the menu, the Activity window and
-  `settings.json`. Thresholds and the spike size are changed in
-  `settings.json` for now.
-- The "Liking Mecres Resource Monitor so far?" prompt. Contact support and
-  Submit feedback open the repository's issue page until a support address
-  is chosen.
-- An app icon, Developer ID signing and notarization (until then, macOS
-  will only run builds you make yourself, or after right-click > Open).
+- The TrustRadius and Capterra review links on the "Liking Mecres Resource
+  Monitor so far?" prompt (the thank-you text is there; the links aren't yet).
+  Contact support and Submit feedback open the repository's issue page until
+  a support address is chosen.
+- The mockup's ignored-folders editor; for now ignored folders go in
+  `settings.json`.
+- Developer ID signing and notarization (until then, macOS only runs
+  builds you make yourself, or after right-click > Open).
