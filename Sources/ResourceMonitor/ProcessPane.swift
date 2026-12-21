@@ -584,6 +584,19 @@ enum ProcessKiller {
             guard a.runModal() == .alertFirstButtonReturn else { return false }
             if a.suppressionButton?.state == .on { host?.change { $0.killWarning = false } }
         }
+        let r = send(plan)
+        var messages = r.messages
+        if r.done == 0 && messages.isEmpty && r.changed > 0 {
+            messages.append("The process had already ended or restarted, so nothing was done.")
+        }
+        if !messages.isEmpty { tell(messages.joined(separator: "\n")) }
+        return r.done > 0
+    }
+
+    /// Sends the plan's signals, children first. Returns how many were
+    /// sent, the error messages, and how many were skipped because the pid
+    /// is now another process (or gone).
+    static func send(_ plan: KillPlan) -> (done: Int, messages: [String], changed: Int) {
         let me = getpid()
         var messages: [String] = []
         var done = 0, changed = 0
@@ -607,11 +620,7 @@ enum ProcessKiller {
                 messages.append(m)
             }
         }
-        if done == 0 && messages.isEmpty && changed > 0 {
-            messages.append("The process had already ended or restarted, so nothing was done.")
-        }
-        if !messages.isEmpty { tell(messages.joined(separator: "\n")) }
-        return done > 0
+        return (done, messages, changed)
     }
 
     private static func tell(_ text: String) {

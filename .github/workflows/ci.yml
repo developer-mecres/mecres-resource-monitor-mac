@@ -45,6 +45,8 @@ jobs:
           ps -o rss=,time= -p "$PID" | awk '{printf "Memory (RSS): %.1f MB, CPU time: %s\n", $1/1024, $2}'
           vmmap --summary "$PID" 2>/dev/null | grep -E "Physical footprint" || true
           kill "$PID"
+      - name: Self-test (processes, ending processes, folder sizes, GPU and temperature)
+        run: '"build/Mecres Resource Monitor.app/Contents/MacOS/ResourceMonitor" --self-test'
       - uses: actions/upload-artifact@v4
         with:
           name: MecresResourceMonitor-mac
