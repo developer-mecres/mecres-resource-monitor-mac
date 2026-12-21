@@ -632,6 +632,17 @@ final class Dec21FolderSizeTests: XCTestCase {
         }
     }
 
+    func testFilesReadAsOneEntryCountEveryFile() {
+        let d = FakeDisk(tree: ["/r": [FSNode(name: "", bytes: 5000, count: 1000), dir("a")],
+                                "/r/a": [FSNode(name: "", bytes: 300, count: 30)]])
+        let s = FolderSizer(root: "/r", devices: [], progressEvery: 10).run(list: d.list, cancelled: { false }, progress: { _ in })
+        XCTAssertEqual(s.items, 1031)
+        XCTAssertEqual(s.rows.first { $0.kind == .files }?.items, 1000)
+        XCTAssertEqual(s.rows.first { $0.name == "a" }?.items, 31)
+        XCTAssertEqual(s.total, 5300)
+        XCTAssertEqual(FSNode(name: "x", count: -5).count, 0)
+    }
+
     func testSkipPathsOnlyForTheStartupDisk() {
         XCTAssertEqual(FolderSizer.skipPaths(mount: "/"), ["/System/Volumes"])
         XCTAssertEqual(FolderSizer.skipPaths(mount: "/Volumes/USB"), [])

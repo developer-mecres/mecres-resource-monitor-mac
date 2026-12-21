@@ -304,6 +304,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
             ])
         }
         switch p {
+        case .settings: sync() // Checks whether the Mac reports GPU use and a temperature.
         case .memory: memoryPane.start()
         case .cpu: cpuPane.start()
         case .disks: disksPane.start()
@@ -401,6 +402,9 @@ final class MainWindow: NSObject, NSWindowDelegate {
             guard let b = sender as? NSButton else { return }
             let on = b.state == .on
             self?.host?.change { apply(&$0, on) }
+            // A refused change (the last widget number can't be turned off)
+            // puts the box back.
+            self?.sync()
         }
         let b = NSButton(checkboxWithTitle: title, target: a, action: #selector(Action.fire(_:)))
         checks[key] = b
@@ -634,8 +638,11 @@ final class MainWindow: NSObject, NSWindowDelegate {
         ]
         for (k, v) in on { checks[k]?.state = v ? .on : .off }
         // GPU and temperature: offered only while on and the Mac reports them.
-        let gpuOK = host?.gpuAvailable ?? false
-        let tempOK = host?.tempAvailable ?? false
+        // Whether it reports them is checked once, only when it matters (on
+        // Settings or once turned on), so nothing is read before that.
+        let probe = page == .settings
+        let gpuOK = (c.showGPU || probe) && (host?.gpuAvailable ?? false)
+        let tempOK = (c.showTemp || probe) && (host?.tempAvailable ?? false)
         let offered: [Metric: Bool] = [.gpu: c.showGPU && gpuOK, .temp: c.showTemp && tempOK]
         for m in Metric.allCases {
             checks["ws_\(m.rawValue)"]?.state = c.widgetMetrics.contains(m) ? .on : .off

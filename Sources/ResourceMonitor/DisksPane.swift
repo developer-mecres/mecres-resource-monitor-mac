@@ -50,6 +50,9 @@ enum DiskLister {
         defer { closedir(dir) }
         let fd = dirfd(dir)
         var out: [FSNode] = []
+        // Files are added into one entry; only folders are kept one by one.
+        var fileBytes: UInt64 = 0
+        var files = 0
         while let ent = readdir(dir) {
             let len = Int(ent.pointee.d_namlen)
             let name = withUnsafeBytes(of: ent.pointee.d_name) { String(decoding: $0.prefix(len), as: UTF8.self) }
@@ -57,16 +60,23 @@ enum DiskLister {
             var st = stat()
             guard fstatat(fd, name, &st, AT_SYMLINK_NOFOLLOW) == 0 else { continue }
             let type = st.st_mode & S_IFMT
+            if type == S_IFLNK { continue } // Never followed, never counted.
             let isDir = type == S_IFDIR
+            let bytes = UInt64(max(st.st_blocks, 0)) &* 512
+            guard isDir else {
+                fileBytes &+= bytes
+                files += 1
+                continue
+            }
             var pkg = false
-            if isDir && isRoot {
+            if isRoot {
                 // Only the rows shown need it: an .app is one item there.
                 let u = URL(fileURLWithPath: FolderSizer.join(path, name), isDirectory: true)
                 pkg = (try? u.resourceValues(forKeys: [.isPackageKey]))?.isPackage ?? false
             }
-            out.append(FSNode(name: name, isDir: isDir, isSymlink: type == S_IFLNK, isPackage: pkg,
-                              device: UInt64(bitPattern: Int64(st.st_dev)), bytes: UInt64(max(st.st_blocks, 0)) &* 512))
+            out.append(FSNode(name: name, isDir: true, isPackage: pkg, device: UInt64(bitPattern: Int64(st.st_dev)), bytes: bytes))
         }
+        if files > 0 { out.append(FSNode(name: "", bytes: fileBytes, count: files)) }
         return out
     }
 }
@@ -138,6 +148,7 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
     private var scan: FolderScan?
     private var rows: [FolderRow] = []
     private var active = false
+    private var scannedAt = Date.distantPast
 
     init(host: MainWindowHost) {
         self.host = host
@@ -254,8 +265,9 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
     func start() {
         active = true
         sync()
-        // Back to a scan that was stopped when the screen was left.
-        if let d = drive, let f = folder, !(scan?.done ?? false) { startScan(d, f) }
+        // Back to a scan that was stopped when the screen was left, or one
+        // finished more than two minutes ago.
+        if let d = drive, let f = folder, !(scan?.done ?? false) || Date().timeIntervalSince(scannedAt) > 120 { startScan(d, f) }
     }
 
     /// Leaving the screen stops the scan. Finished results are kept (one
@@ -310,6 +322,7 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         scanner.start(folder: path, mount: v.id) { [weak self] s in
             guard let self, self.folder == s.path else { return }
             self.scan = s
+            if s.done { self.scannedAt = Date() }
             self.show(s.rows)
             self.updateHead()
         }

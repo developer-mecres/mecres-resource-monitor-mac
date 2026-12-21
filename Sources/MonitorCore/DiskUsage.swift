@@ -21,8 +21,14 @@ public struct FSNode: Equatable, Sendable {
     public var device: UInt64
     /// Space it takes on disk (allocated blocks); a folder's own entry only.
     public var bytes: UInt64
+    /// How many files this entry stands for. The app reads a folder's files
+    /// as one entry with their total, so a folder with a million files
+    /// doesn't make a million entries in memory.
+    public var count: Int
 
-    public init(name: String, isDir: Bool = false, isSymlink: Bool = false, isPackage: Bool = false, device: UInt64 = 1, bytes: UInt64 = 0) {
+    public init(name: String, isDir: Bool = false, isSymlink: Bool = false, isPackage: Bool = false, device: UInt64 = 1, bytes: UInt64 = 0,
+                count: Int = 1) {
+        self.count = max(count, 0)
         self.name = name
         self.isDir = isDir
         self.isSymlink = isSymlink
@@ -147,8 +153,8 @@ public struct FolderSizer: Sendable {
         // Files first: they take no walking.
         for n in top where !n.isSymlink && !n.isDir {
             loose.bytes &+= n.bytes
-            loose.items += 1
-            count += 1
+            loose.items += n.count
+            count += n.count
         }
         let folders = top.filter { $0.isDir && !$0.isSymlink && allowed($0) && !skip.contains(FolderSizer.join(root, $0.name)) }
             .sorted { $0.name < $1.name }
@@ -188,8 +194,8 @@ public struct FolderSizer: Sendable {
                         stack.append(kp)
                     }
                     row.bytes &+= k.bytes
-                    row.items += 1
-                    count += 1
+                    row.items += k.count
+                    count += k.count
                 }
                 if count >= nextProgress {
                     nextProgress = count + progressEvery

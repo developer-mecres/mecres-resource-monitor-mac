@@ -51,6 +51,46 @@ To keep it, drag `build/Mecres Resource Monitor.app` into Applications.
 `scripts/make-app.sh --universal` builds for both Apple silicon and Intel;
 that needs full Xcode, not only the command line tools.
 
+### The screens (21 Dec changes)
+
+- **Disks**: every drive with its **Monitor** tick box (moved here from
+  Settings). Click a drive to see its folders by size, biggest first, in
+  rows with alternating colours. Double-click a folder to open it, **Back**
+  goes up, **Show in Finder** reveals it. Sizes are added up in the
+  background (the space each file takes on disk) and shown as they come in;
+  leaving the screen or picking another drive stops it. The scan stays on
+  the drive, never follows a link, counts an app as one item, and marks a
+  row "Some folders couldn't be read" when macOS refused some of it.
+- **Memory**: the number and graph on the left (an **X** on the graph hides
+  it; **Show graph** brings it back), and every app on the right by memory,
+  biggest first. A browser's helper processes are one row (open it to see
+  them), everything macOS runs itself is one **Mac operating system** row,
+  and a vendor's background service (TeamViewer, LogMeIn and the like) joins
+  its app. Other users' processes have no memory number without admin rights.
+- **CPU**: every process, not grouped, by CPU in whole percent of the whole
+  Mac. **Show all processes** (off by default) also lists those at 1% or less.
+- On both lists: **End task** (asks the app to quit), **Kill process**
+  (Delete key) and **Kill process tree** (Shift-Delete), as buttons or from
+  the right-click menu. First a warning lists the windows that may lose
+  unsaved work ("Window title - app"; without Screen Recording permission
+  macOS hides window titles, so only the app is named), with **Don't show
+  this again** (Settings > Processes turns it back on). The app refuses to
+  end macOS's own processes or itself, checks right before each signal that
+  the process is still the one you picked, and says "Mac needs admin rights
+  to end this process" for other users' processes. It never asks for admin
+  rights.
+- **Activity**: rows with a coloured tag per kind and alternating colours; a
+  drive drop-down when Storage is picked and alerts name two drives or more;
+  a suggestion under each alert's details (for a storage spike that couldn't
+  name the folder or app: how to turn on Full Disk Access, with a button).
+- **GPU and temperature** (Settings > More to show, both off by default):
+  GPU adds a GPU screen, a GPU graph on Overview and GPU in the widget,
+  sidebar and menu bar readout. Temperature adds a graph on Overview and the
+  temperature in the widget, sidebar, menu bar readout and menu bar icon.
+  macOS has no public temperature API, so it reads the CPU die sensors the
+  way tools like Stats do; a Mac that doesn't report one says so in Settings.
+  They are read only while turned on and on screen.
+
 ### Seeing folders that macOS protects
 
 Storage spike alerts name the folder from file system events. macOS hides
