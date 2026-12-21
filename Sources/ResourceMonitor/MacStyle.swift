@@ -18,6 +18,10 @@ enum Mock {
     static let ram = NSColor(srgbRed: 0x7A / 255, green: 0x3E / 255, blue: 0xA8 / 255, alpha: 1)
     static let net = NSColor(srgbRed: 0xB5 / 255, green: 0x4D / 255, blue: 0x00, alpha: 1)
     static let disk = NSColor(srgbRed: 0x0F / 255, green: 0x7B / 255, blue: 0x0F / 255, alpha: 1)
+    static let gpu = NSColor(srgbRed: 0x00, green: 0x7C / 255, blue: 0x89 / 255, alpha: 1)
+    static let temp = NSColor(srgbRed: 0xC4 / 255, green: 0x2B / 255, blue: 0x1C / 255, alpha: 1)
+    /// A light panel for a suggestion or a note.
+    static let noteBG = NSColor(srgbRed: 0xEE / 255, green: 0xF4 / 255, blue: 0xFB / 255, alpha: 1)
     static let warnBG = NSColor(srgbRed: 1, green: 0xF4 / 255, blue: 0xCE / 255, alpha: 1)
     static let warnFG = NSColor(srgbRed: 0x9D / 255, green: 0x5D / 255, blue: 0x00, alpha: 1)
     static let okBG = NSColor(srgbRed: 0xDF / 255, green: 0xF6 / 255, blue: 0xDD / 255, alpha: 1)
@@ -102,12 +106,32 @@ final class NavButton: NSButton {
         case .network: paths = [line([(5, 13), (5, 3)]), line([(2.5, 5.5), (5, 3), (7.5, 5.5)]), line([(11, 3), (11, 13)]), line([(8.5, 10.5), (11, 13), (13.5, 10.5)])]
         case .disks: paths = [rect(1.5, 4.5, 13, 7), line([(4, 8), (8, 8)]), circle(11.5, 8, 0.8)]
         case .display: paths = [rect(1.5, 2.5, 13, 9, 1), rect(10, 4, 3, 6, 0), line([(5.5, 14), (10.5, 14)])]
-        case .help: paths = [circle(8, 8, 6.5), line([(6.2, 6.4), (7, 5.2), (9, 5.2), (9.8, 6.4), (8, 8.4), (8, 9.6)]), circle(8, 11.8, 0.5)]
+        case .help:
+            // A question mark in a circle: an arc over the top, then the stem and the dot.
+            let hook = NSBezierPath()
+            hook.appendArc(withCenter: pt(8, 6.2), radius: 2.1, startAngle: 165, endAngle: -45, clockwise: true)
+            hook.line(to: pt(8, 8.9))
+            hook.line(to: pt(8, 9.9))
+            paths = [circle(8, 8, 6.5), hook, circle(8, 12, 0.45)]
         case .about: paths = [circle(8, 8, 6.5), line([(8, 7.2), (8, 11.2)]), circle(8, 4.9, 0.5)]
         case .settings:
-            paths = [circle(8, 8, 2.3)] + [((8, 1.5), (8, 3.5)), ((8, 12.5), (8, 14.5)), ((1.5, 8), (3.5, 8)), ((12.5, 8), (14.5, 8)),
-                                           ((3.4, 3.4), (4.8, 4.8)), ((11.2, 11.2), (12.6, 12.6)), ((3.4, 12.6), (4.8, 11.2)), ((11.2, 4.8), (12.6, 3.4))]
-                .map { line([($0.0.0, $0.0.1), ($0.1.0, $0.1.1)]) }
+            // A cogwheel: eight teeth around a ring, and the hole in the middle.
+            var gear: [(CGFloat, CGFloat)] = []
+            for i in 0..<8 {
+                let a = CGFloat(i) * 45
+                for (da, rad) in [(-17.0, 5.0), (-9.0, 7.0), (9.0, 7.0), (17.0, 5.0)] as [(CGFloat, CGFloat)] {
+                    let t = (a + da) * .pi / 180
+                    gear.append((8 + rad * cos(t), 8 + rad * sin(t)))
+                }
+            }
+            let g = line(gear)
+            g.close()
+            g.lineJoinStyle = .round
+            paths = [g, circle(8, 8, 2.1)]
+        case .gpu:
+            // A graphics card: the board, its fan and the connector.
+            paths = [rect(1.5, 3.5, 13, 8, 1.5), circle(6, 7.5, 2.2), line([(10, 6), (12.5, 6)]), line([(10, 9), (12.5, 9)]),
+                     line([(3.5, 11.5), (3.5, 13.5)]), line([(7, 11.5), (7, 13.5)])]
         }
         Mock.text.setStroke()
         for b in paths {

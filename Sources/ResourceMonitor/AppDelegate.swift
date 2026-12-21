@@ -32,8 +32,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     private var statusItem: NSStatusItem!
     private let readout = ReadoutPanel()
     private var main: MainWindow?
-    /// Recent readings for the graphs: (cpu %, memory %, down, up).
-    private var hist: [(Double, Double, Double, Double)] = []
+    /// Recent readings for the graphs.
+    private var hist: [HistPoint] = []
+    /// GPU use and temperature: read only while turned on and on screen.
+    private let gpuReader = GPUReader()
+    private let tempReader = TempReader()
+    private var gpuOK: Bool?
+    private var tempOK: Bool?
     private static let historyLength = 120
     private var notifier: Notifier!
     private var watcher: FolderWatcher!
@@ -171,6 +176,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         s.volumes.removeAll { !cfg.monitorsVolume($0.id) }
         watcher.watch(s.volumes.map(\.id))
         if listChanged { main?.sync() }
+        readSensors(&s)
         var fired = alerts.evaluate(s, cfg)
         if cfg.storageSpike {
             // Write totals, to name the app that most likely caused a spike.
@@ -207,12 +213,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
             }
             main?.activity.show(entries)
         }
-        hist.append((s.cpuPercent, s.memPercent, s.netDownBps, s.netUpBps))
+        hist.append(HistPoint(cpu: s.cpuPercent, mem: s.memPercent, down: s.netDownBps, up: s.netUpBps, gpu: s.gpuPercent, temp: s.tempC))
         if hist.count > AppDelegate.historyLength { hist.removeFirst(hist.count - AppDelegate.historyLength) }
         last = s
         pushView()
         updateStatusItem()
         updateReadout()
+        main?.tick() // The Memory and CPU lists, only while showing.
+    }
+
+    // MARK: GPU and temperature
+
+    /// Whether a metric is on screen now: the main window is open (Overview
+    /// and the GPU screen draw it), or the current readout shows it.
+    private func onScreen(_ m: Metric) -> Bool {
+        if main?.window.isVisible == true { return true }
+        switch cfg.displayMode {
+        case .widget: return cfg.widgetMetrics.contains(m)
+        case .sidebar: return cfg.sidebarMetrics.contains(m)
+        case .taskbar: return cfg.taskbarMetrics.contains(m)
+        }
+    }
+
+    private func readSensors(_ s: inout Snapshot) {
+        if cfg.showGPU, gpuAvailable, onScreen(.gpu) { s.gpuPercent = gpuReader.read() }
+        let tray = cfg.trayShows == .temp && cfg.displayMode != .taskbar
+        if cfg.showTemp, tempAvailable, onScreen(.temp) || tray { s.tempC = tempReader.read() }
     }
 
     private func nowSecs() -> UInt64 { UInt64(max(Date().timeIntervalSince1970, 0)) }
@@ -252,6 +278,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         if cfg.startWithOS != old.startWithOS { syncLoginItem() }
         if cfg.displayMode != old.displayMode { readout.close() }
         if cfg.autoUpdate != old.autoUpdate || cfg.beta != old.beta { updater.apply(cfg) }
+        // A number just turned on shows now, not at the next reading.
+        if var s = last, cfg.showGPU != old.showGPU || cfg.showTemp != old.showTemp || cfg.trayShows != old.trayShows
+            || cfg.widgetMetrics != old.widgetMetrics || cfg.sidebarMetrics != old.sidebarMetrics
+            || cfg.taskbarMetrics != old.taskbarMetrics || cfg.displayMode != old.displayMode {
+            s.gpuPercent = nil
+            s.tempC = nil
+            readSensors(&s)
+            last = s
+        }
         updateStatusItem()
         updateReadout()
         main?.sync()
@@ -264,7 +299,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
 
     private func lines() -> [ReadoutLine] {
         guard let s = last else { return [ReadoutLine(text: "Reading...", level: 0)] }
-        let metrics = cfg.displayMode == .sidebar ? cfg.sidebarMetrics : cfg.widgetMetrics
+        let metrics = cfg.visible(cfg.displayMode == .sidebar ? cfg.sidebarMetrics : cfg.widgetMetrics)
         // A heading with the Mecres icon, then a line between each part.
         var out = [ReadoutLine(text: "Resource Monitor", level: 0, kind: .heading)]
         for m in metrics {
@@ -334,7 +369,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         let s = last
         if cfg.displayMode == .taskbar, let s {
             // Menu bar readout: the one or two numbers the user picked.
-            let parts = cfg.taskbarMetrics.flatMap { metricLines($0, s, compact: true) }
+            let parts = cfg.visible(cfg.taskbarMetrics).flatMap { metricLines($0, s, compact: true) }
             let title = NSMutableAttributedString()
             for (i, p) in parts.enumerated() {
                 if i > 0 { title.append(NSAttributedString(string: "  ")) }
@@ -430,7 +465,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         case .sidebar: mode = "Showing as: floating sidebar."
         }
         let spike = c.storageSpike ? "On: alert when a folder grows by \(c.spikeGB) GB within \(Format.window(c.spikeWindowSecs))." : "Off."
-        w.update(ViewData(snap: last, hist: hist, memLimit: c.memLimit, cpuLimit: c.cpuLimit, diskLimit: c.diskLimit,
+        w.update(ViewData(snap: last, hist: hist, showGPU: c.showGPU && gpuAvailable, showTemp: c.showTemp && tempAvailable,
+                          memLimit: c.memLimit, cpuLimit: c.cpuLimit, diskLimit: c.diskLimit,
                           modeText: "\(mode) Change it under Display.", spikeText: spike, refreshSecs: c.refreshSecs,
                           memOn: c.memAlert, cpuOn: c.cpuAlert, diskOn: c.diskAlert,
                           recent: entries.prefix(3).map { ($0.title, $0.at) }))
@@ -500,6 +536,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     }
     func checkForUpdates() {
         if updater.canCheck { updater.checkNow() } else { open("\(AppDelegate.repo)/releases") }
+    }
+    var gpuAvailable: Bool {
+        if let ok = gpuOK { return ok }
+        let ok = gpuReader.read() != nil
+        gpuOK = ok
+        return ok
+    }
+    var tempAvailable: Bool {
+        if let ok = tempOK { return ok }
+        let ok = tempReader.read() != nil
+        tempOK = ok
+        return ok
+    }
+    /// Full Disk Access is on when a file only it opens can be opened.
+    var hasFullDiskAccess: Bool {
+        let tcc = NSHomeDirectory() + "/Library/Application Support/com.apple.TCC/TCC.db"
+        guard let h = FileHandle(forReadingAtPath: tcc) else { return false }
+        try? h.close()
+        return true
+    }
+    func openFullDiskAccess() {
+        if let u = URL(string: Suggestions.fullDiskAccessURL) { NSWorkspace.shared.open(u) }
     }
     var updateNote: String {
         guard updater.isSetUp else {
@@ -662,7 +720,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
             widget.append(item("Opacity \(o)%", c.widgetOpacity == o) { [weak self] in self?.change { $0.widgetOpacity = o } })
         }
         m.addItem(submenu("Widget", widget))
-        let metrics: [(Metric, String)] = [(.cpu, "CPU"), (.ram, "Memory"), (.net, "Network"), (.disk, "Disk")]
+        var metrics: [(Metric, String)] = [(.cpu, "CPU"), (.ram, "Memory"), (.net, "Network"), (.disk, "Disk")]
+        if c.showGPU && gpuAvailable { metrics.append((.gpu, "GPU")) }
+        if c.showTemp && tempAvailable { metrics.append((.temp, "Temperature")) }
         m.addItem(submenu("Menu bar readout shows (pick two)", metrics.map { metric, name in
             item(name, c.taskbarMetrics.contains(metric), enabled: !Picks.isDisabled(c.taskbarMetrics, metric)) { [weak self] in
                 self?.change { Picks.toggle(&$0.taskbarMetrics, metric) }
@@ -672,7 +732,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
             item("Left edge", c.sidebarEdge == .left) { [weak self] in self?.change { $0.sidebarEdge = .left } },
             item("Right edge", c.sidebarEdge == .right) { [weak self] in self?.change { $0.sidebarEdge = .right } },
         ]))
-        let shows: [(TrayShows, String)] = [(.cpu, "CPU"), (.ram, "Memory"), (.net, "Network"), (.iconOnly, "Icon only")]
+        var shows: [(TrayShows, String)] = [(.cpu, "CPU"), (.ram, "Memory"), (.net, "Network")]
+        if c.showTemp && tempAvailable { shows.append((.temp, "Temperature")) }
+        shows.append((.iconOnly, "Icon only"))
         m.addItem(submenu("Menu bar icon shows", shows.map { t, name in
             item(name, c.trayShows == t) { [weak self] in self?.change { $0.trayShows = t } }
         }))
