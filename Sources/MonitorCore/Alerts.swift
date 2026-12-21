@@ -6,6 +6,9 @@
 public enum AlertKind: String, Codable, Sendable {
     case memory, cpu, storage
     case memorySpike = "memory_spike", cpuSpike = "cpu_spike", storageSpike = "storage_spike"
+    /// Never raised any more (there are no network alerts); kept so an old
+    /// Activity line still reads instead of being dropped.
+    case network
 
     /// The Activity filter this alert belongs to.
     public var filter: String {
@@ -13,6 +16,7 @@ public enum AlertKind: String, Codable, Sendable {
         case .memory, .memorySpike: return "memory"
         case .cpu, .cpuSpike: return "cpu"
         case .storage, .storageSpike: return "storage"
+        case .network: return "network"
         }
     }
 }
@@ -28,6 +32,8 @@ public struct Alert: Equatable, Sendable {
     public var at: UInt64
     public var title: String
     public var details: [Detail]
+    /// The drive's name, for storage alerts (the Activity drive filter).
+    public var drive: String? = nil
 }
 
 public enum AlertLimits {
@@ -83,7 +89,8 @@ public struct AlertEngine {
                 let pct = v.usedPercent
                 if crossed("disk:\(v.id)", pct > Double(cfg.diskLimit), now, 0) {
                     out.append(Alert(kind: .storage, at: now, title: "\(v.label) is \(Format.percent(pct)) full",
-                        details: [Detail("Volume", v.label), Detail("Free", Format.bytes(v.free)), Detail("Total", Format.bytes(v.total))]))
+                        details: [Detail("Volume", v.label), Detail("Free", Format.bytes(v.free)), Detail("Total", Format.bytes(v.total))],
+                        drive: v.label))
                 }
             }
         }

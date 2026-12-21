@@ -292,6 +292,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
             case .disk:
                 guard let v = s.volumes.max(by: { $0.usedPercent < $1.usedPercent }) else { return [] }
                 return [ReadoutLine(text: "Disk \(Format.percent(v.usedPercent))", level: level(v.usedPercent, cfg.diskLimit, color))]
+            case .gpu:
+                guard let g = s.gpuPercent else { return [] }
+                return [ReadoutLine(text: "GPU \(Format.percent(g))", level: 0)]
+            case .temp:
+                guard let t = s.tempC else { return [] }
+                return [ReadoutLine(text: Format.temp(t), level: 0)]
             }
         }
         // The widget and the sidebar: each number on its own row with the
@@ -314,6 +320,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
                 out.append(ReadoutLine(text: "Free", right: Format.bytes(v.free), level: 0, kind: .sub))
             }
             return out
+        case .gpu:
+            guard let g = s.gpuPercent else { return [] }
+            return [ReadoutLine(text: "GPU", right: Format.percent(g), level: 0, kind: .label)]
+        case .temp:
+            guard let t = s.tempC else { return [] }
+            return [ReadoutLine(text: "Temperature", right: Format.temp(t), level: 0, kind: .label)]
         }
     }
 
@@ -339,6 +351,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
                 case .cpu: text = Format.percent(s.cpuPercent)
                 case .ram: text = Format.percent(s.memPercent)
                 case .net: text = Format.mbps(s.netDownBps)
+                case .temp: text = s.tempC.map(Format.temp) ?? ""
                 case .iconOnly: text = ""
                 }
             }

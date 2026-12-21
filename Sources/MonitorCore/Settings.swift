@@ -5,16 +5,19 @@
 import Foundation
 
 public enum DisplayMode: String, Codable, Sendable, CaseIterable { case widget, taskbar, sidebar }
-public enum Metric: String, Codable, Sendable, CaseIterable { case cpu, ram, net, disk }
+/// GPU and temperature are offered only while their Settings switch is on.
+public enum Metric: String, Codable, Sendable, CaseIterable { case cpu, ram, net, disk, gpu, temp }
 public enum Edge: String, Codable, Sendable { case left, right }
-public enum TrayShows: String, Codable, Sendable { case cpu, ram, net, iconOnly = "icon_only" }
+public enum TrayShows: String, Codable, Sendable { case cpu, ram, net, temp, iconOnly = "icon_only" }
 public enum Consent: String, Codable, Sendable { case unknown, granted, denied }
 
 public let refreshChoices = [1, 3, 5, 10]
 public let spikeWindows = [30, 60, 300]
 /// 2: network off by default in the widget and sidebar, Mecres icon in the
 /// menu bar (Arif, 20 Dec).
-public let settingsSchemaVersion = 2
+/// 3: GPU, temperature, CPU list, kill warning and memory graph settings
+/// (Arif, 21 Dec). Every new field has a default, so nothing to move.
+public let settingsSchemaVersion = 3
 
 public struct Point: Codable, Equatable, Sendable {
     public var x: Double
@@ -68,6 +71,17 @@ public struct Settings: Codable, Equatable, Sendable {
     public var autoUpdate = true
     public var beta = false
 
+    /// GPU screen, Overview card and readout choice. Off until ticked.
+    public var showGPU = false
+    /// Temperature on Overview and in the readouts. Off until ticked.
+    public var showTemp = false
+    /// CPU screen: list every process, not only those above 1%.
+    public var cpuShowAll = false
+    /// Ask before ending a process ("Don't show this again" turns it off).
+    public var killWarning = true
+    /// Memory screen: the graph card (its X hides it).
+    public var memGraphShown = true
+
     public init() {}
 
     enum CodingKeys: String, CodingKey {
@@ -83,6 +97,8 @@ public struct Settings: Codable, Equatable, Sendable {
         case storageSpike = "storage_spike", spikeGB = "spike_gb", spikeWindowSecs = "spike_window_secs"
         case memSpike = "mem_spike", cpuSpike = "cpu_spike", ignoredFolders = "ignored_folders"
         case adminMode = "admin_mode", shareData = "share_data", consent, autoUpdate = "auto_update", beta
+        case showGPU = "show_gpu", showTemp = "show_temp", cpuShowAll = "cpu_show_all", killWarning = "kill_warning"
+        case memGraphShown = "mem_graph_shown"
     }
 
     public init(from decoder: Decoder) throws {
@@ -90,6 +106,12 @@ public struct Settings: Codable, Equatable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         func get<T: Decodable>(_ k: CodingKeys, _ cur: T) -> T {
             (try? c.decodeIfPresent(T.self, forKey: k)) ?? cur
+        }
+        // A metric this version doesn't know (from a newer version) drops
+        // out on its own instead of resetting the whole list.
+        func metrics(_ k: CodingKeys, _ cur: [Metric]) -> [Metric] {
+            guard let raw = try? c.decodeIfPresent([String].self, forKey: k) else { return cur }
+            return raw.compactMap(Metric.init(rawValue:))
         }
         // A file with no version is older than versioning.
         schemaVersion = get(.schemaVersion, 0)
@@ -102,13 +124,13 @@ public struct Settings: Codable, Equatable, Sendable {
         widgetOpacity = get(.widgetOpacity, widgetOpacity)
         widgetClickThrough = get(.widgetClickThrough, widgetClickThrough)
         widgetPos = (try? c.decodeIfPresent(Point.self, forKey: .widgetPos)) ?? nil
-        widgetMetrics = get(.widgetMetrics, widgetMetrics)
-        taskbarMetrics = get(.taskbarMetrics, taskbarMetrics)
+        widgetMetrics = metrics(.widgetMetrics, widgetMetrics)
+        taskbarMetrics = metrics(.taskbarMetrics, taskbarMetrics)
         taskbarColorOnLimit = get(.taskbarColorOnLimit, taskbarColorOnLimit)
         sidebarEdge = get(.sidebarEdge, sidebarEdge)
         sidebarWidth = get(.sidebarWidth, sidebarWidth)
         sidebarMonitor = get(.sidebarMonitor, sidebarMonitor)
-        sidebarMetrics = get(.sidebarMetrics, sidebarMetrics)
+        sidebarMetrics = metrics(.sidebarMetrics, sidebarMetrics)
         hiddenVolumes = get(.hiddenVolumes, hiddenVolumes)
         notifications = get(.notifications, notifications)
         memAlert = get(.memAlert, memAlert)
@@ -128,6 +150,11 @@ public struct Settings: Codable, Equatable, Sendable {
         consent = get(.consent, consent)
         autoUpdate = get(.autoUpdate, autoUpdate)
         beta = get(.beta, beta)
+        showGPU = get(.showGPU, showGPU)
+        showTemp = get(.showTemp, showTemp)
+        cpuShowAll = get(.cpuShowAll, cpuShowAll)
+        killWarning = get(.killWarning, killWarning)
+        memGraphShown = get(.memGraphShown, memGraphShown)
     }
 
     /// Parse stored JSON; anything unreadable falls back to defaults.
@@ -179,9 +206,48 @@ public struct Settings: Codable, Equatable, Sendable {
         diskLimit = min(max(diskLimit, 50), 99)
         spikeGB = min(max(spikeGB, 1), 100)
         if let p = widgetPos, !(p.x.isFinite && p.y.isFinite) { widgetPos = nil }
+        // GPU and temperature show only while their switch is on.
+        for (m, on) in [(Metric.gpu, showGPU), (.temp, showTemp)] where !on {
+            widgetMetrics.removeAll { $0 == m }
+            sidebarMetrics.removeAll { $0 == m }
+            taskbarMetrics.removeAll { $0 == m }
+        }
+        if !showTemp && trayShows == .temp { trayShows = .iconOnly }
         widgetMetrics = Settings.dedup(widgetMetrics)
         sidebarMetrics = Settings.dedup(sidebarMetrics)
+        // The widget and sidebar always show something.
+        if widgetMetrics.isEmpty { widgetMetrics = Settings().widgetMetrics }
+        if sidebarMetrics.isEmpty { sidebarMetrics = Settings().sidebarMetrics }
         taskbarMetrics = Array(Settings.dedup(taskbarMetrics).prefix(Picks.taskbarMax))
+    }
+
+    /// The Settings switch "Show GPU": on adds GPU to the widget and sidebar
+    /// (and the menu bar readout if it has room); off takes it out everywhere.
+    public mutating func setShowGPU(_ on: Bool) {
+        showGPU = on
+        setExtra(.gpu, on)
+    }
+
+    /// The Settings switch "Show temperature", the same way.
+    public mutating func setShowTemp(_ on: Bool) {
+        showTemp = on
+        setExtra(.temp, on)
+        if !on && trayShows == .temp { trayShows = .iconOnly }
+    }
+
+    private mutating func setExtra(_ m: Metric, _ on: Bool) {
+        widgetMetrics.removeAll { $0 == m }
+        sidebarMetrics.removeAll { $0 == m }
+        taskbarMetrics.removeAll { $0 == m }
+        guard on else { return }
+        widgetMetrics.append(m)
+        sidebarMetrics.append(m)
+        if taskbarMetrics.count < Picks.taskbarMax { taskbarMetrics.append(m) }
+    }
+
+    /// The metrics a readout list may show: GPU and temperature only while on.
+    public func visible(_ list: [Metric]) -> [Metric] {
+        list.filter { ($0 != .gpu || showGPU) && ($0 != .temp || showTemp) }
     }
 
     /// Whether usage data and crash reports may be sent right now.
