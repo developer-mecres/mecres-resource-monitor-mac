@@ -11,8 +11,10 @@ enum Mock {
     static let rowLine = NSColor(srgbRed: 0xEF / 255, green: 0xEF / 255, blue: 0xEF / 255, alpha: 1)
     static let text = NSColor(srgbRed: 0x1B / 255, green: 0x1B / 255, blue: 0x1B / 255, alpha: 1)
     static let muted = NSColor(srgbRed: 0x6E / 255, green: 0x6E / 255, blue: 0x73 / 255, alpha: 1)
-    static let accent = NSColor(srgbRed: 0x00, green: 0x66 / 255, blue: 0xCC / 255, alpha: 1)
-    static let selected = NSColor(srgbRed: 0xDC / 255, green: 0xDC / 255, blue: 0xE0 / 255, alpha: 1)
+    static let iconStroke = NSColor(srgbRed: 0x7C / 255, green: 0x3A / 255, blue: 0xED / 255, alpha: 1)
+    static let iconFill = NSColor(srgbRed: 0xC4 / 255, green: 0xB5 / 255, blue: 0xFD / 255, alpha: 1)
+    static let accent = NSColor(srgbRed: 0x7C / 255, green: 0x3A / 255, blue: 0xED / 255, alpha: 1)
+    static let selected = NSColor(srgbRed: 0xEC / 255, green: 0xE6 / 255, blue: 0xFB / 255, alpha: 1)
     static let hover = NSColor(srgbRed: 0xE0 / 255, green: 0xE0 / 255, blue: 0xE3 / 255, alpha: 1)
     static let cpu = NSColor(srgbRed: 0x00, green: 0x67 / 255, blue: 0xC0 / 255, alpha: 1)
     static let ram = NSColor(srgbRed: 0x7A / 255, green: 0x3E / 255, blue: 0xA8 / 255, alpha: 1)
@@ -78,7 +80,7 @@ final class NavButton: NSButton {
     override func becomeFirstResponder() -> Bool { needsDisplay = true; return super.becomeFirstResponder() }
     override func resignFirstResponder() -> Bool { needsDisplay = true; return super.resignFirstResponder() }
 
-    /// The mockup's 16-point line icons.
+    /// The 16-point duotone icons: Mecres purple outline, lilac fill.
     static func icon(_ p: Page, in r: NSRect) {
         // The view isn't flipped: y grows upward, so flip the mockup's y.
         func pt(_ x: CGFloat, _ y: CGFloat) -> NSPoint { NSPoint(x: r.minX + x, y: r.maxY - y) }
@@ -94,49 +96,49 @@ final class NavButton: NSButton {
             NSBezierPath(ovalIn: NSRect(x: r.minX + x - rad, y: r.maxY - y - rad, width: rad * 2, height: rad * 2))
         }
         var paths: [NSBezierPath] = []
+        var fills: [NSBezierPath] = []   // Shapes that also get the lilac fill.
+        func filled(_ b: NSBezierPath) -> NSBezierPath { fills.append(b); return b }
         switch p {
-        case .overview: paths = [rect(1.5, 1.5, 5.5, 5.5), rect(9, 1.5, 5.5, 5.5), rect(1.5, 9, 5.5, 5.5), rect(9, 9, 5.5, 5.5)]
-        case .activity: paths = [line([(4, 11.5), (4, 6), (6, 2.5), (10, 2.5), (12, 6), (12, 11.5)]), line([(2.5, 11.5), (13.5, 11.5)]), line([(6.5, 13.5), (9.5, 13.5)])]
-        case .memory: paths = [rect(1.5, 4, 13, 7)] + (0..<4).map { line([(4 + CGFloat($0) * 3, 11), (4 + CGFloat($0) * 3, 13.5)]) }
+        case .overview: paths = [filled(rect(1.5, 1.5, 5.5, 5.5)), rect(9, 1.5, 5.5, 5.5), rect(1.5, 9, 5.5, 5.5), filled(rect(9, 9, 5.5, 5.5))]
+        case .activity:
+            // A bell: filled body, rim, clapper and top stud.
+            paths = [filled(line([(4, 11), (4, 6.5), (5.2, 3.8), (8, 2.5), (10.8, 3.8), (12, 6.5), (12, 11)])),
+                     line([(2.5, 11), (13.5, 11)]), line([(6.5, 13.5), (9.5, 13.5)]), line([(8, 1), (8, 2.5)])]
+            fills.last.map { $0.close() }
+        case .memory:
+            paths = [filled(rect(1, 4, 14, 6.5)), line([(4, 7.2), (6, 7.2)]), line([(10, 7.2), (12, 7.2)])]
+                + (0..<4).map { line([(3.5 + CGFloat($0) * 3, 10.5), (3.5 + CGFloat($0) * 3, 13)]) }
         case .cpu:
-            paths = [rect(3.5, 3.5, 9, 9), rect(6, 6, 4, 4)]
+            paths = [filled(rect(3.5, 3.5, 9, 9)), rect(6.2, 6.2, 3.6, 3.6)]
             for v: CGFloat in [6, 10] {
                 paths += [line([(v, 1), (v, 3.5)]), line([(v, 12.5), (v, 15)]), line([(1, v), (3.5, v)]), line([(12.5, v), (15, v)])]
             }
         case .network: paths = [line([(5, 13), (5, 3)]), line([(2.5, 5.5), (5, 3), (7.5, 5.5)]), line([(11, 3), (11, 13)]), line([(8.5, 10.5), (11, 13), (13.5, 10.5)])]
-        case .disks: paths = [rect(1.5, 4.5, 13, 7), line([(4, 8), (8, 8)]), circle(11.5, 8, 0.8)]
-        case .display: paths = [rect(1.5, 2.5, 13, 9, 1), rect(10, 4, 3, 6, 0), line([(5.5, 14), (10.5, 14)])]
+        case .disks: paths = [filled(rect(1, 4.5, 14, 7)), line([(3.5, 8), (7.5, 8)]), circle(11.8, 8, 0.9)]
+        case .display: paths = [filled(rect(1, 2, 14, 9.5, 1.5)), rect(10, 4, 3, 5.5, 0.5), line([(5.5, 14), (10.5, 14)]), line([(8, 11.5), (8, 14)])]
         case .help:
-            // A question mark in a circle: an arc over the top, then the stem and the dot.
-            let hook = NSBezierPath()
-            hook.appendArc(withCenter: pt(8, 6.2), radius: 2.1, startAngle: 165, endAngle: -45, clockwise: true)
-            hook.line(to: pt(8, 8.9))
-            hook.line(to: pt(8, 9.9))
-            paths = [circle(8, 8, 6.5), hook, circle(8, 12, 0.45)]
-        case .about: paths = [circle(8, 8, 6.5), line([(8, 7.2), (8, 11.2)]), circle(8, 4.9, 0.5)]
+            // The support-agent headset (as in Battery Doctor and Family Den):
+            // band over the head, two filled ear cups and the microphone arm.
+            let band = NSBezierPath()
+            band.appendArc(withCenter: pt(8, 7), radius: 5, startAngle: 180, endAngle: 0, clockwise: true)
+            paths = [band, filled(rect(1.5, 7, 3, 4.5, 1)), filled(rect(11.5, 7, 3, 4.5, 1)),
+                     line([(13, 11.5), (13, 13.5), (9.5, 14.5)]), circle(8.5, 14.5, 1)]
+        case .about: paths = [filled(circle(8, 8, 6.5)), line([(8, 7.2), (8, 11.2)]), circle(8, 4.9, 0.6)]
         case .settings:
-            // A cogwheel: eight teeth around a ring, and the hole in the middle.
-            var gear: [(CGFloat, CGFloat)] = []
-            for i in 0..<8 {
-                let a = CGFloat(i) * 45
-                for (da, rad) in [(-17.0, 5.0), (-9.0, 7.0), (9.0, 7.0), (17.0, 5.0)] as [(CGFloat, CGFloat)] {
-                    let t = (a + da) * .pi / 180
-                    gear.append((8 + rad * cos(t), 8 + rad * sin(t)))
-                }
-            }
-            let g = line(gear)
-            g.close()
-            g.lineJoinStyle = .round
-            paths = [g, circle(8, 8, 2.1)]
+            // Two sliders with lilac knobs.
+            paths = [line([(2, 5), (14, 5)]), line([(2, 11), (14, 11)]), filled(circle(6, 5, 2.2)), filled(circle(10.5, 11, 2.2))]
         case .gpu:
-            // A graphics card: the board, its fan and the connector.
-            paths = [rect(1.5, 3.5, 13, 8, 1.5), circle(6, 7.5, 2.2), line([(10, 6), (12.5, 6)]), line([(10, 9), (12.5, 9)]),
-                     line([(3.5, 11.5), (3.5, 13.5)]), line([(7, 11.5), (7, 13.5)])]
+            // A graphics card: the board, its fan and the bracket.
+            paths = [filled(rect(1, 4, 14, 7.5, 1.5)), circle(10, 7.8, 2.4), line([(4, 6.5), (4, 9)]), line([(6, 6.5), (6, 9)]),
+                     line([(3.5, 11.5), (3.5, 14)])]
         }
-        Mock.text.setStroke()
+        Mock.iconFill.setFill()
+        for b in fills { b.fill() }
+        Mock.iconStroke.setStroke()
         for b in paths {
-            b.lineWidth = 1.2
+            b.lineWidth = 1.3
             b.lineCapStyle = .round
+            b.lineJoinStyle = .round
             b.stroke()
         }
     }
