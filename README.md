@@ -121,6 +121,8 @@ built into the app.
   installs by itself. Off: it shows the new version and asks.
 - **Get beta versions** (off by default): also offers pre-releases. Turning it
   off never moves anyone back to an older version; they get the next stable one.
+- Offline, a scheduled check fails quietly and the next one comes at the
+  usual time; Sparkle never installs a partial or unsigned download.
 - **Check for updates** checks now. In a copy built without the key (any
   local build) the updater is off and the button opens the releases page.
 
