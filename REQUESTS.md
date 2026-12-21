@@ -4,7 +4,7 @@ Checked against the code before every push. Each report goes item by item
 through this list and names anything that isn't done. Status is for this
 repo; the Windows repo has its own copy.
 
-Summary: 30 done, 5 partly, 0 not started, 1 not applicable.
+Summary: 30 done, 5 partly, 18 not started, 2 not applicable.
 
 | # | Request | Asked | Status | Notes |
 |---|---|---|---|---|
@@ -44,4 +44,22 @@ Summary: 30 done, 5 partly, 0 not started, 1 not applicable.
 | 34 | Bug (laptop check): welcome screen's last line of explanation cut off just above Next | 20 Dec | Done | Mac window lays out the text above Next |
 | 35 | Bug (laptop check): Overview alert titles cut off ("over your 80...") | 20 Dec | Done | PR #5, same layout as Windows |
 | 36 | Bug (laptop check): repeated "Google Drive grew by" storage alerts | 20 Dec | Done | PR #2, same rule |
-
+| 37 | Drive on/off switches moved to the Disks screen, where people look for them | 21 Dec | Not started |  |
+| 38 | Click a drive on Disks to see its folders sorted by size; rows in alternating colours so each row is easy to tell apart | 21 Dec | Not started | Arif wrote "exactly same background"; read as alternating rows, to match item 44 |
+| 39 | Activity, Storage filter: a second drop-down to pick the drive (when there is more than one) | 21 Dec | Not started |  |
+| 40 | Rounded corners on the desktop widget and the hover card, like the main window | 21 Dec | Not started |  |
+| 41 | Vertical taskbar: show only the numbers, no CPU or RAM labels | 21 Dec | Not applicable | the Mac menu bar is always horizontal |
+| 42 | Changing "Taskbar readout shows" takes effect at once, no Apply needed | 21 Dec | Not started | menu bar readout on Mac |
+| 43 | Settings icon is a cogwheel; Help and support icon matches the other Mecres apps; no emoji or Unicode symbols as icons | 21 Dec | Not started |  |
+| 44 | Activity rows in colour by kind, not plain text | 21 Dec | Not started |  |
+| 45 | Activity, storage row: suggest running as administrator to see the folder and the app; say the app never changes settings, the code is public (repo link) and scanned with Semgrep | 21 Dec | Not started | repo link works only once the repo is public |
+| 46 | Activity, memory, CPU or network row: a suggestion that fits that kind | 21 Dec | Not started |  |
+| 47 | Memory screen: every process sorted by memory, in a list on the right, full height | 21 Dec | Not started |  |
+| 48 | Memory screen: group child processes under their app (browsers, big apps); OS services as one "Mac operating system" row; an app's service and user parts together | 21 Dec | Not started |  |
+| 49 | CPU screen: every process sorted by CPU, not grouped; "Show all processes" off by default shows only those above 1%; whole-number % | 21 Dec | Not started |  |
+| 50 | Memory screen: an X to close the memory graph, top right (top left in right-to-left languages) | 21 Dec | Not started |  |
+| 51 | Explain how auto update and beta work today, and the exact steps to release beta and production | 21 Dec | Not started | a question; answer in the report and in docs |
+| 52 | CPU and Memory screens: End task, Kill process (Del), Kill process tree (Shift+Del) on the selected row, with a warning listing the window titles and process names that may lose unsaved work, and "Don't show this again" | 21 Dec | Not started |  |
+| 53 | GPU: a GPU screen, a GPU graph on Overview, and GPU in the widget and taskbar, only when the computer has a GPU; off by default | 21 Dec | Not started |  |
+| 54 | Temperature: a setting, off by default, to show temperature as a graph on Overview and in the widget, taskbar and tray icon | 21 Dec | Not started |  |
+| 55 | Tests for all of the above, a detailed security review and code review (edge cases, races, efficiency), fixes, then merge to main | 21 Dec | Not started |  |
