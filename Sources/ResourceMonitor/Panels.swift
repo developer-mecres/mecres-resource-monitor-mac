@@ -31,6 +31,19 @@ final class ReadoutView: NSView {
     var lines: [ReadoutLine] = [] { didSet { needsDisplay = true } }
     var menuProvider: (() -> NSMenu)?
     static let pad: CGFloat = 12
+    static let radius: CGFloat = 10
+
+    /// The window itself is rounded (the layer clips it, so the window's
+    /// shadow takes the same shape). The sidebar keeps square corners on the
+    /// side that touches the screen edge.
+    func round(_ corners: CACornerMask) {
+        wantsLayer = true
+        layer?.cornerRadius = ReadoutView.radius
+        layer?.maskedCorners = corners
+        layer?.masksToBounds = true
+    }
+
+    static let allCorners: CACornerMask = [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner]
 
     override var isFlipped: Bool { true }
 
@@ -39,8 +52,9 @@ final class ReadoutView: NSView {
     }
 
     override func draw(_ dirtyRect: NSRect) {
+        // The layer rounds the corners; fill the whole view.
         NSColor(calibratedRed: 0.12, green: 0.14, blue: 0.19, alpha: 1).setFill()
-        NSBezierPath(roundedRect: bounds, xRadius: 8, yRadius: 8).fill()
+        bounds.fill()
         let muted = NSColor(white: 0.68, alpha: 1)
         var y: CGFloat = 8
         let w = bounds.width - ReadoutView.pad * 2
@@ -110,6 +124,7 @@ final class ReadoutPanel {
         // A borderless panel never takes keyboard focus.
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
         panel.contentView = view
+        view.round(ReadoutView.allCorners)
     }
 
     func close() { panel.orderOut(nil) }
@@ -124,6 +139,7 @@ final class ReadoutPanel {
             panel.alphaValue = CGFloat(cfg.widgetOpacity) / 100
             panel.ignoresMouseEvents = cfg.widgetClickThrough
             panel.isMovableByWindowBackground = !cfg.widgetClickThrough
+            view.round(ReadoutView.allCorners)
             placeWidget(cfg, lines: lines)
         case .sidebar:
             // A full-screen game or video covers the sidebar, as on Windows.
@@ -132,13 +148,24 @@ final class ReadoutPanel {
             panel.alphaValue = 1
             panel.ignoresMouseEvents = false
             panel.isMovableByWindowBackground = false
+            // Square where it meets the screen edge, rounded on the inside.
+            view.round(cfg.sidebarEdge == .left ? [.layerMaxXMinYCorner, .layerMaxXMaxYCorner]
+                                                : [.layerMinXMinYCorner, .layerMinXMaxYCorner])
             placeSidebar(cfg)
         case .taskbar:
             panel.orderOut(nil)
             return
         }
         panel.orderFrontRegardless()
+        // The shadow follows the rounded corners; work it out again only
+        // when the size or the shape changed, not on every refresh.
+        let shape = "\(panel.frame.size) \(cfg.displayMode) \(cfg.sidebarEdge)"
+        if shape != shadowShape {
+            shadowShape = shape
+            panel.invalidateShadow()
+        }
     }
+    private var shadowShape = ""
 
     private func placeWidget(_ cfg: Settings, lines: [ReadoutLine]) {
         let size = NSSize(width: 240, height: ReadoutView.height(for: lines))

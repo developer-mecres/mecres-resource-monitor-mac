@@ -545,7 +545,7 @@ final class Dec21FolderSizeTests: XCTestCase {
         ], denied: ["/Users/locked"])
     }
 
-    private func run(_ root: String = "/", skip: Set<String> = FolderSizer.skipPaths(mount: "/"), max: Int = 1000,
+    private func scan(_ root: String = "/", skip: Set<String> = FolderSizer.skipPaths(mount: "/"), max: Int = 1000,
                      cancelAfter: Int? = nil, progress: ((FolderScan) -> Void)? = nil) -> FolderScan {
         var checks = 0
         let d = disk
@@ -557,7 +557,7 @@ final class Dec21FolderSizeTests: XCTestCase {
     }
 
     func testRowsSortedBiggestFirstWithPackagesAndLooseFiles() {
-        let s = run()
+        let s = scan()
         XCTAssertTrue(s.done)
         XCTAssertFalse(s.cancelled)
         XCTAssertEqual(s.rows.map(\.name), ["Applications", "Users", FolderSizer.looseFilesName, "System", "Volumes"])
@@ -572,7 +572,7 @@ final class Dec21FolderSizeTests: XCTestCase {
     }
 
     func testUnreadableFolderIsMarkedAndTheRestCounted() {
-        let s = run()
+        let s = scan()
         let users = s.rows.first { $0.name == "Users" }
         XCTAssertEqual(users?.unreadable, 1)
         XCTAssertEqual(users?.bytes, 300)
@@ -580,7 +580,7 @@ final class Dec21FolderSizeTests: XCTestCase {
     }
 
     func testPackagesAreOneItemInTheirParent() {
-        let s = run("/Applications", skip: [])
+        let s = scan("/Applications", skip: [])
         XCTAssertEqual(s.rows.map(\.name), ["Big.app", "Tiny.app"])
         XCTAssertEqual(s.rows[0].kind, .package)
         XCTAssertFalse(s.rows[0].canOpen)
@@ -588,7 +588,7 @@ final class Dec21FolderSizeTests: XCTestCase {
     }
 
     func testDrillInAndParent() {
-        let s = run("/Users/a", skip: [])
+        let s = scan("/Users/a", skip: [])
         XCTAssertEqual(s.rows.map(\.name), ["deep", FolderSizer.looseFilesName])
         XCTAssertEqual(s.rows[0].path, "/Users/a/deep")
         XCTAssertTrue(s.rows[0].canOpen)
@@ -602,20 +602,20 @@ final class Dec21FolderSizeTests: XCTestCase {
     }
 
     func testRootThatCantBeRead() {
-        let s = run("/Users/locked", skip: [])
+        let s = scan("/Users/locked", skip: [])
         XCTAssertTrue(s.rootError)
         XCTAssertTrue(s.done)
         XCTAssertTrue(s.rows.isEmpty)
     }
 
     func testCancelGivesPartialResults() {
-        let s = run(cancelAfter: 2)
+        let s = scan(cancelAfter: 2)
         XCTAssertTrue(s.cancelled)
         XCTAssertFalse(s.done)
     }
 
     func testStopsAtTheItemCap() {
-        let s = run(max: 4)
+        let s = scan(max: 4)
         XCTAssertTrue(s.stoppedEarly)
         XCTAssertTrue(s.done)
         XCTAssertLessThanOrEqual(s.items, 6)
@@ -623,7 +623,7 @@ final class Dec21FolderSizeTests: XCTestCase {
 
     func testProgressHasPartialSortedRows() {
         var seen: [FolderScan] = []
-        _ = run(progress: { seen.append($0) })
+        _ = scan(progress: { seen.append($0) })
         XCTAssertFalse(seen.isEmpty)
         for s in seen {
             XCTAssertFalse(s.done)
