@@ -124,7 +124,8 @@ public struct SpikeDetector {
                 details.append(Detail("Why", "The app can't see where this happened without Full Disk Access"))
             }
             let alert = Alert(kind: .storageSpike, at: now,
-                title: "\(name) grew by \(Format.bytes(drop)) in \(Format.window(cfg.spikeWindowSecs))", details: details)
+                title: "\(name) grew by \(Format.bytes(drop)) in \(Format.window(cfg.spikeWindowSecs))", details: details,
+                drive: v.label)
             out.append((alert, SpikeInfo(volume: v.id, folder: folder, grew: drop, windowSecs: cfg.spikeWindowSecs, app: app, likely: likely, freeNow: v.free)))
             alerted[v.id] = (now, v.free)
             // Fresh baseline so the same drop doesn't fire again.

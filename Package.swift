@@ -21,7 +21,8 @@ let package = Package(
             name: "ResourceMonitor",
             dependencies: ["MonitorCore", .product(name: "Sparkle", package: "Sparkle")],
             swiftSettings: strict,
-            linkerSettings: [.linkedFramework("Carbon"), .linkedFramework("UserNotifications"), .linkedFramework("ServiceManagement")]
+            linkerSettings: [.linkedFramework("Carbon"), .linkedFramework("UserNotifications"), .linkedFramework("ServiceManagement"),
+                             .linkedFramework("IOKit")]
         ),
         .testTarget(name: "MonitorCoreTests", dependencies: ["MonitorCore"]),
     ]

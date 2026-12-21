@@ -9,13 +9,16 @@ public struct Entry: Codable, Equatable, Sendable {
     public var at: UInt64
     public var title: String
     public var details: [Detail]
+    /// The drive's name for storage alerts. Missing in lines written before
+    /// 21 Dec; `ActivityLog.drive(of:)` then reads it from the details.
+    public var drive: String?
 
     public init(id: UInt64, alert a: Alert) {
-        self.id = id; kind = a.kind; at = a.at; title = a.title; details = a.details
+        self.id = id; kind = a.kind; at = a.at; title = a.title; details = a.details; drive = a.drive
     }
 
-    public init(id: UInt64, kind: AlertKind, at: UInt64, title: String, details: [Detail]) {
-        self.id = id; self.kind = kind; self.at = at; self.title = title; self.details = details
+    public init(id: UInt64, kind: AlertKind, at: UInt64, title: String, details: [Detail], drive: String? = nil) {
+        self.id = id; self.kind = kind; self.at = at; self.title = title; self.details = details; self.drive = drive
     }
 
     /// One line, ending in a newline. JSONEncoder escapes newlines inside
@@ -56,6 +59,37 @@ public enum ActivityLog {
 
     public static func filter(_ entries: [Entry], _ f: String) -> [Entry] {
         entries.filter { f == "all" || $0.kind.filter == f }
+    }
+
+    /// The kind filter, then (for Storage) one drive; nil means all drives.
+    public static func filter(_ entries: [Entry], _ f: String, drive: String?) -> [Entry] {
+        let byKind = filter(entries, f)
+        guard f == "storage", let d = drive else { return byKind }
+        return byKind.filter { self.drive(of: $0) == d }
+    }
+
+    /// The drive a storage alert is about. Older lines have no `drive`
+    /// field: a full-drive alert has the name as its Volume detail, a spike
+    /// has "Name, 12 GB free".
+    public static func drive(of e: Entry) -> String? {
+        guard e.kind.filter == "storage" else { return nil }
+        if let d = e.drive, !d.isEmpty { return d }
+        guard let v = e.details.first(where: { $0.label == "Volume" })?.value, !v.isEmpty else { return nil }
+        if e.kind == .storageSpike, let r = v.range(of: ", ", options: .backwards), v[r.upperBound...].hasSuffix(" free") {
+            let name = String(v[..<r.lowerBound])
+            return name.isEmpty ? nil : name
+        }
+        return v
+    }
+
+    /// Every drive named by a storage alert, sorted as Finder sorts names.
+    public static func drives(_ entries: [Entry]) -> [String] {
+        var seen = Set<String>()
+        var out: [String] = []
+        for e in entries {
+            if let d = drive(of: e), seen.insert(d).inserted { out.append(d) }
+        }
+        return out.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 
     /// True when this repeats a storage-full alert for the same volume from

@@ -31,9 +31,16 @@ public struct Snapshot: Equatable, Sendable {
     public var netDownBps: Double
     public var netUpBps: Double
     public var volumes: [Volume]
+    /// GPU busy percent; nil when not read (off, or the Mac doesn't say).
+    public var gpuPercent: Double?
+    /// CPU temperature in degrees Celsius; nil when not read.
+    public var tempC: Double?
 
     public init(at: UInt64 = 0, cpuPercent: Double = 0, memUsed: UInt64 = 0, memTotal: UInt64 = 0,
-                netDownBps: Double = 0, netUpBps: Double = 0, volumes: [Volume] = []) {
+                netDownBps: Double = 0, netUpBps: Double = 0, volumes: [Volume] = [],
+                gpuPercent: Double? = nil, tempC: Double? = nil) {
+        self.gpuPercent = gpuPercent
+        self.tempC = tempC
         self.at = at
         self.cpuPercent = cpuPercent
         self.memUsed = memUsed
@@ -87,6 +94,12 @@ public enum Format {
     public static func percent(_ v: Double) -> String {
         let c = v.isFinite ? min(max(v, 0), 100) : 0
         return String(format: "%.0f%%", c)
+    }
+
+    /// "62°C", whole degrees.
+    public static func temp(_ c: Double) -> String {
+        guard c.isFinite else { return "-" }
+        return String(format: "%.0f\u{00B0}C", c)
     }
 
     public static func window(_ secs: Int) -> String {
