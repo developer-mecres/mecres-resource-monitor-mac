@@ -410,10 +410,17 @@ public enum KillPlanner {
     }
 
     /// The same for a Memory screen group: macOS's own group is refused.
+    /// Kill acts on the whole tree. End task asks only the group's top
+    /// processes (the app, a vendor's service) to quit, so an app closes its
+    /// own helpers and can still offer to save.
     public static func plan(_ action: KillAction, group: ProcGroup, procs: [ProcInfo], selfPID: Int32) -> Result<KillPlan, KillRefusal> {
         if group.kind == .system { return .failure(.system) }
-        let tree: KillAction = action == .kill ? .killTree : action
-        return plan(tree, pids: group.pids, procs: procs, selfPID: selfPID)
+        if action == .endTask {
+            let inGroup = Set(group.pids)
+            let tops = group.members.filter { !inGroup.contains($0.ppid) || $0.ppid == $0.pid }.map(\.pid)
+            return plan(.endTask, pids: tops.isEmpty ? group.pids : tops, procs: procs, selfPID: selfPID)
+        }
+        return plan(.killTree, pids: group.pids, procs: procs, selfPID: selfPID)
     }
 
     public static func message(_ r: KillRefusal) -> String {

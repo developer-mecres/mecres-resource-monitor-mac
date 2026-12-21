@@ -463,7 +463,12 @@ final class Dec21KillTests: XCTestCase {
         let plan = try KillPlanner.plan(.kill, group: app, procs: procs, selfPID: me).get()
         XCTAssertEqual(plan.action, .killTree)
         XCTAssertEqual(Set(plan.targets.map(\.pid)), [10, 11, 12, 13, 30])
-        XCTAssertEqual(try KillPlanner.plan(.endTask, group: app, procs: procs, selfPID: me).get().targets.count, 2)
+        // End task asks only the app's top process; it closes its own helpers.
+        XCTAssertEqual(try KillPlanner.plan(.endTask, group: app, procs: procs, selfPID: me).get().targets.map(\.pid), [10])
+        let two = ProcGroup(key: "v", name: "V", kind: .vendor, members: [procs[1], procs[8]], mem: 0, unreadable: 0) // 30 is a child of 10.
+        XCTAssertEqual(try KillPlanner.plan(.endTask, group: two, procs: procs, selfPID: me).get().targets.map(\.pid), [10])
+        let loop = ProcGroup(key: "l", name: "L", kind: .app, members: [p(60, 61, "a"), p(61, 60, "b")], mem: 0, unreadable: 0)
+        XCTAssertEqual(try KillPlanner.plan(.endTask, group: loop, procs: loop.members, selfPID: me).get().targets.count, 2)
         XCTAssertFalse(groups.isEmpty)
     }
 
