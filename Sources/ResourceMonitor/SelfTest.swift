@@ -7,6 +7,7 @@
 import AppKit
 import Darwin
 import MonitorCore
+import os
 
 @MainActor
 enum SelfTest {
@@ -65,6 +66,9 @@ enum SelfTest {
 
         // Folder sizes in a temporary folder.
         folderTest()
+
+        // No network: sends fail fast and are kept; network numbers stay sane.
+        offlineTest()
 
         // GPU and temperature: may well be missing on a virtual machine.
         let gpu = GPUReader().read()
@@ -174,5 +178,84 @@ enum SelfTest {
         var calls = 0
         let c = FolderSizer(root: path, devices: devices).run(list: DiskLister.list, cancelled: { calls += 1; return calls > 1 }, progress: { _ in })
         check(c.cancelled && !c.done, "a scan can be cancelled")
+    }
+
+    /// Posts to a port nothing listens on and to a name that doesn't exist,
+    /// so it needs no internet and sends nothing anywhere.
+    private static func postStatus(_ url: String, _ session: URLSession) -> (Int?, Double) {
+        let box = OSAllocatedUnfairLock<Int?>(initialState: nil)
+        let start = Date()
+        Net.post(session, url, body: Data("{}".utf8), contentType: "application/json") { code in box.withLock { $0 = code } }
+        _ = eventually(25) { box.withLock { $0 } != nil }
+        return (box.withLock { $0 }, Date().timeIntervalSince(start))
+    }
+
+    private static func offlineTest() {
+        let session = Net.session()
+        check(session.configuration.timeoutIntervalForRequest == 15 && session.configuration.timeoutIntervalForResource == 15
+              && !session.configuration.waitsForConnectivity && session.configuration.httpCookieStorage == nil
+              && session.configuration.urlCache == nil, "the send session is ephemeral, bounded, and doesn't wait for a network")
+        let (refused, t1) = postStatus("https://127.0.0.1:9/batch/", session)
+        check(refused == 0 && t1 < 16, "a refused connection is a failed send (\(String(format: "%.1f", t1)) s)")
+        let (dns, t2) = postStatus("https://mrm-self-test.invalid/batch/", session)
+        check(dns == 0 && t2 < 16, "a name that doesn't resolve is a failed send (\(String(format: "%.1f", t2)) s)")
+        let (plain, _) = postStatus("http://127.0.0.1:9/batch/", session)
+        check(plain == -1, "a non-https address is never sent")
+
+        // Network counters: read twice, sane rates.
+        let a = Sampler.interfaceCounters()
+        usleep(200_000)
+        let b = Sampler.interfaceCounters()
+        check(a != nil && b != nil, "interface counters read (\(b?.count ?? 0) counted)")
+        check((b ?? [:]).keys.allSatisfy(NetCounters.counts), "loopback, tunnels and AirDrop are left out")
+        let r = NetCounters.rates(prev: a ?? [:], now: b ?? [:], secs: 0.2)
+        check(r.down >= 0 && r.up >= 0 && r.down.isFinite && r.up.isFinite, "network rates are finite and not negative")
+
+        telemetryOfflineTest()
+    }
+
+    /// The real sender with keys that point at a closed local port: crash
+    /// files and events are kept for retry, bad files are deleted, quitting
+    /// isn't held up, and turning sharing off clears everything.
+    private static func telemetryOfflineTest() {
+        let fm = FileManager.default
+        let dir = fm.temporaryDirectory.appendingPathComponent("mrm-selftest-net-\(UUID().uuidString)", isDirectory: true)
+        defer { try? fm.removeItem(at: dir) }
+        guard let crashes = CrashCapture.crashDir(dir) else { return check(false, "crash folder path") }
+        do {
+            try fm.createDirectory(at: crashes, withIntermediateDirectories: true)
+            let report = CrashReport(kind: "signal", message: "self-test", code: 11, frames: ["0x10"],
+                                     release: "2026.12.21", osVersion: "14.0", at: Int64(Date().timeIntervalSince1970))
+            try JSONEncoder().encode(report).write(to: crashes.appendingPathComponent("good.json"))
+            try Data("not a crash report".utf8).write(to: crashes.appendingPathComponent("junk.json"))
+            try Data(count: CrashReport.maxFileBytes + 1).write(to: crashes.appendingPathComponent("big.json"))
+            try Data("x".utf8).write(to: crashes.appendingPathComponent("half.tmp"))
+        } catch {
+            return check(false, "make the crash test folder")
+        }
+        let keys = TelemetryKeys(sentryDSN: "https://abc123@127.0.0.1:9/1", postHogKey: "phc_selftest123", postHogHost: "https://127.0.0.1:9")
+        check(keys.sentry != nil && keys.posthog != nil, "test keys parse")
+        let t = TelemetrySender(dataDir: dir, keys: keys, app: TelemetrySender.appInfo())
+        t.setEnabled(true)
+        let passed = eventually(25) { let s = t.state(); return s.crashFailures >= 1 && s.crashPending == 0 }
+        func exists(_ n: String) -> Bool { fm.fileExists(atPath: crashes.appendingPathComponent(n).path) }
+        check(passed && exists("good.json"), "offline, a crash report is kept for the next try")
+        check(!exists("junk.json") && !exists("big.json") && !exists("half.tmp"), "unreadable, oversized and half-written crash files are deleted")
+
+        for _ in 0..<3 { t.track("app_opened", ["mode": .text("widget")]) }
+        t.sendNowForTest()
+        let failed = eventually(25) { t.state().failures >= 1 }
+        check(failed && t.state().queued == 3, "offline, usage events are kept for the next try")
+        let start = Date()
+        t.flush(timeout: 2)
+        let took = Date().timeIntervalSince(start)
+        check(took < 0.5, "quitting while offline doesn't wait (\(String(format: "%.2f", took)) s)")
+
+        t.setEnabled(false)
+        let cleared = eventually(5) {
+            ((try? fm.contentsOfDirectory(atPath: crashes.path)) ?? ["x"]).isEmpty
+                && !fm.fileExists(atPath: dir.appendingPathComponent("telemetry_id").path)
+        }
+        check(cleared && t.state().queued == 0, "turning sharing off deletes waiting reports, events and the install id")
     }
 }
