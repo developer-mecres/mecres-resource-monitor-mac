@@ -60,6 +60,8 @@ Every event also carries `$lib` (`mecres-rm-windows` / `mecres-rm-mac`),
 Queue: in memory only, at most 200 events (oldest dropped). Sent in batches
 of at most 50, every 60 seconds, and once more when the app quits (waits at
 most 2 seconds). A failed send keeps the batch for the next try.
+On the Mac the next try after a failure waits 1, 2, 4, 8, then 15 minutes
+(see "Offline" below), and quitting doesn't wait at all after a failed send.
 
 Wire format: `POST {host}/batch/`, `Content-Type: application/json`:
 
@@ -71,7 +73,8 @@ Wire format: `POST {host}/batch/`, `Content-Type: application/json`:
 
 On a crash the app writes a small JSON file to `crashes/` in its data
 folder (at most 5 kept, older than 30 days deleted) and sends it on the next
-launch, then deletes it. Nothing is sent at the moment of the crash.
+launch, then deletes it (on the Mac, a failed send is tried again later in
+that session). Nothing is sent at the moment of the crash.
 
 - Windows: Rust panics (message + source file and line) and Windows
   exceptions (exception code + address as an offset inside the exe, plus up
@@ -99,6 +102,32 @@ Body (three lines):
 
 `server_name`, `user` and IP are never set. Return addresses are not
 symbolicated yet (release builds keep no debug symbols).
+
+## Offline (Mac)
+
+All three senders (usage events, crash reports, the feedback form) use one
+send path, `Sources/ResourceMonitor/Net.swift`:
+
+- Ephemeral `URLSession`: no cookies, cache or saved credentials; 15 s per
+  request and in all (feedback 20 s in all); `waitsForConnectivity` off, so
+  an offline send fails at once instead of waiting.
+- Redirects are never followed. A captive portal answers with a redirect to
+  its sign-in page; that comes back as a 3xx and is tried again later. A
+  reply only counts if it came from the host that was asked. DNS failure,
+  timeouts and TLS errors are a failed try (status 0), never a crash.
+- A failed send (no answer, 3xx, 408, 429, 5xx) keeps its events or crash
+  file. A 4xx is a refusal for good and is not tried again.
+- Retries back off: 1, 2, 4, 8 minutes, then every 15 minutes, checked by a
+  15-second timer on the sender's own queue. When the network comes back
+  (`NWPathMonitor`, running only while sharing is on) or the Mac wakes, the
+  next try is at the next check instead of after the backoff.
+- Crash files that fail at launch are retried in the same session with the
+  same backoff. A file bigger than 64 KB, or one that isn't a crash
+  report, is deleted unread.
+- Limits: at most 200 events in memory (oldest dropped), at most 5 crash
+  files of a few KB on disk. A week offline can't grow either.
+- Nothing on the main thread waits on the network. The one wait is at quit
+  (at most 2 seconds, none after a failed send).
 
 ## Feedback and support forms
 

@@ -9,18 +9,8 @@ import MonitorCore
 final class FeedbackWindow: NSObject, NSWindowDelegate {
     private static var current: FeedbackWindow?
     private let kind: FeedbackKind
-    private static let session: URLSession = {
-        let c = URLSessionConfiguration.ephemeral
-        c.timeoutIntervalForRequest = 15
-        c.timeoutIntervalForResource = 20
-        c.httpCookieAcceptPolicy = .never
-        c.httpShouldSetCookies = false
-        c.httpCookieStorage = nil
-        c.urlCache = nil
-        c.urlCredentialStorage = nil
-        c.requestCachePolicy = .reloadIgnoringLocalCacheData
-        return URLSession(configuration: c)
-    }()
+    /// No redirects, bounded timeouts, fails at once offline (Net.swift).
+    private static let session = Net.session(requestTimeout: 15, resourceTimeout: 20)
 
     private let window: NSWindow
     private var message = NSTextView()
@@ -156,16 +146,11 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
     }
 
     private func post(_ body: String) {
-        guard let url = URL(string: FeedbackForm.captureURL) else { return }
-        var r = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
-        r.httpMethod = "POST"
-        r.httpShouldHandleCookies = false
-        r.httpBody = Data(body.utf8)
-        r.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        FeedbackWindow.session.dataTask(with: r) { [weak self] _, resp, _ in
-            let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-            Task { @MainActor in self?.finished(ok: code == 200) }
-        }.resume()
+        // A captive portal's redirect, or a reply from another host, is not
+        // "sent": only a 2xx from PostHog's own host is (Net.post).
+        Net.post(FeedbackWindow.session, FeedbackForm.captureURL, body: Data(body.utf8), contentType: "application/json") { [weak self] code in
+            Task { @MainActor in self?.finished(ok: SendResult.isSuccess(status: code)) }
+        }
     }
 
     private func finished(ok: Bool) {

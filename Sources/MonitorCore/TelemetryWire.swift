@@ -187,6 +187,8 @@ public enum Scrub {
 /// next launch. Same JSON on Windows and Mac.
 public struct CrashReport: Codable, Equatable, Sendable {
     public static let maxFrames = 32
+    /// A crash file is a few KB; anything bigger isn't one and is deleted unread.
+    public static let maxFileBytes = 64 * 1024
 
     /// "signal", "objc_exception" (Mac); "panic", "exception" (Windows).
     public var kind: String
@@ -257,7 +259,7 @@ public struct CrashReport: Codable, Equatable, Sendable {
     /// scrubbed again, frames must look like offsets, and every other
     /// field must be a short identifier. Nil when it isn't a crash file.
     public static func parse(_ data: Data) -> CrashReport? {
-        guard data.count <= 64 * 1024, var r = try? JSONDecoder().decode(CrashReport.self, from: data) else { return nil }
+        guard data.count <= maxFileBytes, var r = try? JSONDecoder().decode(CrashReport.self, from: data) else { return nil }
         guard let kind = Scrub.ident(r.kind) else { return nil }
         r.kind = kind
         r.message = Scrub.text(r.message)
@@ -404,10 +406,22 @@ public enum PostHogBatch {
 }
 
 /// Whether a send is finished (sent, or refused for good) or should be
-/// tried again. 0 means no answer (offline, timeout).
+/// tried again. 0 means no answer (offline, DNS failure, timeout, TLS error).
+/// Redirects are never followed (a captive portal answers with one), so a
+/// 3xx means the send didn't arrive and is tried again, like 1xx.
 public enum SendResult {
     public static func shouldRetry(status: Int) -> Bool {
-        status <= 0 || status == 408 || status == 429 || status >= 500
+        status < 200 || (300..<400).contains(status) || status == 408 || status == 429 || status >= 500
+    }
+
+    public static func isSuccess(status: Int) -> Bool { (200..<300).contains(status) }
+
+    /// The status to act on: 0 (no answer) unless the reply came from the
+    /// host that was asked. A reply from anywhere else (a portal, a proxy
+    /// page) is not taken as "sent".
+    public static func status(_ code: Int, askedHost: String?, answeredHost: String?) -> Int {
+        guard let a = askedHost?.lowercased(), !a.isEmpty, a == answeredHost?.lowercased() else { return 0 }
+        return code
     }
 }
 
@@ -481,7 +495,9 @@ public struct TelemetryQueue: Sendable {
 
     public private(set) var items: [QueuedEvent] = []
     public private(set) var dropped = 0
-    private var nextDue: UInt64
+    /// Failed sends in a row; the wait grows with it (RetrySchedule.delay).
+    public private(set) var failures = 0
+    public private(set) var nextDue: UInt64
 
     public init(now: UInt64) { nextDue = now &+ TelemetryQueue.intervalSecs }
 
@@ -492,10 +508,11 @@ public struct TelemetryQueue: Sendable {
         trim()
     }
 
-    /// True when there is something to send and 60 seconds have passed
-    /// (or the clock went back by more than that).
+    /// True when there is something to send and the wait is over: 60
+    /// seconds, longer after failed sends (or the clock went back by more
+    /// than the longest wait).
     public func isDue(now: UInt64) -> Bool {
-        !items.isEmpty && (now >= nextDue || nextDue > now &+ TelemetryQueue.intervalSecs)
+        !items.isEmpty && (now >= nextDue || nextDue > now &+ RetrySchedule.maxDelay)
     }
 
     /// The next batch if one is due, else empty. Starts the next 60 s wait.
@@ -518,6 +535,24 @@ public struct TelemetryQueue: Sendable {
     public mutating func putBack(_ batch: [QueuedEvent]) {
         items = batch + items
         trim()
+    }
+
+    /// A send failed (offline, timeout, server error): the batch goes back
+    /// in front and the next try waits 1, 2, 4, 8, then 15 minutes.
+    public mutating func sendFailed(_ batch: [QueuedEvent], now: UInt64) {
+        putBack(batch)
+        failures += 1
+        nextDue = now &+ max(TelemetryQueue.intervalSecs, RetrySchedule.delay(afterFailures: failures))
+    }
+
+    /// A send arrived (or was refused for good): back to every 60 seconds.
+    public mutating func sendSucceeded() { failures = 0 }
+
+    /// The network came back: after failed sends, try at the next check
+    /// instead of waiting out the backoff. The 15-second check timer keeps
+    /// this from turning into a tight loop.
+    public mutating func networkBack(now: UInt64) {
+        if failures > 0 { nextDue = min(nextDue, now) }
     }
 
     public mutating func clear() { items.removeAll() }

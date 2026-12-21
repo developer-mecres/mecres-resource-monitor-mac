@@ -9,7 +9,7 @@ import MonitorCore
 final class Sampler {
     private let host = mach_host_self() // Fetched once: each call adds a port reference.
     private var cpuPrev: (user: UInt32, system: UInt32, idle: UInt32, nice: UInt32)?
-    private var netPrev: [String: (UInt64, UInt64)] = [:]
+    private var netPrev: [String: NetCounters.Pair] = [:]
     private var netAt: Date?
 
     func sample() -> Snapshot {
@@ -66,19 +66,29 @@ final class Sampler {
         return (min(pages * UInt64(page), total), total)
     }
 
-    /// Names of virtual adapters that would count the same traffic twice
-    /// (VPN tunnels, AirDrop, bridges).
-    private static let skip = ["lo", "utun", "ipsec", "awdl", "llw", "bridge", "gif", "stf", "anpi", "ap", "vmenet"]
-
+    /// Bytes down and up per second since the last reading, for real
+    /// adapters only (see NetCounters.skippedPrefixes), matched by name.
     private func network() -> (Double, Double) {
+        guard let current = Sampler.interfaceCounters() else { return (0, 0) } // Keep the old baseline.
+        let now = Date()
+        let secs = netAt.map { now.timeIntervalSince($0) } ?? 0
+        let r = NetCounters.rates(prev: netPrev, now: current, secs: secs)
+        netPrev = current
+        netAt = now
+        return (r.down, r.up)
+    }
+
+    /// Byte counters of every interface that is up and running, by name.
+    /// Nil if the kernel's table couldn't be read.
+    static func interfaceCounters() -> [String: NetCounters.Pair]? {
         var mib: [Int32] = [CTL_NET, PF_ROUTE, 0, 0, NET_RT_IFLIST2, 0]
         var len = 0
-        guard sysctl(&mib, 6, nil, &len, nil, 0) == 0, len > 0 else { return (0, 0) }
-        // The table can grow between the two calls; leave room.
+        guard sysctl(&mib, 6, nil, &len, nil, 0) == 0, len > 0 else { return nil }
+        // The table can grow between the two calls (an adapter plugged in); leave room.
         len += 4096
         var buf = [UInt8](repeating: 0, count: len)
-        guard sysctl(&mib, 6, &buf, &len, nil, 0) == 0 else { return (0, 0) }
-        var current: [String: (UInt64, UInt64)] = [:]
+        guard sysctl(&mib, 6, &buf, &len, nil, 0) == 0 else { return nil }
+        var current: [String: NetCounters.Pair] = [:]
         buf.withUnsafeBytes { raw in
             var off = 0
             let hdrSize = MemoryLayout<if_msghdr>.size
@@ -93,27 +103,14 @@ final class Sampler {
                     var name = [CChar](repeating: 0, count: Int(IFNAMSIZ) + 1)
                     if up, if_indextoname(UInt32(m.ifm_index), &name) != nil {
                         let n = String(cString: name)
-                        if !Sampler.skip.contains(where: { n.hasPrefix($0) }) {
-                            current[n] = (m.ifm_data.ifi_ibytes, m.ifm_data.ifi_obytes)
-                        }
+                        // if_data64: 64-bit counters.
+                        if NetCounters.counts(n) { current[n] = NetCounters.Pair(rx: m.ifm_data.ifi_ibytes, tx: m.ifm_data.ifi_obytes) }
                     }
                 }
                 off += msgLen
             }
         }
-        let now = Date()
-        let secs = netAt.map { now.timeIntervalSince($0) } ?? 0
-        var down = 0.0, up = 0.0
-        for (n, c) in current {
-            // Only adapters present last time too: a new adapter is not a spike.
-            if let p = netPrev[n] {
-                down += Rates.perSecond(prev: p.0, now: c.0, secs: secs)
-                up += Rates.perSecond(prev: p.1, now: c.1, secs: secs)
-            }
-        }
-        netPrev = current
-        netAt = now
-        return (down, up)
+        return current
     }
 
     private static let volumeKeys: [URLResourceKey] = [
