@@ -4,7 +4,7 @@ Checked against the code before every push. Each report goes item by item
 through this list and names anything that isn't done. Status is for this
 repo; the Windows repo has its own copy.
 
-Summary: 44 done, 8 partly, 1 not started, 2 not applicable.
+Summary: 46 done, 7 partly, 2 not applicable.
 
 | # | Request | Asked | Status | Notes |
 |---|---|---|---|---|
@@ -58,8 +58,8 @@ Summary: 44 done, 8 partly, 1 not started, 2 not applicable.
 | 48 | Memory screen: group child processes under their app (browsers, big apps); OS services as one "Mac operating system" row; an app's service and user parts together | 21 Dec | Done | Mac: helpers join their .app, macOS as one row, a vendor's services join its app (folder name or bundle id), children with no path join their parent's app; rows open to show processes |
 | 49 | CPU screen: every process sorted by CPU, not grouped; "Show all processes" off by default shows only those above 1%; whole-number % | 21 Dec | Done | Mac: every process, not grouped, whole-number % of the whole Mac; "Show all processes" off by default (off: above 1% only) |
 | 50 | Memory screen: an X to close the memory graph, top right (top left in right-to-left languages) | 21 Dec | Done | Mac: X at the graph's top right (top left right-to-left) hides it; "Show graph" brings it back; remembered |
-| 51 | Explain how auto update and beta work today, and the exact steps to release beta and production | 21 Dec | Not started | a question; answer in the report and in docs |
+| 51 | Explain how auto update and beta work today, and the exact steps to release beta and production | 21 Dec | Done | RELEASING.md; also in the 21 Dec report |
 | 52 | CPU and Memory screens: End task, Kill process (Del), Kill process tree (Shift+Del) on the selected row, with a warning listing the window titles and process names that may lose unsaved work, and "Don't show this again" | 21 Dec | Done | Mac: buttons, right-click menu, Delete and Shift-Delete on the list; warning lists "Window title - app" (titles need Screen Recording permission, else the app alone) with "Don't show this again"; refuses macOS's own processes and itself; checks the pid is the same process right before each signal; other users' processes: "Mac needs admin rights" |
 | 53 | GPU: a GPU screen, a GPU graph on Overview, and GPU in the widget and taskbar, only when the computer has a GPU; off by default | 21 Dec | Done | Mac: GPU screen, Overview graph and readout choice after ticking "Show GPU" (off by default); hidden with a note when the Mac reports no GPU use. Numbers not yet seen on a real Mac |
 | 54 | Temperature: a setting, off by default, to show temperature as a graph on Overview and in the widget, taskbar and tray icon | 21 Dec | Partly | Mac: switch (off by default) adds a graph on Overview and the temperature to the widget, sidebar, menu bar readout and icon. Missing: the reading uses a private macOS interface and has never been seen on a real Mac (CI has no sensors) |
-| 55 | Tests for all of the above, a detailed security review and code review (edge cases, races, efficiency), fixes, then merge to main | 21 Dec | Partly | Mac: core logic tests (grouping, CPU list, drive filter, suggestions, ending processes, folder sizes, settings), a self-test of the macOS calls in CI, review in REVIEW.md 29 to 52. Missing: merge to main |
+| 55 | Tests for all of the above, a detailed security review and code review (edge cases, races, efficiency), fixes, then merge to main | 21 Dec | Done | tests and REVIEW.md findings in PR #7, merged to main 21 Dec; real-machine checks still open |
