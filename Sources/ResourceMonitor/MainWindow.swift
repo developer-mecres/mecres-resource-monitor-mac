@@ -74,6 +74,7 @@ protocol MainWindowHost: AnyObject {
     var scanText: String { get }
     var feedbackURL: String { get }
     func showFeedback()
+    func showSupport()
     var supportURL: String { get }
     var repoURL: String { get }
     /// Every volume found, turned-off ones included.
@@ -585,8 +586,8 @@ final class MainWindow: NSObject, NSWindowDelegate {
         shareDetails.isHidden = true
         forms[.help] = form([
             head("Get help"),
-            row([button("Contact support", symbol: "lifepreserver") { [weak self] in if let h = self?.host { h.openLink(h.supportURL) } },
-                 note("Open a support ticket. We reply by email.")]),
+            row([button("Contact support", symbol: "lifepreserver") { [weak self] in self?.host?.showSupport() },
+                 note("Send a support request. We reply by email.")]),
             row([button("Submit feedback", symbol: "bubble.left") { [weak self] in self?.host?.showFeedback() },
                  note("Ideas, bugs, anything you'd change.")]),
             gap(), head("Liking Mecres Resource Monitor so far?"),

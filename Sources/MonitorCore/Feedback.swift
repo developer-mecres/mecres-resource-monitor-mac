@@ -12,11 +12,14 @@ import Foundation
 
 public enum FeedbackProblem: Equatable, Sendable {
     case empty, badEmail
+    /// A support request without an email: we couldn't reply.
+    case needEmail
 
     public var text: String {
         switch self {
         case .empty: return "Please write a few words first."
         case .badEmail: return "That email address doesn't look right. Fix it or leave it empty."
+        case .needEmail: return "Please add your email so we can reply."
         }
     }
 }
@@ -27,6 +30,14 @@ public struct Feedback: Equatable, Sendable {
     public let email: String
 }
 
+/// Which form the text came from. Support needs an email, feedback doesn't.
+public enum FeedbackKind: Sendable {
+    case feedback, support
+
+    /// The PostHog event name.
+    public var event: String { self == .support ? "support_requested" : "feedback_sent" }
+}
+
 public enum FeedbackForm {
     /// Mecres Resource Monitor for Mac, PostHog EU Cloud, project 410499.
     public static let token = "phc_ydh7gZydMisesPkagYFpAhJpvtixUvesCjmFeGUNyAUB"
@@ -34,12 +45,13 @@ public enum FeedbackForm {
     public static let maxMessage = 2000
     public static let maxEmail = 200
 
-    /// Trims and caps both fields. The email is optional, but if given it
+    /// Trims and caps both fields. The email is optional (required for support), but if given it
     /// must look like one.
-    public static func check(message: String, email: String) -> Result<Feedback, FeedbackProblem> {
+    public static func check(_ kind: FeedbackKind = .feedback, message: String, email: String) -> Result<Feedback, FeedbackProblem> {
         let m = String(message.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxMessage))
         guard !m.isEmpty else { return .failure(.empty) }
         let e = String(email.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxEmail))
+        guard !(e.isEmpty && kind == .support) else { return .failure(.needEmail) }
         guard e.isEmpty || plausibleEmail(e) else { return .failure(.badEmail) }
         return .success(Feedback(message: m, email: e))
     }
@@ -54,7 +66,7 @@ public enum FeedbackForm {
 
     /// The body of POST {captureURL}. The distinct id is random per send and
     /// not tied to the install id, so feedback can't be linked to usage data.
-    public static func body(_ fb: Feedback, distinctID: String, version: String) -> String {
+    public static func body(_ kind: FeedbackKind = .feedback, _ fb: Feedback, distinctID: String, version: String) -> String {
         var props: [(String, JSONOut)] = [
             ("message", .str(fb.message)),
             ("app_version", .str(version)),
@@ -65,7 +77,7 @@ public enum FeedbackForm {
         if !fb.email.isEmpty { props.append(("email", .str(fb.email))) }
         return JSONOut.obj([
             ("api_key", .str(token)),
-            ("event", .str("feedback_sent")),
+            ("event", .str(kind.event)),
             ("distinct_id", .str(distinctID)),
             ("properties", .obj(props)),
         ]).text()

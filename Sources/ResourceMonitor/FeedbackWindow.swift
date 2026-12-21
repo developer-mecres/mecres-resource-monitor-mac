@@ -8,6 +8,7 @@ import MonitorCore
 @MainActor
 final class FeedbackWindow: NSObject, NSWindowDelegate {
     private static var current: FeedbackWindow?
+    private let kind: FeedbackKind
     private static let session: URLSession = {
         let c = URLSessionConfiguration.ephemeral
         c.timeoutIntervalForRequest = 15
@@ -31,13 +32,14 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
     private var sent = false
 
     /// Opens the window, or brings the open one forward.
-    static func show() {
-        if let w = current {
+    static func show(_ kind: FeedbackKind = .feedback) {
+        if let w = current, w.kind == kind {
             NSApp.activate(ignoringOtherApps: true)
             w.window.makeKeyAndOrderFront(nil)
             return
         }
-        let w = FeedbackWindow()
+        current?.window.close()
+        let w = FeedbackWindow(kind)
         current = w
         NSApp.activate(ignoringOtherApps: true)
         w.window.center()
@@ -45,11 +47,12 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
         w.window.makeFirstResponder(w.message)
     }
 
-    private override init() {
+    private init(_ kind: FeedbackKind) {
+        self.kind = kind
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 480),
                           styleMask: [.titled, .closable], backing: .buffered, defer: false)
         super.init()
-        window.title = "Send feedback"
+        window.title = kind == .support ? "Contact support" : "Send feedback"
         window.isReleasedWhenClosed = false
         window.delegate = self
         build()
@@ -60,9 +63,11 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
     }
 
     private func build() {
-        let head = NSTextField(labelWithString: "Send feedback")
+        let head = NSTextField(labelWithString: kind == .support ? "Contact support" : "Send feedback")
         head.font = .systemFont(ofSize: 22, weight: .semibold)
-        let sub = NSTextField(wrappingLabelWithString: "Ideas, bugs, anything you'd change. We read every message.")
+        let sub = NSTextField(wrappingLabelWithString: kind == .support
+            ? "Tell us what's wrong. We reply by email."
+            : "Ideas, bugs, anything you'd change. We read every message.")
         sub.font = .systemFont(ofSize: 13)
         sub.textColor = .secondaryLabelColor
 
@@ -78,14 +83,16 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
         message.isAutomaticDashSubstitutionEnabled = false
         message.setAccessibilityLabel("Your feedback")
 
-        let emailLabel = NSTextField(labelWithString: "Your email (optional, only if you'd like a reply)")
+        let emailLabel = NSTextField(labelWithString: kind == .support
+            ? "Your email (required, we reply here)"
+            : "Your email (optional, only if you'd like a reply)")
         emailLabel.font = .systemFont(ofSize: 12)
         emailLabel.textColor = .secondaryLabelColor
         email.placeholderString = "name@example.com"
         email.setAccessibilityLabel("Your email, optional")
 
         let privacy = NSTextField(wrappingLabelWithString:
-            "Pressing Send sends this text, the email if you add one, and the app version, over HTTPS to Mecres. Nothing else about you or your Mac is sent.")
+            "Pressing Send sends this text, the email, and the app version, over HTTPS to Mecres. Nothing else about you or your Mac is sent.")
         privacy.font = .systemFont(ofSize: 11)
         privacy.textColor = .secondaryLabelColor
         privacy.preferredMaxLayoutWidth = 470
@@ -135,13 +142,13 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
     @objc private func sendTapped() {
         if sent { window.close(); return }
         guard !sending else { return }
-        switch FeedbackForm.check(message: message.string, email: email.stringValue) {
+        switch FeedbackForm.check(kind, message: message.string, email: email.stringValue) {
         case .failure(let p):
             show(p.text, ok: false)
         case .success(let fb):
             let id = "fb-" + (InstallID.uuidV4(TelemetrySender.randomBytes(16)) ?? "unknown")
             let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
-            let body = FeedbackForm.body(fb, distinctID: id, version: version)
+            let body = FeedbackForm.body(kind, fb, distinctID: id, version: version)
             setBusy(true)
             show("Sending...", ok: true)
             post(body)
@@ -169,7 +176,7 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
             email.isEnabled = false
             cancelButton.isHidden = true
             sendButton.title = "Close"
-            show("Sent. Thank you, it helps us a lot.", ok: true, done: true)
+            show(kind == .support ? "Sent. We'll reply to your email." : "Sent. Thank you, it helps us a lot.", ok: true, done: true)
         } else {
             show("Couldn't send it. Check your internet connection and try again.", ok: false)
         }

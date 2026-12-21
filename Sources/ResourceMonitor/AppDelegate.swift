@@ -530,6 +530,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     }
     var feedbackURL: String { "\(AppDelegate.repo)/issues/new?labels=feedback" }
     func showFeedback() { FeedbackWindow.show() }
+    func showSupport() { FeedbackWindow.show(.support) }
     var supportURL: String { "\(AppDelegate.repo)/issues/new?labels=support" }
     var repoURL: String { AppDelegate.repo }
     func showWelcome() {
@@ -786,7 +787,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         })
         m.addItem(.separator())
         m.addItem(submenu("Help and support", [
-            item("Contact support") { [weak self] in self?.open("\(AppDelegate.repo)/issues/new?labels=support") },
+            item("Contact support") { FeedbackWindow.show(.support) },
             item("Submit feedback") { FeedbackWindow.show() },
         ]))
         m.addItem(item("Check for updates") { [weak self] in self?.checkForUpdates() })

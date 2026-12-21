@@ -26,7 +26,7 @@ final class FeedbackTests: XCTestCase {
 
     func testBody() throws {
         let fb = Feedback(message: "Quote \" and\nnewline", email: "a@b.com")
-        let data = Data(FeedbackForm.body(fb, distinctID: "fb-1", version: "2026.12.21").utf8)
+        let data = Data(FeedbackForm.body(.feedback, fb, distinctID: "fb-1", version: "2026.12.21").utf8)
         let o = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         XCTAssertEqual(o["api_key"] as? String, FeedbackForm.token)
         XCTAssertEqual(o["event"] as? String, "feedback_sent")
@@ -40,10 +40,19 @@ final class FeedbackTests: XCTestCase {
     }
 
     func testBodyOmitsEmptyEmail() throws {
-        let data = Data(FeedbackForm.body(Feedback(message: "hi", email: ""), distinctID: "fb-1", version: "1").utf8)
+        let data = Data(FeedbackForm.body(.feedback, Feedback(message: "hi", email: ""), distinctID: "fb-1", version: "1").utf8)
         let o = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         let p = try XCTUnwrap(o["properties"] as? [String: Any])
         XCTAssertNil(p["email"])
+    }
+
+    func testSupportNeedsAnEmailAndHasItsOwnEvent() throws {
+        XCTAssertEqual(FeedbackForm.check(.support, message: "help", email: ""), .failure(.needEmail))
+        XCTAssertEqual(FeedbackForm.check(.support, message: "help", email: "nope"), .failure(.badEmail))
+        guard case .success(let fb) = FeedbackForm.check(.support, message: "help", email: "a@b.com") else { return XCTFail("refused") }
+        let data = Data(FeedbackForm.body(.support, fb, distinctID: "fb-1", version: "1").utf8)
+        let o = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(o["event"] as? String, "support_requested")
     }
 
     func testTokenIsAProjectKey() {
