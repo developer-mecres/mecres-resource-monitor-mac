@@ -65,6 +65,38 @@ See "Edge cases not verified" at the end.
 | 25 | Known limit | A spike can name the folder but not the app that wrote it. Naming the app needs Apple's Endpoint Security entitlement, which Apple must approve. | Open. |
 | 26 | Known limit | Without Full Disk Access, macOS hides file events in protected folders (Mail, Messages). The alert still fires and says it couldn't name the folder. | Open, by design. |
 | 27 | Known limit | Two APFS volumes in one container share free space, so one write could show as a drop on both. | Open: needs checking on a Mac with two volumes in one container. |
+| 29 | Functionality (Disks, 21 Dec) | On the startup disk, `/` and the Data volume are joined by firmlinks: staying on the device of `/` alone would have skipped /Users, and `/System/Volumes` holds the Data volume a second time, so everything would count twice. | **Fixed**: both devices count as the drive and `/System/Volumes` is skipped (tested with a fake tree). |
+| 30 | Efficiency (Disks) | Reading a folder as a list of entries made one entry per file, so a folder with a million files (some caches) would briefly hold a million entries. | **Fixed**: a folder's files are summed into one entry; only folders are kept one by one. The walk keeps per-row totals only, stops at 20 million items (and says so), sends partial results at most three times a second. |
+| 31 | Race (Disks) | A slow scan finishing after the user picked another drive or folder, or left the screen, would have replaced the list with old results. | **Fixed**: one scan at a time; a generation number and a cancel flag are checked on the main actor before any result is shown, and the result's folder must be the one showing. Leaving the screen cancels the scan; the walk checks the flag before every folder. |
+| 32 | Thread safety (Disks) | The scan is the only new work off the main actor. | **Checked**: it shares only an immutable value (`FolderSizer`), `Sendable` results and a lock-protected cancel flag; it reads the disk with readdir/lstat and touches no app state. Builds with strict concurrency checking and no warnings. |
+| 33 | Edge case (Disks) | Symbolic links (loops), drives mounted inside a folder, packages, folders macOS won't open. | **Fixed**: links are never followed or counted, other devices are skipped, an .app or other package is one row (no drill-in), and a folder that can't be read marks its row "Some folders couldn't be read" while the rest is counted (tested, and in the CI self-test). |
+| 34 | Security (ending processes) | `kill()` with pid 0 signals the app's own process group and -1 signals every process the user owns. | **Fixed**: the plan refuses pid 0 and 1, launchd, WindowServer, kernel_task, loginwindow and the app itself, and the signal loop checks `pid > 1` and not itself again right at the call. Protected processes inside a tree are left running (tested). |
+| 35 | Race (ending processes) | A pid can be reused by a new process between reading the list and pressing Kill. | **Fixed**: right before each signal the pid's name and start time (to the microsecond, from `PROC_PIDTBSDINFO`) must match what was picked; otherwise it is skipped and the user is told (tested, and in the CI self-test with a faked start time). |
+| 36 | Security (ending processes) | Other users' and root's processes fail with EPERM. | **Checked**: the app says "Mac needs admin rights to end this process", doesn't retry and never asks for or uses admin rights. |
+| 37 | Functionality (ending processes) | Kill process tree must not leave children that a parent restarts; End task should let an app ask to save. | **Fixed**: the tree is ordered deepest first; End task uses `NSRunningApplication.terminate()` for apps (like Quit) and SIGTERM otherwise (CI self-test ends a real tree of three). |
+| 38 | Functionality (ending processes) | The warning must name what may lose work. | **Fixed**: every window of the processes, as "Window title - app", from `CGWindowListCopyWindowInfo`; without Screen Recording permission macOS hides titles, so the app is named alone; processes with no windows are named. At most 12 lines, then "and N more". "Don't show this again" is saved and Settings > Processes turns it back on. |
+| 39 | Functionality (keyboard) | Delete and Shift-Delete must only act on the process list. | **Checked**: handled in the list's own `keyDown`, so only while that list has focus, the screen shows and a row is selected; Command, Option or Control with Delete is ignored. |
+| 40 | Edge case (grouping) | Parent pids can form a loop (a pid reused by its own child), a process can be its own parent, and the same pid can appear twice in one reading. | **Fixed**: the walk up keeps a visited set and a depth cap, and a pid is counted once (tested). |
+| 41 | Functionality (grouping) | Safari's pages run as WebKit services that launchd starts, so they would have been hidden in "Mac operating system" though they use the most memory. | **Fixed**: their own "Web pages (Safari and other apps)" row. Mail, Notes, Finder and Safari count as apps even though they live under /System; Dock and the like are macOS. |
+| 42 | Functionality (grouping) | Joining a vendor's background service to its app by bundle id prefix: `com.apple` matches everything, and two apps can share a prefix (Google). | **Fixed**: `com.apple` is never used; a name match (vendor folder or helper id) wins, and a prefix joins only when exactly one running app has it; otherwise the service is its vendor's own row (tested with TeamViewer, GoTo Resolve and LogMeIn layouts). |
+| 43 | Efficiency (process lists) | Reading every process with its path costs a few thousand system calls. | **Fixed**: only while the Memory or CPU screen shows and the window is visible and not covered, at the app's refresh rate; every reading is dropped when the screen is left. An app's bundle id is read once per app (cache capped at 2,000). The hover card reuses the same reader. |
+| 44 | Efficiency (GPU, temperature) | Sensors read when nobody looks. | **Fixed**: read only while their switch is on and they are on screen (main window open, or in the current readout or the menu bar icon); whether the Mac reports them is checked once, only on the Settings screen or after turning one on. |
+| 45 | Security (private API) | The temperature on Apple silicon uses IOKit's private HID event functions. | **Checked**: looked up with `dlsym`, each one checked, so a missing symbol means "no temperature", never a crash; every Core Foundation object it returns is released exactly once; the SMC (Intel) is read through a raw 80-byte buffer at fixed offsets, not a Swift struct whose layout could differ. Not yet seen on a real Mac (see below). |
+| 46 | Compatibility (settings) | GPU and temperature were added to the metric lists; an older copy of the app would reset a whole list on a value it doesn't know, and a hand edit could ask for GPU with GPU turned off. | **Fixed**: an unknown metric now drops out on its own, GPU and temperature leave every list while their switch is off, an empty widget list goes back to the default, and the menu bar still holds at most two. Schema version 3; version 2 files keep every choice (tested). |
+| 47 | Bug (existing) | Unticking the widget's last number was refused but left the box unticked. | **Fixed**: every check box is put back in step with the settings after a click. |
+| 48 | Functionality (Activity) | Older Activity lines have no drive field, and old storage spike lines write the drive as "Name, 12 GB free". | **Fixed**: the drive is read from the details for old lines, including names with commas; a new `drive` field is written only when present, so older copies still read the file (tested). |
+| 49 | Privacy | Process names, window titles and folder paths are new kinds of data on screen. | **Checked**: they are never logged, saved or sent; no new telemetry events were added; window titles are read only for the warning and dropped. The Full Disk Access check only opens and closes the privacy database file, never reads it. The self-test prints counts only. |
+| 50 | Known limit (Disks) | Hard links and APFS clones are counted each time they appear (like `du` without `-l`), so folder totals can add up to more than the drive's used space. | Open. |
+| 51 | Known limit (process lists) | Other users' processes have no memory or CPU number without admin rights, and window titles need Screen Recording permission. | Open, by macOS design; the screens say so. |
+| 52 | Choice (rounded corners) | The widget and hover card are rounded all round (10 pt, the shadow follows). The floating sidebar stays square on the side that touches the screen edge and is rounded on the inside. | Done this way on purpose. |
+
+## 21 Dec changes: how they were checked
+
+| Check | Where | Result |
+|---|---|---|
+| Unit tests for the new logic: process groups, CPU list, ending processes (plan, refusals, order, warning text, pid check), folder sizes (fake tree), drive filter, suggestions, settings migration, GPU and temperature parsing | GitHub Actions, macOS | 153 tests pass in all (52 new) |
+| Self-test of the macOS calls (`ResourceMonitor --self-test`): reading processes, a reused pid left alone, Kill process, Kill process tree on a real tree of three, End task, folder sizes on a real temporary folder (package, link, unreadable folder, cancel), GPU and temperature readers | GitHub Actions, macOS | All 26 checks pass; the CI machine (a virtual Mac) reports no GPU use and no temperature, so those readers were only checked to fail softly |
+| Build with strict concurrency checking | GitHub Actions, macOS | No warnings |
 
 ## Edge cases covered by tests
 
@@ -95,6 +127,14 @@ numbers, NaN, unknown events.
 7. Folder watcher CPU use during heavy disk work (a large build, Spotlight
    indexing); FSEvents watches the whole disk.
 8. Unplugging and replugging external displays and drives while it runs.
+9. The 21 Dec screens on a real Mac: Disks on a full startup disk (time
+   taken, the firmlinked folders counted once), Memory groups for Chrome,
+   Safari, TeamViewer or GoTo, the Delete and Shift-Delete keys, the warning
+   with and without Screen Recording permission, the graph's X in a
+   right-to-left language, rounded widget and hover card shadows.
+10. GPU numbers on Apple silicon and on an Intel Mac with two GPUs.
+11. Temperature on Apple silicon (M1 to M4 name their sensors differently)
+    and on Intel through the SMC. Never seen on a real Mac.
 
 ## Not built yet
 
