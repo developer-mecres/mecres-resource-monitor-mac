@@ -6,10 +6,17 @@
 // serial queue. Public methods hop onto it; URLSession callbacks hop back
 // onto it. `generation` changes on every turn on/off, so a reply that
 // arrives after sharing was turned off is ignored.
+//
+// Offline (see Net.swift): a failed send keeps its events or crash file and
+// is tried again after 1, 2, 4, 8, then every 15 minutes. NWPathMonitor (on
+// q, only while sharing is on) and waking from sleep move the next try
+// forward. Nothing here ever blocks the main thread, except flush() at
+// quit, which waits at most its timeout and not at all after a failed send.
 
 import Darwin
 import Foundation
 import MonitorCore
+import Network
 
 final class TelemetrySender: @unchecked Sendable {
     let keys: TelemetryKeys
@@ -25,6 +32,12 @@ final class TelemetrySender: @unchecked Sendable {
     private var events = TelemetryQueue(now: 0)
     private var sending = false
     private var timer: DispatchSourceTimer?
+    private var path: NWPathMonitor?
+    /// Waiting crash files: a pass sends each once; the next pass waits on backoff.
+    private var crashRetry = RetrySchedule(dueAt: nil)
+    private var crashPending = 0
+    private var crashPassFailed = false
+    private var forceDue = false // Self-test only.
 
     private var crashDir: URL? { CrashCapture.crashDir(dataDir) }
     private var idURL: URL? { dataDir?.appendingPathComponent("telemetry_id") }
@@ -33,18 +46,7 @@ final class TelemetrySender: @unchecked Sendable {
         self.dataDir = dataDir
         self.keys = keys
         self.app = app
-        let c = URLSessionConfiguration.ephemeral
-        c.timeoutIntervalForRequest = 15
-        c.timeoutIntervalForResource = 15
-        c.httpCookieAcceptPolicy = .never
-        c.httpShouldSetCookies = false
-        c.httpCookieStorage = nil
-        c.urlCache = nil
-        c.urlCredentialStorage = nil
-        c.requestCachePolicy = .reloadIgnoringLocalCacheData
-        c.waitsForConnectivity = false
-        c.httpMaximumConnectionsPerHost = 2
-        session = URLSession(configuration: c)
+        session = Net.session(requestTimeout: 15, resourceTimeout: 15)
     }
 
     /// Keys come from the app's Info.plist, filled in at build time by
@@ -84,16 +86,24 @@ final class TelemetrySender: @unchecked Sendable {
         }
     }
 
+    /// The network may be back (woke from sleep): try what waits now.
+    func networkMayBeBack() {
+        q.async { [self] in networkBack() }
+    }
+
     /// At quit: sends what is queued and waits at most `timeout` seconds.
+    /// After a failed send (most likely offline) it doesn't wait at all,
+    /// so quitting is never held up; those events are dropped (they are
+    /// kept in memory only).
     func flush(timeout: TimeInterval) {
         let group = DispatchGroup()
         q.sync { [self] in
-            guard enabled, let ph = keys.posthog, let id = distinctID else { return }
+            guard enabled, events.failures == 0, let ph = keys.posthog, let id = distinctID else { return }
             while events.count > 0 {
                 let batch = events.takeBatch()
                 group.enter()
-                post(ph.batchURL, body: PostHogBatch.build(apiKey: ph.key, distinctID: id, events: batch, app: app),
-                     contentType: "application/json", extra: [:]) { _ in group.leave() }
+                Net.post(session, ph.batchURL, body: Data(PostHogBatch.build(apiKey: ph.key, distinctID: id, events: batch, app: app).utf8),
+                         contentType: "application/json") { _ in group.leave() }
             }
         }
         _ = group.wait(timeout: .now() + timeout)
@@ -107,9 +117,12 @@ final class TelemetrySender: @unchecked Sendable {
         generation &+= 1
         let now = TelemetrySender.now()
         events = TelemetryQueue(now: now)
-        if keys.posthog != nil {
-            distinctID = loadOrMakeID()
+        crashRetry = RetrySchedule(dueAt: nil)
+        crashPending = 0
+        if keys.posthog != nil { distinctID = loadOrMakeID() }
+        if keys.any {
             startTimer()
+            startPathMonitor()
         }
         if keys.sentry != nil { sendCrashes(now: now) }
     }
@@ -120,7 +133,11 @@ final class TelemetrySender: @unchecked Sendable {
         events.clear()
         timer?.cancel()
         timer = nil
+        path?.cancel()
+        path = nil
         sending = false
+        crashRetry = RetrySchedule(dueAt: nil)
+        crashPending = 0
         distinctID = nil
         let fm = FileManager.default
         if let d = crashDir, let files = try? fm.contentsOfDirectory(at: d, includingPropertiesForKeys: nil) {
@@ -139,19 +156,47 @@ final class TelemetrySender: @unchecked Sendable {
         timer = t
     }
 
+    /// NWPathMonitor delivers on q. It reports the current path at once,
+    /// which is harmless: networkBack only moves tries that wait on backoff.
+    private func startPathMonitor() {
+        path?.cancel()
+        let m = NWPathMonitor()
+        m.pathUpdateHandler = { [weak self] p in
+            guard p.status == .satisfied else { return }
+            self?.networkBack()
+        }
+        m.start(queue: q)
+        path = m
+    }
+
+    /// On q. The next 15-second check sends; never more often than that.
+    private func networkBack() {
+        guard enabled else { return }
+        let now = TelemetrySender.now()
+        events.networkBack(now: now)
+        crashRetry.networkBack(now: now)
+    }
+
     private func tick() {
-        guard enabled, !sending, let ph = keys.posthog, let id = distinctID else { return }
-        let batch = events.takeDue(now: TelemetrySender.now())
+        guard enabled else { return }
+        let now = TelemetrySender.now()
+        if keys.sentry != nil, crashPending == 0, crashRetry.isDue(now: now) { sendCrashes(now: now) }
+        guard !sending, let ph = keys.posthog, let id = distinctID else { return }
+        let batch = forceDue ? events.takeBatch() : events.takeDue(now: now)
         guard !batch.isEmpty else { return }
         sending = true
         let gen = generation
-        post(ph.batchURL, body: PostHogBatch.build(apiKey: ph.key, distinctID: id, events: batch, app: app),
-             contentType: "application/json", extra: [:]) { [weak self] status in
+        Net.post(session, ph.batchURL, body: Data(PostHogBatch.build(apiKey: ph.key, distinctID: id, events: batch, app: app).utf8),
+                 contentType: "application/json") { [weak self] status in
             guard let self else { return }
             self.q.async {
                 guard gen == self.generation else { return } // Turned off meanwhile: dropped.
                 self.sending = false
-                if SendResult.shouldRetry(status: status) { self.events.putBack(batch) }
+                if SendResult.shouldRetry(status: status) {
+                    self.events.sendFailed(batch, now: TelemetrySender.now())
+                } else {
+                    self.events.sendSucceeded() // Sent, or refused for good (4xx): not tried again.
+                }
             }
         }
     }
@@ -167,16 +212,21 @@ final class TelemetrySender: @unchecked Sendable {
         return id
     }
 
-    /// Sends each waiting crash file once and deletes it when Sentry has it
-    /// (or refuses it for good). Keeps at most 5, none older than 30 days.
+    /// One pass: sends each waiting crash file once and deletes it when
+    /// Sentry has it (or refuses it for good). A file that fails stays for
+    /// the next pass, after backoff. Keeps at most 5, none older than 30
+    /// days; files that aren't crash reports, or are too big to be one, are
+    /// deleted unread.
     private func sendCrashes(now: UInt64) {
+        crashRetry.started()
         guard let dsn = keys.sentry, let dir = crashDir else { return }
         let fm = FileManager.default
-        guard let urls = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey],
+        guard let urls = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey, .fileSizeKey],
                                                      options: [.skipsHiddenFiles]) else { return }
         var files: [CrashRetention.File] = []
         for u in urls {
-            if u.pathExtension == "json" {
+            let size = (try? u.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+            if u.pathExtension == "json", size <= CrashReport.maxFileBytes {
                 let m = (try? u.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
                 files.append(CrashRetention.File(name: u.lastPathComponent,
                                                  modified: UInt64(max(m?.timeIntervalSince1970 ?? 0, 0))))
@@ -187,6 +237,7 @@ final class TelemetrySender: @unchecked Sendable {
         let plan = CrashRetention.plan(files, now: now)
         for n in plan.delete { try? fm.removeItem(at: dir.appendingPathComponent(n)) }
         let auth = SentryEnvelope.authHeader(key: dsn.publicKey, version: app.version)
+        crashPassFailed = false
         for n in plan.keep {
             let u = dir.appendingPathComponent(n)
             guard let d = try? Data(contentsOf: u), let report = CrashReport.parse(d),
@@ -196,32 +247,49 @@ final class TelemetrySender: @unchecked Sendable {
             }
             let body = SentryEnvelope.build(report: report, eventID: eventID, sentAt: now, app: app)
             let gen = generation
-            post(dsn.envelopeURL, body: body, contentType: "application/x-sentry-envelope",
-                 extra: ["X-Sentry-Auth": auth]) { [weak self] status in
+            crashPending += 1
+            Net.post(session, dsn.envelopeURL, body: Data(body.utf8), contentType: "application/x-sentry-envelope",
+                     headers: ["X-Sentry-Auth": auth]) { [weak self] status in
                 guard let self else { return }
                 self.q.async {
-                    guard gen == self.generation, !SendResult.shouldRetry(status: status) else { return }
-                    try? FileManager.default.removeItem(at: u)
+                    guard gen == self.generation else { return } // Turned off meanwhile.
+                    if SendResult.shouldRetry(status: status) {
+                        self.crashPassFailed = true // The file stays.
+                    } else {
+                        try? FileManager.default.removeItem(at: u)
+                    }
+                    self.crashPending -= 1
+                    if self.crashPending == 0 { self.crashPassEnded() }
                 }
             }
         }
+        if crashPending == 0 { crashPassEnded() } // Nothing was sent.
     }
 
-    private func post(_ url: String, body: String, contentType: String, extra: [String: String],
-                      done: @escaping @Sendable (Int) -> Void) {
-        guard let u = URL(string: url), u.scheme == "https" else {
-            done(-1)
-            return
+    /// On q, when every send of a pass has answered.
+    private func crashPassEnded() {
+        if crashPassFailed {
+            crashRetry.failed(now: TelemetrySender.now())
+        } else {
+            crashRetry.succeeded() // New files only come from a crash, so the next pass is at the next launch.
         }
-        var r = URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
-        r.httpMethod = "POST"
-        r.httpShouldHandleCookies = false
-        r.httpBody = Data(body.utf8)
-        r.setValue(contentType, forHTTPHeaderField: "Content-Type")
-        for (k, v) in extra { r.setValue(v, forHTTPHeaderField: k) }
-        session.dataTask(with: r) { _, resp, _ in
-            done((resp as? HTTPURLResponse)?.statusCode ?? 0)
-        }.resume()
+        crashPassFailed = false
+    }
+
+    /// For the self-test: queued events, failed event sends in a row,
+    /// crash sends still out, and failed crash passes in a row.
+    func state() -> (queued: Int, failures: Int, crashPending: Int, crashFailures: Int) {
+        q.sync { (events.count, events.failures, crashPending, crashRetry.failures) }
+    }
+
+    /// For the self-test: send what's queued now, as the timer would once
+    /// its wait is over.
+    func sendNowForTest() {
+        q.async { [self] in
+            forceDue = true
+            tick()
+            forceDue = false
+        }
     }
 
     static func randomBytes(_ n: Int) -> [UInt8] {

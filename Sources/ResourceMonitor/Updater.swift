@@ -6,6 +6,15 @@
 // download and install without asking; off, it shows the update and asks.
 // "Get beta versions" (off by default) adds the beta channel, which the
 // release workflow gives to GitHub pre-releases.
+//
+// Offline and interrupted updates are Sparkle's: it downloads into its own
+// temporary folder, checks the EdDSA signature (and the zip's code
+// signature) before installing, and drops a partial or unsigned download.
+// The app never installs anything itself and adds no retry loop: a
+// scheduled check that fails offline is silent and the next one comes at
+// the usual time (SUScheduledCheckInterval, once a day); "Check for updates"
+// shows Sparkle's one error window, which has a Cancel button while it
+// checks. All of Sparkle's network work is off the main thread.
 
 import AppKit
 import MonitorCore
@@ -56,5 +65,13 @@ final class Updater: NSObject, SPUUpdaterDelegate {
 
     nonisolated func allowedChannels(for updater: SPUUpdater) -> Set<String> {
         UpdatePolicy.allowedChannels(beta: beta.withLock { $0 })
+    }
+
+    /// Pins the feed to the one built in: Sparkle would otherwise also take
+    /// a feed address saved in the app's preferences (an old Sparkle
+    /// feature), which anyone with access to this account could change.
+    /// Updates still have to carry the EdDSA signature either way.
+    nonisolated func feedURLString(for updater: SPUUpdater) -> String? {
+        UpdatePolicy.feedURL
     }
 }

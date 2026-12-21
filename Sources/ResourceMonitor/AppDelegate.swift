@@ -576,7 +576,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     }
 
     @objc private func didWake() {
-        sampler.reset()
+        sampler.reset() // Network and CPU rates start over: no average across the sleep.
+        telemetry.networkMayBeBack() // Waiting sends try at the next check, not after the backoff.
     }
 
     @objc private func widgetMoved() {

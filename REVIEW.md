@@ -89,6 +89,16 @@ See "Edge cases not verified" at the end.
 | 50 | Known limit (Disks) | Hard links and APFS clones are counted each time they appear (like `du` without `-l`), so folder totals can add up to more than the drive's used space. | Open. |
 | 51 | Known limit (process lists) | Other users' processes have no memory or CPU number without admin rights, and window titles need Screen Recording permission. | Open, by macOS design; the screens say so. |
 | 52 | Choice (rounded corners) | The widget and hover card are rounded all round (10 pt, the shadow follows). The floating sidebar stays square on the side that touches the screen edge and is rounded on the inside. | Done this way on purpose. |
+| 53 | Offline (sends) | A captive portal (hotel, airport Wi-Fi) answers an HTTPS post with a redirect to its sign-in page. URLSession followed it, so the portal's "200 OK" counted as sent: usage events were dropped, waiting crash reports deleted, and the feedback form said "Sent" for a message that never arrived. | **Fixed**: one send path (`Net.swift`) that never follows a redirect (the 3xx is tried again later) and counts a reply only from the host it asked; feedback needs a 2xx from PostHog's host. Tested: `SendResultOfflineTests` (3xx and 1xx retried, another host's reply is no answer, only 2xx is success). |
+| 54 | Offline (sends) | A failed usage-event send was retried every 60 seconds for as long as the Mac stayed offline (1,440 tries a day), with no backoff. | **Fixed**: 1, 2, 4, 8 minutes, then every 15 minutes (about 100 tries in a day offline); the clock-went-back rule was widened so it doesn't cut the backoff short. Tested: `RetryScheduleTests`, `OfflineQueueTests` (a simulated day offline stays at 200 events and about 100 tries, then the newest 200 go out in four batches). |
+| 55 | Offline (crash reports) | Crash reports were tried once, at launch. Offline at launch, they waited for the next launch. | **Fixed**: a failed file stays and is retried in the same session with the same backoff, one pass at a time (a file is never sent twice at once). Self-test: with keys pointing at a closed local port, the report is kept and the pass counts as failed. |
+| 56 | Offline (resume) | Nothing noticed the network coming back; the next try waited out its full wait. | **Fixed**: `NWPathMonitor` (on the sender's own queue, only while sharing is on, cancelled when it's turned off) and waking from sleep make waiting sends due at the next 15-second check. Only waits after failures move, so the monitor's first report or a flapping link can't cause a burst. Tested: `testNetworkBackSendsAtTheNextCheck`, `testNetworkBackWithoutFailuresChangesNothing`. |
+| 57 | Offline (quit) | Quitting while offline could wait the full 2 seconds for sends that would fail. | **Fixed**: after a failed send, quit doesn't wait at all (events are in memory only and dropped). Self-test: flush after a failed send returns in under half a second. |
+| 58 | Robustness (crash files) | A crash file was read whole before its size was checked. | **Fixed**: files over 64 KB, files that aren't crash reports and half-written `.tmp` files are deleted unread. Self-test: junk, oversized and `.tmp` files are deleted, a good one is kept. |
+| 59 | Network numbers | The rate maths lived in the sampler, untested, with no limit on the gap between readings and no sanity cap. | **Fixed**: pure `NetCounters.rates`: interfaces matched by name (not list position); a new adapter starts fresh, a removed or down one counts 0, a counter that goes backwards (driver reset, or what a 32-bit wrap would look like) counts 0 for that interval; no time, time going back, NaN, or a gap over 60 s gives 0; a rate over 20 GB/s is a bad reading. Counters are 64-bit (`NET_RT_IFLIST2`), so a real wrap doesn't occur; a 32-bit wrap isn't guessed, because a guess on a reset would show a 4 GB burst. Excluded, so nothing counts twice: lo0, utun/ipsec/gif/stf (VPN; the encrypted packets are counted on the real adapter), awdl/llw (AirDrop), bridge (its members are counted), ap (Personal Hotspot's access point), anpi, vmenet. Tested: `NetCountersTests` (Wi-Fi off and on, adapter plugged in and out, reset, wrap, bad times, absurd rate, after wake); self-test reads the real counters. |
+| 60 | Security (updates) | Sparkle also takes a feed address saved in the app's preferences (an old Sparkle feature). | **Fixed**: the updater delegate returns the built-in feed (`feedURLString(for:)`). Updates still need the EdDSA signature. Tested: Info.plist's feed matches the pinned one, its key placeholder can't start the updater, daily schedule. |
+| 61 | Offline (updates) | Checked by reading the code: Sparkle does all network work off the main thread; the app adds no retry loop and never installs anything itself; with no EdDSA key built in the updater isn't started; scheduled checks are daily (`SUScheduledCheckInterval` 86400). | **Checked**. Not exercised (no feed in CI): that a scheduled check offline stays silent and "Check for updates" offline shows Sparkle's single error window. This is Sparkle's standard behaviour (its user driver only shows errors to the person for checks they started); Sparkle's own source couldn't be read here to confirm it line by line. |
+| 62 | Offline (UI) | Looked for anything that could hang or crash the UI offline: network work on the main actor, waits on network work, force unwraps or parsing of network replies. | **Checked**: no network call on the main actor; the only wait is the bounded quit flush; replies are never parsed (only the status is read); first run, the consent question, welcome, menu bar and main window make no network calls. |
 
 ## 21 Dec changes: how they were checked
 
@@ -96,6 +106,14 @@ See "Edge cases not verified" at the end.
 |---|---|---|
 | Unit tests for the new logic: process groups, CPU list, ending processes (plan, refusals, order, warning text, pid check), folder sizes (fake tree), drive filter, suggestions, settings migration, GPU and temperature parsing | GitHub Actions, macOS | 153 tests pass in all (52 new) |
 | Self-test of the macOS calls (`ResourceMonitor --self-test`): reading processes, a reused pid left alone, Kill process, Kill process tree on a real tree of three, End task, folder sizes on a real temporary folder (package, link, unreadable folder, cancel), GPU and temperature readers | GitHub Actions, macOS | All 26 checks pass; the CI machine (a virtual Mac) reports no GPU use and no temperature, so those readers were only checked to fail softly |
+| Build with strict concurrency checking | GitHub Actions, macOS | No warnings |
+
+## Offline review (21 Dec): how it was checked
+
+| Check | Where | Result |
+|---|---|---|
+| Unit tests: retry backoff, a day offline, network coming back, redirects and other hosts' replies, network counters (adapters added, removed, reset, wrapped; bad times; absurd rates), update feed and schedule in Info.plist | GitHub Actions, macOS | 184 tests pass in all (23 new) |
+| Self-test: posts to a closed local port and to a name that doesn't exist fail in 0.1 s; real interface counters; the real sender with keys pointing at a closed port keeps the crash report and the events, deletes bad files, quits without waiting, and clears everything when sharing is turned off | GitHub Actions, macOS | All 39 checks pass (13 new) |
 | Build with strict concurrency checking | GitHub Actions, macOS | No warnings |
 
 ## Edge cases covered by tests
@@ -111,7 +129,10 @@ path helpers. Consent: EU, UK, India, Switzerland, missing values. Versions:
 `v` prefix, build numbers, beta suffix, invalid dates, drafts and
 pre-releases. Activity log: broken lines, newlines inside values, retention,
 future dates, repeat storage alerts, ids. Telemetry: paths, card-like
-numbers, NaN, unknown events.
+numbers, NaN, unknown events. Offline: retry backoff and its cap, network
+coming back, a day offline, redirects and replies from another host, network
+counters for adapters added, removed, reset or wrapped, bad times and
+absurd rates, the update feed and schedule in Info.plist.
 
 ## Edge cases not verified (need a real Mac)
 
@@ -135,6 +156,12 @@ numbers, NaN, unknown events.
 10. GPU numbers on Apple silicon and on an Intel Mac with two GPUs.
 11. Temperature on Apple silicon (M1 to M4 name their sensors differently)
     and on Intel through the SMC. Never seen on a real Mac.
+12. Offline (REVIEW 53 to 62): Wi-Fi turned off in the middle of an update
+    check and of a send; a captive portal (hotel or airport Wi-Fi); a VPN
+    (utun) going up and down; a USB or Thunderbolt Ethernet adapter and
+    iPhone tethering plugged in and out; sleep for an hour and wake with
+    and without network; "Check for updates" with Wi-Fi off (one error
+    window, no hang); a scheduled update check while offline (no window).
 
 ## Not built yet
 
