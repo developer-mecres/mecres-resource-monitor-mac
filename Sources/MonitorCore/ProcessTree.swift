@@ -100,7 +100,7 @@ public enum ProcessGroups {
     static func rdnsPrefix(_ id: String) -> String? {
         let parts = id.lowercased().split(separator: ".")
         guard parts.count >= 3 else { return nil }
-        let p = parts[0] + "." + parts[1]
+        let p = "\(parts[0]).\(parts[1])"
         return broadPrefixes.contains(p) ? nil : p
     }
 
@@ -108,7 +108,7 @@ public enum ProcessGroups {
     static func outermostApp(_ path: String) -> (path: String, name: String)? {
         var built = ""
         for part in path.split(separator: "/", omittingEmptySubsequences: true) {
-            built += "/" + part
+            built += "/" + String(part)
             if part.count > 4, part.lowercased().hasSuffix(".app") {
                 return (built, String(part.dropLast(4)))
             }
