@@ -10,7 +10,7 @@
 
 import Foundation
 
-public enum FeedbackProblem: Equatable, Sendable {
+public enum FeedbackProblem: Error, Equatable, Sendable {
     case empty, badEmail
     /// A support request without an email: we couldn't reply.
     case needEmail
