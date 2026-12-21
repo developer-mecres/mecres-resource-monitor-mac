@@ -1,0 +1,73 @@
+// The feedback form's pure parts: checking what was typed and building the
+// PostHog event. No networking and no AppKit, so it is unit tested. The form
+// itself is Sources/ResourceMonitor/FeedbackWindow.swift.
+//
+// Unlike usage events this is NOT passed through the Telemetry allow-list and
+// does not depend on the "Share usage data" setting: the person typed the
+// text and pressed Send, which is their own choice to send it. The project
+// key is a write-only public key (it can only add events), so it is safe to
+// ship in the app.
+
+import Foundation
+
+public enum FeedbackProblem: Equatable, Sendable {
+    case empty, badEmail
+
+    public var text: String {
+        switch self {
+        case .empty: return "Please write a few words first."
+        case .badEmail: return "That email address doesn't look right. Fix it or leave it empty."
+        }
+    }
+}
+
+public struct Feedback: Equatable, Sendable {
+    public let message: String
+    /// Empty when the person gave none.
+    public let email: String
+}
+
+public enum FeedbackForm {
+    /// Mecres Resource Monitor for Mac, PostHog EU Cloud, project 410499.
+    public static let token = "phc_ydh7gZydMisesPkagYFpAhJpvtixUvesCjmFeGUNyAUB"
+    public static let captureURL = "https://eu.i.posthog.com/capture/"
+    public static let maxMessage = 2000
+    public static let maxEmail = 200
+
+    /// Trims and caps both fields. The email is optional, but if given it
+    /// must look like one.
+    public static func check(message: String, email: String) -> Result<Feedback, FeedbackProblem> {
+        let m = String(message.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxMessage))
+        guard !m.isEmpty else { return .failure(.empty) }
+        let e = String(email.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxEmail))
+        guard e.isEmpty || plausibleEmail(e) else { return .failure(.badEmail) }
+        return .success(Feedback(message: m, email: e))
+    }
+
+    static func plausibleEmail(_ e: String) -> Bool {
+        let parts = e.split(separator: "@", omittingEmptySubsequences: false)
+        guard parts.count == 2, !parts[0].isEmpty else { return false }
+        let domain = parts[1]
+        guard domain.contains("."), !domain.hasPrefix("."), !domain.hasSuffix("."), !domain.contains("..") else { return false }
+        return !e.unicodeScalars.contains { CharacterSet.whitespacesAndNewlines.contains($0) }
+    }
+
+    /// The body of POST {captureURL}. The distinct id is random per send and
+    /// not tied to the install id, so feedback can't be linked to usage data.
+    public static func body(_ fb: Feedback, distinctID: String, version: String) -> String {
+        var props: [(String, JSONOut)] = [
+            ("message", .str(fb.message)),
+            ("app_version", .str(version)),
+            ("platform", .str("mac")),
+            ("$process_person_profile", .bool(false)),
+            ("$geoip_disable", .bool(true)),
+        ]
+        if !fb.email.isEmpty { props.append(("email", .str(fb.email))) }
+        return JSONOut.obj([
+            ("api_key", .str(token)),
+            ("event", .str("feedback_sent")),
+            ("distinct_id", .str(distinctID)),
+            ("properties", .obj(props)),
+        ]).text()
+    }
+}
