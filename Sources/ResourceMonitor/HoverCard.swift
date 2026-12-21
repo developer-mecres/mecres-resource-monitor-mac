@@ -22,6 +22,20 @@ final class HoverCard {
     private var anchor = NSPoint.zero
     private var below = true
     private static let width: CGFloat = 280
+    static let radius: CGFloat = 10
+
+    /// A stretchable rounded rectangle, for NSVisualEffectView.maskImage.
+    static func roundedMask(_ r: CGFloat) -> NSImage {
+        let d = r * 2 + 1
+        let img = NSImage(size: NSSize(width: d, height: d), flipped: false) { rect in
+            NSColor.black.setFill()
+            NSBezierPath(roundedRect: rect, xRadius: r, yRadius: r).fill()
+            return true
+        }
+        img.capInsets = NSEdgeInsets(top: r, left: r, bottom: r, right: r)
+        img.resizingMode = .stretch
+        return img
+    }
 
     init() {
         panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: HoverCard.width, height: 100),
@@ -37,9 +51,9 @@ final class HoverCard {
         let bg = NSVisualEffectView()
         bg.material = .popover
         bg.state = .active
-        bg.wantsLayer = true
-        bg.layer?.cornerRadius = 8
-        bg.layer?.masksToBounds = true
+        // Rounded like the main window. A mask image (not only a layer
+        // corner radius) also gives the window's shadow the rounded shape.
+        bg.maskImage = HoverCard.roundedMask(HoverCard.radius)
         label.translatesAutoresizingMaskIntoConstraints = false
         label.maximumNumberOfLines = 0
         bg.addSubview(label)
@@ -106,6 +120,7 @@ final class HoverCard {
         x = min(max(x, vf.minX), vf.maxX - size.width)
         y = min(max(y, vf.minY), vf.maxY - size.height)
         panel.setFrame(NSRect(x: x, y: y, width: size.width, height: size.height), display: true)
+        panel.invalidateShadow() // The shadow follows the rounded shape at the new size.
     }
 
     private static func text(cpu: [TopProc]?, mem: [TopProc], hidden: Int) -> NSAttributedString {
@@ -138,36 +153,11 @@ final class HoverCard {
         return s
     }
 
-    /// Every process now. Other users' processes keep their name but have
-    /// no numbers without admin rights; they're counted as hidden.
+    /// Every process now that macOS gives numbers for, and how many it
+    /// doesn't (other users' processes, without admin rights).
     static func sample() -> ([ProcSample], Int) {
-        let n = proc_listallpids(nil, 0)
-        guard n > 0 else { return ([], 0) }
-        var pids = [pid_t](repeating: 0, count: Int(n) + 64)
-        let got = pids.withUnsafeMutableBytes { proc_listallpids($0.baseAddress, Int32($0.count)) }
-        guard got > 0 else { return ([], 0) }
-        var tb = mach_timebase_info_data_t()
-        mach_timebase_info(&tb)
-        // CPU times come in mach ticks on Apple silicon and nanoseconds on
-        // Intel, where numer / denom is 1.
-        let tick = tb.denom == 0 ? 1 : Double(tb.numer) / Double(tb.denom)
-        var out: [ProcSample] = []
-        var hidden = 0
-        var nameBuf = [CChar](repeating: 0, count: 256)
-        for pid in pids.prefix(Int(got)) where pid > 0 {
-            let len = proc_name(pid, &nameBuf, UInt32(nameBuf.count))
-            guard len > 0 else { hidden += 1; continue }
-            let name = String(cString: nameBuf)
-            var info = proc_taskinfo()
-            let size = Int32(MemoryLayout<proc_taskinfo>.size)
-            if proc_pidinfo(pid, PROC_PIDTASKINFO, 0, &info, size) == size {
-                let secs = Double(info.pti_total_user + info.pti_total_system) * tick / 1e9
-                out.append(ProcSample(pid: pid, name: name, cpuSecs: secs, mem: info.pti_resident_size))
-            } else {
-                hidden += 1
-            }
-        }
-        return (out, hidden)
+        let (all, hidden) = ProcReader.read(paths: false)
+        return (all.filter { $0.mem != nil }.map(\.sample), hidden)
     }
 }
 

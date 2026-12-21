@@ -1,0 +1,137 @@
+// Reads every running process with libproc, for the Memory and CPU screens
+// and the hover card. Runs on the main actor, only while one of those is
+// showing. Without admin rights macOS gives the memory and CPU numbers of
+// your own processes only; other users' processes keep their name, parent
+// and path.
+//
+// Names and paths stay on screen. They are never logged or sent.
+
+import AppKit
+import Darwin
+import MonitorCore
+
+@MainActor
+enum ProcReader {
+    /// Bundle ids of the apps seen, by the .app's path, so each Info.plist
+    /// is read once.
+    private static var bundleIDs: [String: String] = [:]
+    private static var noBundleID: Set<String> = []
+    private static let pathMax = 4096 // PROC_PIDPATHINFO_MAXSIZE
+
+    private static let tick: Double = {
+        var tb = mach_timebase_info_data_t()
+        mach_timebase_info(&tb)
+        // CPU times come in mach ticks on Apple silicon and nanoseconds on
+        // Intel, where numer / denom is 1.
+        return tb.denom == 0 ? 1 : Double(tb.numer) / Double(tb.denom)
+    }()
+
+    static func pids() -> [pid_t] {
+        let n = proc_listallpids(nil, 0)
+        guard n > 0 else { return [] }
+        // Room for processes started between the two calls.
+        var pids = [pid_t](repeating: 0, count: Int(n) + 64)
+        let got = pids.withUnsafeMutableBytes { proc_listallpids($0.baseAddress, Int32($0.count)) }
+        guard got > 0 else { return [] }
+        return Array(pids.prefix(min(Int(got), pids.count))).filter { $0 >= 0 }
+    }
+
+    static func name(_ pid: pid_t) -> String? {
+        var buf = [CChar](repeating: 0, count: 256)
+        guard proc_name(pid, &buf, UInt32(buf.count)) > 0 else { return nil }
+        let s = String(cString: buf)
+        return s.isEmpty ? nil : s
+    }
+
+    /// Parent pid and start time (microseconds since 1970).
+    static func bsd(_ pid: pid_t) -> (ppid: Int32, start: UInt64)? {
+        var info = proc_bsdinfo()
+        let size = Int32(MemoryLayout<proc_bsdinfo>.size)
+        guard proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, size) == size else { return nil }
+        let start = info.pbi_start_tvsec &* 1_000_000 &+ info.pbi_start_tvusec
+        return (Int32(bitPattern: info.pbi_ppid), start)
+    }
+
+    static func path(_ pid: pid_t) -> String? {
+        var buf = [CChar](repeating: 0, count: pathMax)
+        guard proc_pidpath(pid, &buf, UInt32(buf.count)) > 0 else { return nil }
+        let s = String(cString: buf)
+        return s.isEmpty ? nil : s
+    }
+
+    /// Who a pid is right now, to check it before sending a signal.
+    static func identity(_ pid: pid_t) -> ProcIdentity? {
+        guard pid > 0, let n = name(pid), let b = bsd(pid) else { return nil }
+        return ProcIdentity(pid: pid, name: n, start: b.start)
+    }
+
+    /// Every process now. `paths` also reads each executable's path and its
+    /// app's bundle id (the Memory screen groups by them). The second value
+    /// counts processes macOS gives no numbers for.
+    static func read(paths: Bool) -> (procs: [ProcInfo], hidden: Int) {
+        var out: [ProcInfo] = []
+        var hidden = 0
+        let list = pids()
+        out.reserveCapacity(list.count)
+        for pid in list {
+            guard let n = name(pid) ?? (pid == 0 ? "kernel_task" : nil) else { continue }
+            let b = bsd(pid)
+            var p = ProcInfo(pid: pid, ppid: b?.ppid ?? 0, name: n, start: b?.start ?? 0)
+            var info = proc_taskinfo()
+            let size = Int32(MemoryLayout<proc_taskinfo>.size)
+            if proc_pidinfo(pid, PROC_PIDTASKINFO, 0, &info, size) == size {
+                p.cpuSecs = Double(info.pti_total_user &+ info.pti_total_system) * tick / 1e9
+                p.mem = info.pti_resident_size
+            } else {
+                hidden += 1
+            }
+            if paths {
+                p.path = path(pid)
+                p.bundleID = p.path.flatMap(bundleID)
+            }
+            out.append(p)
+        }
+        return (out, hidden)
+    }
+
+    /// The bundle id of the outermost .app holding this executable.
+    private static func bundleID(_ exe: String) -> String? {
+        guard let r = exe.range(of: ".app/", options: .caseInsensitive) else { return nil }
+        let app = String(exe[..<r.lowerBound]) + ".app"
+        if let id = bundleIDs[app] { return id }
+        if noBundleID.contains(app) { return nil }
+        // Bounded: an app path is added once, and the list is cleared if a
+        // very long session ever sees this many apps.
+        if bundleIDs.count + noBundleID.count > 2000 {
+            bundleIDs.removeAll()
+            noBundleID.removeAll()
+        }
+        let plist = NSDictionary(contentsOfFile: app + "/Contents/Info.plist")
+        guard let id = plist?["CFBundleIdentifier"] as? String, !id.isEmpty else {
+            noBundleID.insert(app)
+            return nil
+        }
+        bundleIDs[app] = id
+        return id
+    }
+
+    /// Every window of these processes that may hold unsaved work. Window
+    /// titles need Screen Recording permission; without it the title is
+    /// empty and the warning names the process alone.
+    static func windows(of pids: Set<Int32>) -> [WindowInfo] {
+        guard !pids.isEmpty,
+              let list = CGWindowListCopyWindowInfo([.optionAll, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else { return [] }
+        var out: [WindowInfo] = []
+        for w in list {
+            guard let pidNum = w[kCGWindowOwnerPID as String] as? NSNumber else { continue }
+            let pid = pidNum.int32Value
+            guard pids.contains(pid) else { continue }
+            // Layer 0 is ordinary windows; menus, panels and the like are higher.
+            if let layer = w[kCGWindowLayer as String] as? NSNumber, layer.intValue != 0 { continue }
+            let title = w[kCGWindowName as String] as? String ?? ""
+            let owner = w[kCGWindowOwnerName as String] as? String ?? name(pid) ?? "Process \(pid)"
+            out.append(WindowInfo(pid: pid, title: title, owner: owner))
+        }
+        return out
+    }
+}

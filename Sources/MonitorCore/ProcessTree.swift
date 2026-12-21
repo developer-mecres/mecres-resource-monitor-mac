@@ -1,0 +1,477 @@
+// The Memory and CPU screens' process lists, and ending processes from
+// them (Arif, 21 Dec). Pure logic: the app reads the processes with libproc
+// and passes them in, so all of this is unit tested.
+//
+// Memory screen: processes are grouped the way people think of them. A
+// browser's dozens of helpers are one "Google Chrome" row; everything macOS
+// runs itself is one "Mac operating system" row; a vendor's background
+// service (TeamViewer, LogMeIn and the like keep one running as root) joins
+// that vendor's app. CPU screen: every process on its own row.
+//
+// Process names and paths stay on screen. They are never logged or sent.
+
+import Foundation
+
+public struct ProcInfo: Equatable, Sendable {
+    public var pid: Int32
+    public var ppid: Int32
+    public var name: String
+    /// Full path of the executable; nil when macOS won't say.
+    public var path: String?
+    /// Bundle id of the outermost .app the process is in, when known.
+    public var bundleID: String?
+    /// When the process started, in microseconds since 1970; 0 if unknown.
+    public var start: UInt64
+    /// CPU time used so far, in seconds. Nil for other users' processes.
+    public var cpuSecs: Double?
+    /// Memory in use (resident), in bytes. Nil for other users' processes.
+    public var mem: UInt64?
+
+    public init(pid: Int32, ppid: Int32, name: String, path: String? = nil, bundleID: String? = nil, start: UInt64 = 0,
+                cpuSecs: Double? = nil, mem: UInt64? = nil) {
+        self.pid = pid
+        self.ppid = ppid
+        self.name = name
+        self.path = path
+        self.bundleID = bundleID
+        self.start = start
+        self.cpuSecs = cpuSecs
+        self.mem = mem
+    }
+
+    public var sample: ProcSample { ProcSample(pid: pid, name: name, cpuSecs: cpuSecs, mem: mem) }
+    public var identity: ProcIdentity { ProcIdentity(pid: pid, name: name, start: start) }
+}
+
+/// What makes a running process the one the user picked: a pid can be
+/// reused by a new process the moment the old one ends.
+public struct ProcIdentity: Hashable, Sendable {
+    public var pid: Int32
+    public var name: String
+    public var start: UInt64
+    public init(pid: Int32, name: String, start: UInt64) { self.pid = pid; self.name = name; self.start = start }
+}
+
+public enum GroupKind: String, Sendable { case app, system, vendor, web, other }
+
+public struct ProcGroup: Equatable, Sendable {
+    public var key: String
+    public var name: String
+    public var kind: GroupKind
+    /// Biggest memory first; processes macOS gives no number for last.
+    public var members: [ProcInfo]
+    /// Total of the members macOS gives a number for.
+    public var mem: UInt64
+    /// Members with no memory number (other users' processes).
+    public var unreadable: Int
+    public var count: Int { members.count }
+    public var pids: [Int32] { members.map(\.pid) }
+}
+
+public enum ProcessGroups {
+    public static let systemName = "Mac operating system"
+    public static let webName = "Web pages (Safari and other apps)"
+
+    /// Paths of programs that are part of macOS. /usr/local is not (Homebrew
+    /// on Intel puts programs there), nor is /Library/Developer.
+    static let systemPrefixes = ["/System/", "/usr/", "/sbin/", "/bin/", "/Library/Apple/", "/private/var/db/"]
+    static let notSystem = ["/usr/local/"]
+    static let vendorDirs = ["/Library/Application Support/", "/Library/PrivilegedHelperTools/"]
+    /// Bundle id prefixes too broad to join a vendor's service to an app.
+    static let broadPrefixes: Set<String> = ["com.apple", "com.example", "org.mozilla.firefox"]
+
+    enum Direct: Equatable {
+        case group(key: String, name: String, kind: GroupKind, tokens: [String], prefix: String?)
+        case system
+        case unknown
+        case other
+    }
+
+    static func isSystemPath(_ p: String) -> Bool {
+        systemPrefixes.contains { p.hasPrefix($0) } && !notSystem.contains { p.hasPrefix($0) }
+    }
+
+    /// "Google Chrome" -> "googlechrome": letters and digits only.
+    static func norm(_ s: String) -> String {
+        String(s.lowercased().unicodeScalars.filter { CharacterSetASCII.isAlnum($0) || $0.value > 127 }.map(Character.init))
+    }
+
+    /// "com.teamviewer.Helper" -> "com.teamviewer".
+    static func rdnsPrefix(_ id: String) -> String? {
+        let parts = id.lowercased().split(separator: ".")
+        guard parts.count >= 3 else { return nil }
+        let p = "\(parts[0]).\(parts[1])"
+        return broadPrefixes.contains(p) ? nil : p
+    }
+
+    /// The outermost .app in a path: ("/Applications/Google Chrome.app", "Google Chrome").
+    static func outermostApp(_ path: String) -> (path: String, name: String)? {
+        var built = ""
+        for part in path.split(separator: "/", omittingEmptySubsequences: true) {
+            built += "/" + String(part)
+            if part.count > 4, part.lowercased().hasSuffix(".app") {
+                return (built, String(part.dropLast(4)))
+            }
+        }
+        return nil
+    }
+
+    static func vendor(_ path: String) -> Direct? {
+        for dir in vendorDirs where path.hasPrefix(dir) {
+            let rest = path.dropFirst(dir.count)
+            guard let first = rest.split(separator: "/").first, !first.isEmpty else { return nil }
+            let name = String(first)
+            var tokens = [norm(name)]
+            var prefix: String?
+            if dir.hasSuffix("PrivilegedHelperTools/") {
+                // Named by bundle id: com.teamviewer.Helper.
+                prefix = rdnsPrefix(name)
+                let parts = name.split(separator: ".").map(String.init)
+                if parts.count >= 2 { tokens = [norm(parts[1])] }
+            } else if let app = outermostApp(path) {
+                tokens.append(norm(app.name))
+            }
+            let key = "vendor:" + (prefix ?? tokens[0])
+            return .group(key: key, name: name, kind: .vendor, tokens: tokens.filter { $0.count >= 4 }, prefix: prefix)
+        }
+        return nil
+    }
+
+    static func classify(_ p: ProcInfo) -> Direct {
+        guard let path = p.path, path.hasPrefix("/") else { return .unknown }
+        // Safari's and other apps' web pages run as WebKit services that
+        // launchd starts, so they can't be tied to one app.
+        if path.contains("/WebKit.framework/") { return .group(key: "web", name: webName, kind: .web, tokens: [], prefix: nil) }
+        if let v = vendor(path) { return v }
+        if let app = outermostApp(path) {
+            // Apps under /System that people open themselves (Mail, Notes,
+            // Safari) are apps; the rest under /System (Dock, Control Centre)
+            // are macOS. Finder counts as an app.
+            let isSystem = isSystemPath(app.path) && !app.path.contains("/Applications/")
+                && app.path != "/System/Library/CoreServices/Finder.app"
+            if isSystem { return .system }
+            let prefix = p.bundleID.flatMap(rdnsPrefix)
+            return .group(key: "app:" + app.path.lowercased(), name: app.name, kind: .app, tokens: [norm(app.name)], prefix: prefix)
+        }
+        if isSystemPath(path) { return .system }
+        return .other
+    }
+
+    /// Groups for the Memory screen, biggest first.
+    public static func group(_ procs: [ProcInfo]) -> [ProcGroup] {
+        var byPid: [Int32: ProcInfo] = [:]
+        for p in procs where byPid[p.pid] == nil { byPid[p.pid] = p }
+        var direct: [Int32: Direct] = [:]
+        for p in procs { direct[p.pid] = classify(p) }
+
+        // Apps' bundle id prefixes, to join vendor services to their app.
+        var appPrefixes: [String: Set<String>] = [:]
+        var appTokens: [String: String] = [:]
+        var appNames: [String: String] = [:]
+        for p in procs {
+            if case let .group(key, name, .app, tokens, _)? = direct[p.pid] {
+                appNames[key] = name
+                if let t = tokens.first { appTokens[key] = t }
+                if let pre = p.bundleID.flatMap(rdnsPrefix) { appPrefixes[key, default: []].insert(pre) }
+            }
+        }
+        // A vendor's service joins the app whose name matches the vendor
+        // folder, or else the only app with the same bundle id prefix.
+        func appFor(tokens: [String], prefix: String?) -> String? {
+            let byName = appTokens.filter { _, t in
+                t.count >= 4 && tokens.contains { $0 == t || $0.contains(t) || t.contains($0) }
+            }.keys.sorted()
+            if let k = byName.first { return k }
+            if let pre = prefix {
+                let byPrefix = appPrefixes.filter { $0.value.contains(pre) }.keys.sorted()
+                if byPrefix.count == 1 { return byPrefix[0] }
+            }
+            return nil
+        }
+
+        struct Target { var key: String; var name: String; var kind: GroupKind }
+        let system = Target(key: "system", name: systemName, kind: .system)
+        var memo: [Int32: Target] = [:]
+
+        func own(_ p: ProcInfo) -> Target? {
+            switch direct[p.pid] ?? .unknown {
+            case let .group(key, name, kind, tokens, prefix):
+                if kind == .vendor, let app = appFor(tokens: tokens, prefix: prefix) {
+                    return Target(key: app, name: appNames[app] ?? name, kind: .app)
+                }
+                return Target(key: key, name: name, kind: kind)
+            case .system: return system
+            case .unknown, .other: return nil
+            }
+        }
+
+        // A process with no readable path, or one outside any app (node,
+        // python), joins the nearest ancestor that is in an app, so a
+        // program started from Terminal or VS Code counts as theirs.
+        func resolve(_ p: ProcInfo, depth: Int) -> Target {
+            if let t = memo[p.pid] { return t }
+            if let t = own(p) {
+                memo[p.pid] = t
+                return t
+            }
+            var cur = p
+            var seen: Set<Int32> = [p.pid]
+            var found: Target?
+            while depth < 64, cur.ppid > 1, let parent = byPid[cur.ppid], seen.insert(parent.pid).inserted {
+                switch direct[parent.pid] ?? .unknown {
+                case .group:
+                    if let t = own(parent), t.kind != .system { found = t }
+                case .other:
+                    found = resolve(parent, depth: depth + 1)
+                case .system, .unknown:
+                    break
+                }
+                if found != nil { break }
+                cur = parent
+            }
+            let t: Target
+            if let f = found, f.kind != .system {
+                t = f
+            } else if direct[p.pid] == .other {
+                t = Target(key: "name:" + p.name.lowercased(), name: p.name, kind: .other)
+            } else {
+                t = system
+            }
+            memo[p.pid] = t
+            return t
+        }
+
+        var groups: [String: ProcGroup] = [:]
+        for p in byPid.values {
+            let t = resolve(p, depth: 0)
+            var g = groups[t.key] ?? ProcGroup(key: t.key, name: t.name, kind: t.kind, members: [], mem: 0, unreadable: 0)
+            g.members.append(p)
+            if let m = p.mem { g.mem &+= m } else { g.unreadable += 1 }
+            groups[t.key] = g
+        }
+        func memOrder(_ a: ProcInfo, _ b: ProcInfo) -> Bool {
+            switch (a.mem, b.mem) {
+            case let (x?, y?) where x != y: return x > y
+            case (_?, nil): return true
+            case (nil, _?): return false
+            default:
+                let c = a.name.lowercased(), d = b.name.lowercased()
+                return c != d ? c < d : a.pid < b.pid
+            }
+        }
+        return groups.values.map { g -> ProcGroup in
+            var g = g
+            g.members.sort(by: memOrder)
+            return g
+        }.sorted {
+            $0.mem != $1.mem ? $0.mem > $1.mem : ($0.name.lowercased(), $0.key) < ($1.name.lowercased(), $1.key)
+        }
+    }
+}
+
+/// One row of the CPU screen.
+public struct CPURow: Equatable, Sendable {
+    public var pid: Int32
+    public var name: String
+    /// Percent of the whole Mac; nil while measuring or when macOS won't say.
+    public var percent: Double?
+}
+
+public enum CPUList {
+    /// With "Show all processes" off, only processes above this are listed.
+    public static let minPercent = 1.0
+
+    /// Every process by CPU, not grouped. CPU % is the share of the whole
+    /// Mac: CPU time used between the two readings over (elapsed x cores),
+    /// as in Activity Monitor's "% CPU" divided by the number of cores.
+    public static func rows(before: [ProcInfo]?, now: [ProcInfo], elapsed: Double, cores: Int, showAll: Bool) -> [CPURow] {
+        var prev: [Int32: ProcInfo] = [:]
+        for p in before ?? [] { prev[p.pid] = p }
+        let total = elapsed * Double(max(cores, 0))
+        var out: [CPURow] = []
+        out.reserveCapacity(now.count)
+        for p in now {
+            var pct: Double?
+            if total > 0, let was = prev[p.pid], was.name == p.name, was.start == p.start,
+               let c0 = was.cpuSecs, let c1 = p.cpuSecs {
+                pct = min(max(c1 - c0, 0) / total * 100, 100)
+            }
+            if showAll || (pct ?? 0) > minPercent { out.append(CPURow(pid: p.pid, name: p.name, percent: pct)) }
+        }
+        return out.sorted {
+            switch ($0.percent, $1.percent) {
+            case let (x?, y?) where x != y: return x > y
+            case (_?, nil): return true
+            case (nil, _?): return false
+            default:
+                let a = $0.name.lowercased(), b = $1.name.lowercased()
+                return a != b ? a < b : $0.pid < $1.pid
+            }
+        }
+    }
+
+    /// Whole-number percent; "-" while measuring.
+    public static func text(_ pct: Double?) -> String { pct.map(Format.percent) ?? "-" }
+}
+
+// MARK: Ending processes
+
+public enum KillAction: String, Sendable, CaseIterable {
+    case endTask, kill, killTree
+
+    public var title: String {
+        switch self {
+        case .endTask: return "End task"
+        case .kill: return "Kill process"
+        case .killTree: return "Kill process tree"
+        }
+    }
+
+    /// SIGTERM asks the program to quit; SIGKILL stops it at once.
+    public var signal: Int32 { self == .endTask ? 15 : 9 }
+}
+
+public enum KillRefusal: Error, Equatable, Sendable {
+    /// launchd, WindowServer, kernel_task, loginwindow, or pid 0 or 1.
+    case protectedProcess(String)
+    case ownApp
+    case system
+    /// The process isn't running any more.
+    case gone
+}
+
+public struct KillPlan: Equatable, Sendable {
+    public var action: KillAction
+    /// Children before their parents, so a parent can't restart them.
+    public var targets: [ProcIdentity]
+    public init(action: KillAction, targets: [ProcIdentity]) { self.action = action; self.targets = targets }
+}
+
+public struct WindowInfo: Equatable, Sendable {
+    public var pid: Int32
+    public var title: String
+    public var owner: String
+    public init(pid: Int32, title: String, owner: String) { self.pid = pid; self.title = title; self.owner = owner }
+}
+
+public enum KillPlanner {
+    /// Ending any of these logs the user out or stops the Mac.
+    public static let protectedNames: Set<String> = ["launchd", "windowserver", "kernel_task", "loginwindow"]
+
+    public static func isProtected(pid: Int32, name: String, selfPID: Int32) -> Bool {
+        pid <= 1 || pid == selfPID || protectedNames.contains(name.lowercased())
+    }
+
+    /// Plans an action on the picked processes (one row, or every process
+    /// of a group). For a tree, every descendant too. Refuses if any picked
+    /// process is protected or is this app; protected descendants are
+    /// left running.
+    public static func plan(_ action: KillAction, pids: [Int32], procs: [ProcInfo], selfPID: Int32) -> Result<KillPlan, KillRefusal> {
+        var byPid: [Int32: ProcInfo] = [:]
+        var children: [Int32: [Int32]] = [:]
+        for p in procs where byPid[p.pid] == nil {
+            byPid[p.pid] = p
+            if p.ppid != p.pid { children[p.ppid, default: []].append(p.pid) }
+        }
+        var picked: [ProcInfo] = []
+        var seen = Set<Int32>()
+        for pid in pids where seen.insert(pid).inserted {
+            if let p = byPid[pid] { picked.append(p) }
+        }
+        guard !picked.isEmpty else { return .failure(.gone) }
+        for p in picked {
+            if p.pid == selfPID { return .failure(.ownApp) }
+            if isProtected(pid: p.pid, name: p.name, selfPID: selfPID) { return .failure(.protectedProcess(p.name)) }
+        }
+        var chosen = Set(picked.map(\.pid))
+        if action == .killTree {
+            var stack = picked.map(\.pid)
+            while let pid = stack.popLast() {
+                for c in children[pid] ?? [] {
+                    guard let cp = byPid[c], !isProtected(pid: c, name: cp.name, selfPID: selfPID) else { continue }
+                    if chosen.insert(c).inserted { stack.append(c) }
+                }
+            }
+        }
+        // Depth in the process tree, so the deepest go first.
+        func depth(_ pid: Int32) -> Int {
+            var d = 0, cur = pid
+            var visited: Set<Int32> = [pid]
+            while let p = byPid[cur], p.ppid > 0, visited.insert(p.ppid).inserted, d < 256 {
+                d += 1
+                cur = p.ppid
+            }
+            return d
+        }
+        let ordered = chosen.compactMap { byPid[$0] }.map { ($0, depth($0.pid)) }
+            .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.pid > $1.0.pid }
+            .map { $0.0.identity }
+        return .success(KillPlan(action: action, targets: ordered))
+    }
+
+    /// The same for a Memory screen group: macOS's own group is refused.
+    /// Kill acts on the whole tree. End task asks only the group's top
+    /// processes (the app, a vendor's service) to quit, so an app closes its
+    /// own helpers and can still offer to save.
+    public static func plan(_ action: KillAction, group: ProcGroup, procs: [ProcInfo], selfPID: Int32) -> Result<KillPlan, KillRefusal> {
+        if group.kind == .system { return .failure(.system) }
+        if action == .endTask {
+            let inGroup = Set(group.pids)
+            let tops = group.members.filter { !inGroup.contains($0.ppid) || $0.ppid == $0.pid }.map(\.pid)
+            return plan(.endTask, pids: tops.isEmpty ? group.pids : tops, procs: procs, selfPID: selfPID)
+        }
+        return plan(.killTree, pids: group.pids, procs: procs, selfPID: selfPID)
+    }
+
+    public static func message(_ r: KillRefusal) -> String {
+        switch r {
+        case .protectedProcess(let n):
+            return "\(n) is part of macOS. Ending it would log you out or stop your Mac, so the app doesn't do it."
+        case .ownApp: return "This is Mecres Resource Monitor itself. To close it, choose Quit from its menu."
+        case .system: return "These are parts of macOS. Ending them could make your Mac stop working, so the app doesn't do it."
+        case .gone: return "This process isn't running any more."
+        }
+    }
+
+    /// What to tell the user when kill() fails; nil when it already ended.
+    public static func errorMessage(errno e: Int32) -> String? {
+        switch e {
+        case 0, 3: return nil // ESRCH: it already ended.
+        case 1: return "Mac needs admin rights to end this process."
+        default: return "macOS couldn't end this process (error \(e))."
+        }
+    }
+
+    /// True only if the running process is still the one that was picked.
+    public static func stillSame(_ want: ProcIdentity, _ now: ProcIdentity?) -> Bool {
+        guard let n = now, want.start != 0 else { return false }
+        return n.pid == want.pid && n.start == want.start && n.name == want.name
+    }
+
+    /// The warning shown before acting: every window that may lose unsaved
+    /// work as "Window title - process name" (the name alone when macOS
+    /// hides the title), or the process names when there are no windows.
+    public static func warning(_ plan: KillPlan, windows: [WindowInfo], maxLines: Int = 12) -> (title: String, body: String) {
+        let pids = Set(plan.targets.map(\.pid))
+        var lines: [String] = []
+        var seen = Set<String>()
+        func add(_ s: String) { if !s.isEmpty, seen.insert(s).inserted { lines.append(s) } }
+        for w in windows where pids.contains(w.pid) {
+            let t = w.title.trimmingCharacters(in: .whitespacesAndNewlines)
+            add(t.isEmpty ? w.owner : "\(t) - \(w.owner)")
+        }
+        if lines.isEmpty { for t in plan.targets { add(t.name) } }
+        var shown = Array(lines.prefix(maxLines))
+        if lines.count > maxLines { shown.append("and \(lines.count - maxLines) more") }
+        let lead: String
+        switch plan.action {
+        case .endTask: lead = "The app is asked to quit. Unsaved work may be lost in:"
+        case .kill: lead = "The process stops at once. All unsaved work may be lost in:"
+        case .killTree: lead = "The process and every process it started stop at once. All unsaved work may be lost in:"
+        }
+        let n = plan.targets.count
+        let title = plan.action == .endTask ? (n == 1 ? "End this task?" : "End these \(n) tasks?")
+            : (n == 1 ? "Kill this process?" : "Kill these \(n) processes?")
+        return (title, lead + "\n\n" + shown.joined(separator: "\n"))
+    }
+}
