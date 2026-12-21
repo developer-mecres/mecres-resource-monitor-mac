@@ -344,6 +344,7 @@ public struct KillPlan: Equatable, Sendable {
     public var action: KillAction
     /// Children before their parents, so a parent can't restart them.
     public var targets: [ProcIdentity]
+    public init(action: KillAction, targets: [ProcIdentity]) { self.action = action; self.targets = targets }
 }
 
 public struct WindowInfo: Equatable, Sendable {
