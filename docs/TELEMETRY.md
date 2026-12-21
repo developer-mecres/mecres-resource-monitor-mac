@@ -100,6 +100,16 @@ Body (three lines):
 `server_name`, `user` and IP are never set. Return addresses are not
 symbolicated yet (release builds keep no debug symbols).
 
+## Feedback form
+
+"Submit feedback" (menu and Help and support) opens a window. Only when the
+person presses Send, one PostHog `feedback_sent` event goes to the Mac
+project (EU Cloud) with: the message they typed, the email if they added
+one, the app version and `platform: mac`. It is sent whatever the "Share
+usage data" setting says, because pressing Send is the choice. The
+distinct id is random per send and not the install id. The PostHog key
+(`phc_`, write-only) is in `Sources/MonitorCore/Feedback.swift`.
+
 ## What Arif supplies
 
 The keys are not in the code. Builds read them at build time; a build

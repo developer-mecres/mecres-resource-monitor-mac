@@ -529,6 +529,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
             ?? "This copy was built on your own Mac, so it wasn't security scanned. Release builds are."
     }
     var feedbackURL: String { "\(AppDelegate.repo)/issues/new?labels=feedback" }
+    func showFeedback() { FeedbackWindow.show() }
     var supportURL: String { "\(AppDelegate.repo)/issues/new?labels=support" }
     var repoURL: String { AppDelegate.repo }
     func showWelcome() {
@@ -786,7 +787,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         m.addItem(.separator())
         m.addItem(submenu("Help and support", [
             item("Contact support") { [weak self] in self?.open("\(AppDelegate.repo)/issues/new?labels=support") },
-            item("Submit feedback") { [weak self] in self?.open("\(AppDelegate.repo)/issues/new?labels=feedback") },
+            item("Submit feedback") { FeedbackWindow.show() },
         ]))
         m.addItem(item("Check for updates") { [weak self] in self?.checkForUpdates() })
         m.addItem(item("View source code") { [weak self] in self?.open(AppDelegate.repo) })

@@ -1,0 +1,189 @@
+// The "Send feedback" window: a message, an optional email, Send. Sends one
+// PostHog event (see MonitorCore/Feedback.swift) only when the person presses
+// Send, whatever the "Share usage data" setting says.
+
+import AppKit
+import MonitorCore
+
+@MainActor
+final class FeedbackWindow: NSObject, NSWindowDelegate {
+    private static var current: FeedbackWindow?
+    private static let session: URLSession = {
+        let c = URLSessionConfiguration.ephemeral
+        c.timeoutIntervalForRequest = 15
+        c.timeoutIntervalForResource = 20
+        c.httpCookieAcceptPolicy = .never
+        c.httpShouldSetCookies = false
+        c.httpCookieStorage = nil
+        c.urlCache = nil
+        c.urlCredentialStorage = nil
+        c.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return URLSession(configuration: c)
+    }()
+
+    private let window: NSWindow
+    private var message = NSTextView()
+    private let email = NSTextField()
+    private let status = NSTextField(wrappingLabelWithString: "")
+    private let sendButton = NSButton(title: "Send", target: nil, action: nil)
+    private let cancelButton = NSButton(title: "Cancel", target: nil, action: nil)
+    private var sending = false
+    private var sent = false
+
+    /// Opens the window, or brings the open one forward.
+    static func show() {
+        if let w = current {
+            NSApp.activate(ignoringOtherApps: true)
+            w.window.makeKeyAndOrderFront(nil)
+            return
+        }
+        let w = FeedbackWindow()
+        current = w
+        NSApp.activate(ignoringOtherApps: true)
+        w.window.center()
+        w.window.makeKeyAndOrderFront(nil)
+        w.window.makeFirstResponder(w.message)
+    }
+
+    private override init() {
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 480),
+                          styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        super.init()
+        window.title = "Send feedback"
+        window.isReleasedWhenClosed = false
+        window.delegate = self
+        build()
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        FeedbackWindow.current = nil
+    }
+
+    private func build() {
+        let head = NSTextField(labelWithString: "Send feedback")
+        head.font = .systemFont(ofSize: 22, weight: .semibold)
+        let sub = NSTextField(wrappingLabelWithString: "Ideas, bugs, anything you'd change. We read every message.")
+        sub.font = .systemFont(ofSize: 13)
+        sub.textColor = .secondaryLabelColor
+
+        let scroll = NSTextView.scrollableTextView()
+        scroll.borderType = .bezelBorder
+        scroll.translatesAutoresizingMaskIntoConstraints = false
+        if let tv = scroll.documentView as? NSTextView { message = tv }
+        message.isRichText = false
+        message.allowsUndo = true
+        message.font = .systemFont(ofSize: 13)
+        message.textContainerInset = NSSize(width: 6, height: 6)
+        message.isAutomaticQuoteSubstitutionEnabled = false
+        message.isAutomaticDashSubstitutionEnabled = false
+        message.setAccessibilityLabel("Your feedback")
+
+        let emailLabel = NSTextField(labelWithString: "Your email (optional, only if you'd like a reply)")
+        emailLabel.font = .systemFont(ofSize: 12)
+        emailLabel.textColor = .secondaryLabelColor
+        email.placeholderString = "name@example.com"
+        email.setAccessibilityLabel("Your email, optional")
+
+        let privacy = NSTextField(wrappingLabelWithString:
+            "Pressing Send sends this text, the email if you add one, and the app version, over HTTPS to Mecres. Nothing else about you or your Mac is sent.")
+        privacy.font = .systemFont(ofSize: 11)
+        privacy.textColor = .secondaryLabelColor
+        privacy.preferredMaxLayoutWidth = 470
+
+        status.font = .systemFont(ofSize: 12)
+        status.preferredMaxLayoutWidth = 470
+
+        sendButton.target = self
+        sendButton.action = #selector(sendTapped)
+        sendButton.keyEquivalent = "\r"
+        sendButton.bezelStyle = .rounded
+        cancelButton.target = self
+        cancelButton.action = #selector(cancelTapped)
+        cancelButton.keyEquivalent = "\u{1b}"
+        cancelButton.bezelStyle = .rounded
+        let buttons = NSStackView(views: [NSView(), cancelButton, sendButton])
+        buttons.orientation = .horizontal
+        buttons.spacing = 10
+
+        let stack = NSStackView(views: [head, sub, scroll, emailLabel, email, privacy, status, buttons])
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 8
+        stack.setCustomSpacing(14, after: sub)
+        stack.setCustomSpacing(14, after: scroll)
+        stack.setCustomSpacing(14, after: email)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+
+        let root = NSView()
+        window.contentView = root
+        root.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: root.topAnchor, constant: 22),
+            stack.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 25),
+            stack.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -25),
+            stack.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -20),
+            scroll.widthAnchor.constraint(equalTo: stack.widthAnchor),
+            scroll.heightAnchor.constraint(equalToConstant: 190),
+            email.widthAnchor.constraint(equalTo: stack.widthAnchor),
+            buttons.widthAnchor.constraint(equalTo: stack.widthAnchor),
+            root.widthAnchor.constraint(equalToConstant: 520),
+        ])
+    }
+
+    @objc private func cancelTapped() { window.close() }
+
+    @objc private func sendTapped() {
+        if sent { window.close(); return }
+        guard !sending else { return }
+        switch FeedbackForm.check(message: message.string, email: email.stringValue) {
+        case .failure(let p):
+            show(p.text, ok: false)
+        case .success(let fb):
+            let id = "fb-" + (InstallID.uuidV4(TelemetrySender.randomBytes(16)) ?? "unknown")
+            let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
+            let body = FeedbackForm.body(fb, distinctID: id, version: version)
+            setBusy(true)
+            show("Sending...", ok: true)
+            post(body)
+        }
+    }
+
+    private func post(_ body: String) {
+        guard let url = URL(string: FeedbackForm.captureURL) else { return }
+        var r = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        r.httpMethod = "POST"
+        r.httpShouldHandleCookies = false
+        r.httpBody = Data(body.utf8)
+        r.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        FeedbackWindow.session.dataTask(with: r) { [weak self] _, resp, _ in
+            let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+            Task { @MainActor in self?.finished(ok: code == 200) }
+        }.resume()
+    }
+
+    private func finished(ok: Bool) {
+        setBusy(false)
+        if ok {
+            sent = true
+            message.isEditable = false
+            email.isEnabled = false
+            cancelButton.isHidden = true
+            sendButton.title = "Close"
+            show("Sent. Thank you, it helps us a lot.", ok: true, done: true)
+        } else {
+            show("Couldn't send it. Check your internet connection and try again.", ok: false)
+        }
+    }
+
+    private func setBusy(_ on: Bool) {
+        sending = on
+        sendButton.isEnabled = !on
+        message.isEditable = !on
+        email.isEnabled = !on
+    }
+
+    private func show(_ text: String, ok: Bool, done: Bool = false) {
+        status.stringValue = text
+        status.textColor = ok ? (done ? .systemGreen : .secondaryLabelColor) : .systemRed
+    }
+}
