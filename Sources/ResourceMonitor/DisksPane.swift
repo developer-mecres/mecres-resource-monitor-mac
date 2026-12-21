@@ -90,10 +90,12 @@ final class DiskScanner {
         let f = CancelFlag()
         flag = f
         let gen = generation
-        let deliver: @Sendable (FolderScan) -> Void = { [weak self] scan in
+        // Holds the scanner (a main-actor object, so safe to hand over)
+        // only until the scan ends.
+        let deliver: @Sendable (FolderScan) -> Void = { scan in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
-                    guard let self, self.generation == gen, !f.isCancelled else { return }
+                    guard self.generation == gen, !f.isCancelled else { return }
                     update(scan)
                 }
             }
@@ -414,7 +416,7 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         switch col {
         case "name":
             let name = r.kind == .package ? "\(r.name) (app or package)" : r.name
-            return text(tableView, col, name, bold: r.kind == .folder, muted: r.kind == .files)
+            return text(tableView, col, name, muted: r.kind == .files, bold: r.kind == .folder)
         case "size": return text(tableView, col, Format.bytes(r.bytes), right: true)
         case "bar":
             let total = Double(max(scan?.total ?? 0, 1))
