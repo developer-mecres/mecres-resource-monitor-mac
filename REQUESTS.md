@@ -4,7 +4,7 @@ Checked against the code before every push. Each report goes item by item
 through this list and names anything that isn't done. Status is for this
 repo; the Windows repo has its own copy.
 
-Summary: 46 done, 7 partly, 2 not applicable.
+Summary: 46 done, 7 partly, 7 not started, 2 not applicable.
 
 | # | Request | Asked | Status | Notes |
 |---|---|---|---|---|
@@ -63,3 +63,10 @@ Summary: 46 done, 7 partly, 2 not applicable.
 | 53 | GPU: a GPU screen, a GPU graph on Overview, and GPU in the widget and taskbar, only when the computer has a GPU; off by default | 21 Dec | Done | Mac: GPU screen, Overview graph and readout choice after ticking "Show GPU" (off by default); hidden with a note when the Mac reports no GPU use. Numbers not yet seen on a real Mac |
 | 54 | Temperature: a setting, off by default, to show temperature as a graph on Overview and in the widget, taskbar and tray icon | 21 Dec | Partly | Mac: switch (off by default) adds a graph on Overview and the temperature to the widget, sidebar, menu bar readout and icon. Missing: the reading uses a private macOS interface and has never been seen on a real Mac (CI has no sensors) |
 | 55 | Tests for all of the above, a detailed security review and code review (edge cases, races, efficiency), fixes, then merge to main | 21 Dec | Done | tests and REVIEW.md findings in PR #7, merged to main 21 Dec; real-machine checks still open |
+| 56 | Offline review: no or flaky network at start and while running | 21 Dec | Not started |  |
+| 57 | Offline review: update check and download interrupted or timing out: no partial install, safe retry with backoff | 21 Dec | Not started |  |
+| 58 | Offline review: Sparkle (Mac updater) offline | 21 Dec | Not started |  |
+| 59 | Offline review: Sentry and PostHog buffering while offline (code paths only; keys still not set) | 21 Dec | Not started |  |
+| 60 | Offline review: network numbers when adapters are down or removed | 21 Dec | Not started |  |
+| 61 | Offline review: no hangs or crashes in the UI while offline | 21 Dec | Not started |  |
+| 62 | Offline review: everything resumes correctly when the network comes back | 21 Dec | Not started |  |
