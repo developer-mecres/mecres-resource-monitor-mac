@@ -95,7 +95,9 @@ final class DiskScanner {
 
     /// `update` gets partial results about three times a second, then the
     /// final one. A cancelled or replaced scan delivers nothing more.
-    func start(folder: String, mount: String, update: @escaping @MainActor @Sendable (FolderScan) -> Void) {
+    /// With a gate (the preload) it runs at background priority within the
+    /// gate's limit, until the limit is lifted.
+    func start(folder: String, mount: String, gate: PreloadGate? = nil, update: @escaping @MainActor @Sendable (FolderScan) -> Void) {
         cancel()
         let f = CancelFlag()
         flag = f
@@ -110,14 +112,29 @@ final class DiskScanner {
                 }
             }
         }
-        DispatchQueue.global(qos: .utility).async {
+        DispatchQueue.global(qos: gate == nil ? .utility : .background).async {
             // On the startup disk, "/" and the Data volume are one drive.
             var devices = Set<UInt64>()
             if let d = DiskLister.device(mount) { devices.insert(d) }
             if mount == "/", let d = DiskLister.device("/System/Volumes/Data") { devices.insert(d) }
             let sizer = FolderSizer(root: folder, devices: devices, skip: FolderSizer.skipPaths(mount: mount))
             var last = Date.distantPast
-            let result = sizer.run(list: DiskLister.list, cancelled: { f.isCancelled }, progress: { scan in
+            var duty = DutyCycle()
+            var mark = Date()
+            var background = gate != nil
+            let list: (String, Bool) throws -> [FSNode] = { path, isRoot in
+                if let gate {
+                    // The time since `mark` was work: rest in proportion.
+                    gate.pause(duty.worked(Date().timeIntervalSince(mark)), cancelled: { f.isCancelled })
+                    if gate.isLimited != background {
+                        background = gate.isLimited
+                        _ = pthread_set_qos_class_self_np(background ? QOS_CLASS_BACKGROUND : QOS_CLASS_UTILITY, 0)
+                    }
+                    mark = Date()
+                }
+                return try DiskLister.list(path, isRoot)
+            }
+            let result = sizer.run(list: list, cancelled: { f.isCancelled }, progress: { scan in
                 let now = Date()
                 guard now.timeIntervalSince(last) >= 0.33 else { return }
                 last = now
@@ -149,6 +166,8 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
     private var rows: [FolderRow] = []
     private var active = false
     private var scannedAt = Date.distantPast
+    /// The sizes shown were read ahead of time (kept longer).
+    private var fromPreload = false
 
     init(host: MainWindowHost) {
         self.host = host
@@ -264,10 +283,36 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
 
     func start() {
         active = true
+        DiskPreloader.shared.paneShown()
         sync()
+        // Nothing picked yet, or a drive's top level: take what was read
+        // ahead of time.
+        if folder == nil || folder == drive?.id,
+           let v = vols.first(where: { $0.id == DiskPreloader.shared.mount }),
+           drive == nil || drive?.id == v.id, adopt(v) { return }
         // Back to a scan that was stopped when the screen was left, or one
-        // finished more than two minutes ago.
-        if let d = drive, let f = folder, !(scan?.done ?? false) || Date().timeIntervalSince(scannedAt) > 120 { startScan(d, f) }
+        // finished more than two minutes ago (an hour if read ahead).
+        let keep = fromPreload ? PreloadRules.maxAge : 120
+        if let d = drive, let f = folder, !(scan?.done ?? false) || Date().timeIntervalSince(scannedAt) > keep { startScan(d, f) }
+    }
+
+    /// Shows the preload's sizes for `v`, and takes it over at full speed if
+    /// it is still running. False if there is nothing newer to use.
+    private func adopt(_ v: Volume) -> Bool {
+        let p = DiskPreloader.shared
+        guard p.mount == v.id, let s = p.scan, s.done ? p.isFresh : p.running else { return false }
+        if folder == v.id, scan?.done == true, (p.finishedAt ?? .distantPast) <= scannedAt, !fromPreload { return false }
+        scanner.cancel()
+        drive = v
+        folder = v.id
+        fromPreload = true
+        scannedAt = p.finishedAt ?? Date()
+        rows = []
+        scan = s
+        show(s.rows)
+        if !s.done { p.lift { [weak self] s in self?.received(s) } }
+        if let i = vols.firstIndex(where: { $0.id == v.id }) { drives.selectRowIndexes(IndexSet(integer: i), byExtendingSelection: false) }
+        return true
     }
 
     /// Leaving the screen stops the scan. Finished results are kept (one
@@ -275,6 +320,7 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
     func stop() {
         active = false
         scanner.cancel()
+        DiskPreloader.shared.paneHidden() // A preload goes back within its limit.
         if !(scan?.done ?? false) { scan = nil }
         updateHead()
     }
@@ -313,19 +359,23 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
     // MARK: Scanning
 
     private func startScan(_ v: Volume, _ path: String) {
+        DiskPreloader.shared.cancel()
+        fromPreload = false
         drive = v
         folder = path
         scan = FolderScan(path: path)
         rows = []
         folders.reloadData()
         updateHead()
-        scanner.start(folder: path, mount: v.id) { [weak self] s in
-            guard let self, self.folder == s.path else { return }
-            self.scan = s
-            if s.done { self.scannedAt = Date() }
-            self.show(s.rows)
-            self.updateHead()
-        }
+        scanner.start(folder: path, mount: v.id) { [weak self] s in self?.received(s) }
+    }
+
+    private func received(_ s: FolderScan) {
+        guard folder == s.path else { return }
+        scan = s
+        if s.done { scannedAt = Date() }
+        show(s.rows)
+        updateHead()
     }
 
     private func show(_ new: [FolderRow]) {
@@ -358,6 +408,7 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
             parts.append("This folder can't be read. macOS asks for Full Disk Access to show some folders.")
         } else if s.done {
             parts.append("\(Format.bytes(s.total)) in \(s.items.formatted()) items.")
+            if fromPreload { parts.append("Read at \(scannedAt.formatted(date: .omitted, time: .shortened)).") }
             if s.stoppedEarly { parts.append("Stopped after \(s.items.formatted()) items, so the sizes are a lower bound.") }
         } else {
             parts.append("Adding up... \(Format.bytes(s.total)) in \(s.items.formatted()) items so far" + (s.current.map { ", now \($0)" } ?? "") + ".")
@@ -404,7 +455,7 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         let r = drives.selectedRow
         guard r >= 0, r < vols.count else { return }
         let v = vols[r]
-        if drive?.id != v.id || folder == nil { startScan(v, v.id) }
+        if drive?.id != v.id || folder == nil, !adopt(v) { startScan(v, v.id) }
     }
 
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {

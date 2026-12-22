@@ -6,7 +6,8 @@
 // browser's dozens of helpers are one "Google Chrome" row; everything macOS
 // runs itself is one "Mac operating system" row; a vendor's background
 // service (TeamViewer, LogMeIn and the like keep one running as root) joins
-// that vendor's app. CPU screen: every process on its own row.
+// that vendor's app. What counts as macOS is in ProcessOrigin.swift. CPU
+// screen: every process on its own row.
 //
 // Process names and paths stay on screen. They are never logged or sent.
 
@@ -26,9 +27,11 @@ public struct ProcInfo: Equatable, Sendable {
     public var cpuSecs: Double?
     /// Memory in use (resident), in bytes. Nil for other users' processes.
     public var mem: UInt64?
+    /// Who signed the program. Nil until it's checked.
+    public var code: CodeFacts?
 
     public init(pid: Int32, ppid: Int32, name: String, path: String? = nil, bundleID: String? = nil, start: UInt64 = 0,
-                cpuSecs: Double? = nil, mem: UInt64? = nil) {
+                cpuSecs: Double? = nil, mem: UInt64? = nil, code: CodeFacts? = nil) {
         self.pid = pid
         self.ppid = ppid
         self.name = name
@@ -37,6 +40,7 @@ public struct ProcInfo: Equatable, Sendable {
         self.start = start
         self.cpuSecs = cpuSecs
         self.mem = mem
+        self.code = code
     }
 
     public var sample: ProcSample { ProcSample(pid: pid, name: name, cpuSecs: cpuSecs, mem: mem) }
@@ -72,10 +76,6 @@ public enum ProcessGroups {
     public static let systemName = "Mac operating system"
     public static let webName = "Web pages (Safari and other apps)"
 
-    /// Paths of programs that are part of macOS. /usr/local is not (Homebrew
-    /// on Intel puts programs there), nor is /Library/Developer.
-    static let systemPrefixes = ["/System/", "/usr/", "/sbin/", "/bin/", "/Library/Apple/", "/private/var/db/"]
-    static let notSystem = ["/usr/local/"]
     static let vendorDirs = ["/Library/Application Support/", "/Library/PrivilegedHelperTools/"]
     /// Bundle id prefixes too broad to join a vendor's service to an app.
     static let broadPrefixes: Set<String> = ["com.apple", "com.example", "org.mozilla.firefox"]
@@ -83,12 +83,14 @@ public enum ProcessGroups {
     enum Direct: Equatable {
         case group(key: String, name: String, kind: GroupKind, tokens: [String], prefix: String?)
         case system
+        /// A macOS command line tool: its starter's, or else macOS's.
+        case tool
         case unknown
         case other
     }
 
     static func isSystemPath(_ p: String) -> Bool {
-        systemPrefixes.contains { p.hasPrefix($0) } && !notSystem.contains { p.hasPrefix($0) }
+        ProcessOrigin.isSystem(ProcessOrigin.normalized(p), code: nil)
     }
 
     /// "Google Chrome" -> "googlechrome": letters and digits only.
@@ -138,22 +140,26 @@ public enum ProcessGroups {
     }
 
     static func classify(_ p: ProcInfo) -> Direct {
-        guard let path = p.path, path.hasPrefix("/") else { return .unknown }
+        guard let raw = p.path, raw.hasPrefix("/") else { return .unknown }
+        let path = ProcessOrigin.normalized(raw)
         // Safari's and other apps' web pages run as WebKit services that
         // launchd starts, so they can't be tied to one app.
-        if path.contains("/WebKit.framework/") { return .group(key: "web", name: webName, kind: .web, tokens: [], prefix: nil) }
+        if path.contains("/WebKit.framework/"), ProcessOrigin.isSealed(path) { return .group(key: "web", name: webName, kind: .web, tokens: [], prefix: nil) }
+        // Apple's own programs in /Library, by their signature.
+        if !ProcessOrigin.isSealed(path), ProcessOrigin.isSystem(path, code: p.code) { return .system }
         if let v = vendor(path) { return v }
         if let app = outermostApp(path) {
             // Apps under /System that people open themselves (Mail, Notes,
             // Safari) are apps; the rest under /System (Dock, Control Centre)
             // are macOS. Finder counts as an app.
-            let isSystem = isSystemPath(app.path) && !app.path.contains("/Applications/")
+            let isSystem = ProcessOrigin.isSealed(app.path) && !app.path.contains("/Applications/")
                 && app.path != "/System/Library/CoreServices/Finder.app"
             if isSystem { return .system }
             let prefix = p.bundleID.flatMap(rdnsPrefix)
             return .group(key: "app:" + app.path.lowercased(), name: app.name, kind: .app, tokens: [norm(app.name)], prefix: prefix)
         }
-        if isSystemPath(path) { return .system }
+        if ProcessOrigin.isTool(path) { return .tool }
+        if ProcessOrigin.isSealed(path) { return .system }
         return .other
     }
 
@@ -168,25 +174,44 @@ public enum ProcessGroups {
         var appPrefixes: [String: Set<String>] = [:]
         var appTokens: [String: String] = [:]
         var appNames: [String: String] = [:]
+        // Everything a company signs has the same team id.
+        var appTeams: [String: Set<String>] = [:]
+        var teamVendors: [String: (key: String, name: String)] = [:]
         for p in procs {
+            if case let .group(key, name, .vendor, _, _)? = direct[p.pid], let team = p.code?.team {
+                // "LogMeIn" makes a better row name than "com.logmein.helper".
+                func rank(_ v: (key: String, name: String)) -> (Int, String) { (v.name.contains(".") ? 1 : 0, v.key) }
+                let v = (key: key, name: name)
+                if let had = teamVendors[team], rank(had) <= rank(v) { continue }
+                teamVendors[team] = v
+            }
             if case let .group(key, name, .app, tokens, _)? = direct[p.pid] {
                 appNames[key] = name
+                if let team = p.code?.team { appTeams[key, default: []].insert(team) }
                 if let t = tokens.first { appTokens[key] = t }
                 if let pre = p.bundleID.flatMap(rdnsPrefix) { appPrefixes[key, default: []].insert(pre) }
             }
         }
         // A vendor's service joins the app whose name matches the vendor
-        // folder, or else the only app with the same bundle id prefix.
-        func appFor(tokens: [String], prefix: String?) -> String? {
-            let byName = appTokens.filter { _, t in
-                t.count >= 4 && tokens.contains { $0 == t || $0.contains(t) || t.contains($0) }
+        // folder, or else the only app with the same bundle id prefix, or
+        // the only app its company signed. A name match doesn't count when
+        // the signatures say it's another company's.
+        func appOf(team: String?) -> String? {
+            guard let team else { return nil }
+            let keys = appTeams.filter { $0.value.contains(team) }.keys
+            return keys.count == 1 ? keys.first : nil
+        }
+        func appFor(tokens: [String], prefix: String?, team: String?) -> String? {
+            let byName = appTokens.filter { key, t in
+                if let team, let teams = appTeams[key], !teams.contains(team) { return false }
+                return t.count >= 4 && tokens.contains { $0 == t || $0.contains(t) || t.contains($0) }
             }.keys.sorted()
             if let k = byName.first { return k }
             if let pre = prefix {
                 let byPrefix = appPrefixes.filter { $0.value.contains(pre) }.keys.sorted()
                 if byPrefix.count == 1 { return byPrefix[0] }
             }
-            return nil
+            return appOf(team: team)
         }
 
         struct Target { var key: String; var name: String; var kind: GroupKind }
@@ -196,18 +221,22 @@ public enum ProcessGroups {
         func own(_ p: ProcInfo) -> Target? {
             switch direct[p.pid] ?? .unknown {
             case let .group(key, name, kind, tokens, prefix):
-                if kind == .vendor, let app = appFor(tokens: tokens, prefix: prefix) {
-                    return Target(key: app, name: appNames[app] ?? name, kind: .app)
+                if kind == .vendor {
+                    if let app = appFor(tokens: tokens, prefix: prefix, team: p.code?.team) {
+                        return Target(key: app, name: appNames[app] ?? name, kind: .app)
+                    }
+                    if let v = p.code?.team.flatMap({ teamVendors[$0] }) { return Target(key: v.key, name: v.name, kind: .vendor) }
                 }
                 return Target(key: key, name: name, kind: kind)
             case .system: return system
-            case .unknown, .other: return nil
+            case .unknown, .other, .tool: return nil
             }
         }
 
-        // A process with no readable path, or one outside any app (node,
-        // python), joins the nearest ancestor that is in an app, so a
-        // program started from Terminal or VS Code counts as theirs.
+        // A process with no readable path, one outside any app (node,
+        // python) or a macOS command line tool (zsh) joins the nearest
+        // ancestor that is in an app, so a program started from Terminal or
+        // VS Code counts as theirs.
         func resolve(_ p: ProcInfo, depth: Int) -> Target {
             if let t = memo[p.pid] { return t }
             if let t = own(p) {
@@ -223,7 +252,7 @@ public enum ProcessGroups {
                     if let t = own(parent), t.kind != .system { found = t }
                 case .other:
                     found = resolve(parent, depth: depth + 1)
-                case .system, .unknown:
+                case .system, .unknown, .tool:
                     break
                 }
                 if found != nil { break }
@@ -232,7 +261,12 @@ public enum ProcessGroups {
             let t: Target
             if let f = found, f.kind != .system {
                 t = f
-            } else if direct[p.pid] == .other {
+            } else if direct[p.pid] == .other, let app = appOf(team: p.code?.team) {
+                t = Target(key: app, name: appNames[app] ?? p.name, kind: .app)
+            } else if direct[p.pid] == .other, let v = p.code?.team.flatMap({ teamVendors[$0] }) {
+                t = Target(key: v.key, name: v.name, kind: .vendor)
+            } else if direct[p.pid] == .other || (direct[p.pid] == .unknown && !ProcessOrigin.knownNames.contains(p.name.lowercased())) {
+                // Not proven to be macOS's: a row of its own.
                 t = Target(key: "name:" + p.name.lowercased(), name: p.name, kind: .other)
             } else {
                 t = system

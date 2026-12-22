@@ -75,6 +75,7 @@ protocol MainWindowHost: AnyObject {
     var feedbackURL: String { get }
     func showFeedback()
     func showSupport()
+    func showTickets()
     var supportURL: String { get }
     var repoURL: String { get }
     /// Every volume found, turned-off ones included.
@@ -88,6 +89,11 @@ protocol MainWindowHost: AnyObject {
     /// The app can read folders macOS protects (Full Disk Access is on).
     var hasFullDiskAccess: Bool { get }
     func openFullDiskAccess()
+    var alertsPaused: Bool { get }
+    func toggleAlertPause()
+    /// Notifications are turned off for the app in System Settings.
+    var notificationsBlocked: Bool { get }
+    func openSystemSettingsNotifications()
 }
 
 /// A button target that runs a closure.
@@ -121,7 +127,9 @@ final class MainWindow: NSObject, NSWindowDelegate {
     private var popups: [String: NSPopUpButton] = [:]
     private var numbers: [String: NSTextField] = [:]
     private var rateText = NSTextField(wrappingLabelWithString: "")
-    private var shareDetails = NSButton()
+    private var ticketsButton = NSButton()
+    private var pauseButton = NSButton()
+    private var blockedButton = NSButton()
     private var gpuNote = NSTextField(wrappingLabelWithString: "")
     private var tempNote = NSTextField(wrappingLabelWithString: "")
     private var readoutNote = NSTextField(wrappingLabelWithString: "")
@@ -339,6 +347,8 @@ final class MainWindow: NSObject, NSWindowDelegate {
         switch page {
         case .memory: memoryPane.refresh()
         case .cpu: cpuPane.refresh()
+        // A pause that ran out: the button says Pause again.
+        case .settings: pauseButton.title = host?.alertsPaused == true ? "Resume alerts" : "Pause alerts for 1 hour"
         default: break
         }
     }
@@ -537,6 +547,11 @@ final class MainWindow: NSObject, NSWindowDelegate {
         ])
 
         // Settings
+        pauseButton = button("Pause alerts for 1 hour") { [weak self] in self?.host?.toggleAlertPause() }
+        blockedButton = button("Notifications are off in System Settings...") { [weak self] in
+            self?.host?.openSystemSettingsNotifications()
+        }
+        blockedButton.isHidden = true
         forms[.settings] = form([
             head("General"),
             row([NSTextField(labelWithString: "Refresh every"),
@@ -545,6 +560,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
             row([NSTextField(labelWithString: "Menu bar icon shows"),
                  popup("tray", MainWindow.trayChoices.map(\.1)) { s, i in s.trayShows = MainWindow.trayChoices[i].0 }]),
             check("notify", "Show alert notifications") { s, on in s.notifications = on },
+            blockedButton,
             gap(), head("Alerts"),
             row([check("mem", "Memory above") { s, on in s.memAlert = on }, number("memLimit", 10...99) { s, v in s.memLimit = v }, NSTextField(labelWithString: "%")]),
             row([check("cpu", "CPU above") { s, on in s.cpuAlert = on }, number("cpuLimit", 50...100) { s, v in s.cpuLimit = v }, NSTextField(labelWithString: "% for 1 minute")]),
@@ -555,6 +571,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
             check("memSpike", "Memory spike (free RAM falls 3 GB in a minute)") { s, on in s.memSpike = on },
             check("cpuSpike", "CPU spike (jumps 50 points and stays up)") { s, on in s.cpuSpike = on },
             note("There are no network alerts."),
+            pauseButton,
             gap(), head("Drives to monitor"),
             note("Choose which drives to monitor on the Disks screen: tick or untick each drive there. Turned-off drives leave "
                  + "the screens, the readouts and the alerts. New drives start on."),
@@ -580,21 +597,24 @@ final class MainWindow: NSObject, NSWindowDelegate {
 
         // Help and support
         rateText.preferredMaxLayoutWidth = 520
-        shareDetails = button("Share details") { [weak self] in
-            self?.host?.showFeedback()
+        // The two rating buttons: small, in one row, with coloured faces.
+        let rateButtons = [true, false].map { liked -> NSButton in
+            let b = button(liked ? "Happy" : "Angry") { [weak self] in self?.rated(liked) }
+            b.image = Face.image(happy: liked)
+            b.imagePosition = .imageLeading
+            return b
         }
-        shareDetails.isHidden = true
+        ticketsButton = button("My tickets", symbol: "tray") { [weak self] in self?.host?.showTickets() }
         forms[.help] = form([
             head("Get help"),
             row([button("Contact support", symbol: "lifepreserver") { [weak self] in self?.host?.showSupport() },
                  note("Send a support request. We reply by email.")]),
+            row([ticketsButton, note("Your requests and our replies.")]),
             row([button("Submit feedback", symbol: "bubble.left") { [weak self] in self?.host?.showFeedback() },
                  note("Ideas, bugs, anything you'd change.")]),
             gap(), head("How is Mecres Resource Monitor working for you?"),
-            row([button("😊 Happy") { [weak self] in self?.rated(true) },
-                 button("😠 Angry") { [weak self] in self?.rated(false) }]),
+            row(rateButtons),
             rateText,
-            shareDetails,
         ])
 
         // About
@@ -615,17 +635,28 @@ final class MainWindow: NSObject, NSWindowDelegate {
             note("\u{a9} 2026 Mecres LLC"),
         ])
         sync()
+        syncSupport()
+    }
+
+    static func ticketsTitle(_ unread: Int) -> String {
+        unread > 0 ? "My tickets (\(unread))" : "My tickets"
+    }
+
+    /// The unread badge, on Help and support and its My tickets button.
+    func syncSupport() {
+        let n = SupportData.load().unreadCount
+        ticketsButton.title = MainWindow.ticketsTitle(n)
+        for b in navButtons where b.page == .help { b.badge = n }
     }
 
     static let trayChoices: [(TrayShows, String)] = [(.cpu, "CPU"), (.ram, "Memory"), (.net, "Network"), (.temp, "Temperature"),
                                                      (.iconOnly, "Mecres icon")]
 
     private func rated(_ liked: Bool) {
-        FeedbackWindow.sendRating(liked: liked)
+        FeedbackWindow.show(liked: liked) // Nothing is sent until it closes.
         rateText.stringValue = liked
             ? "Thank you for the feedback, and for your continued trust and support! If you're feeling generous, a review on TrustRadius or Capterra helps other people find us."
-            : "We're sorry it isn't working well for you. Do you want to share more details? It helps us fix it."
-        shareDetails.isHidden = liked
+            : "We're sorry it isn't working well for you. Details in the feedback window help us fix it."
     }
 
     /// Puts every control in step with the settings. A number box being
@@ -633,6 +664,8 @@ final class MainWindow: NSObject, NSWindowDelegate {
     func sync() {
         guard let c = host?.settings else { return }
         for (m, r) in radios { r.state = c.displayMode == m ? .on : .off }
+        pauseButton.title = host?.alertsPaused == true ? "Resume alerts" : "Pause alerts for 1 hour"
+        if page == .settings { blockedButton.isHidden = !(host?.notificationsBlocked ?? false) }
         let on: [String: Bool] = [
             "ontop": c.widgetOnTop, "click": c.widgetClickThrough, "login": c.startWithOS, "notify": c.notifications,
             "mem": c.memAlert, "cpu": c.cpuAlert, "disk": c.diskAlert, "spike": c.storageSpike,

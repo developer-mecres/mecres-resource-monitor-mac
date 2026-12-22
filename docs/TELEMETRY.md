@@ -131,15 +131,30 @@ send path, `Sources/ResourceMonitor/Net.swift`:
 
 ## Feedback and support forms
 
-"Submit feedback" (menu and Help and support) opens a window. Only when the
-person presses Send, one PostHog `survey sent` event (feedback survey) goes to the Mac
-project (EU Cloud) with: the message they typed, the email if they added
-one, the app version and `platform: mac`. It is sent whatever the "Share
-usage data" setting says, because pressing Send is the choice.
-"Contact support" is the same window with the email required (we reply by
-email); it sends a `support_requested` event instead. The
-distinct id is random per send and not the install id. The PostHog key
-(`phc_`, write-only) is in `Sources/MonitorCore/Feedback.swift`.
+"Submit feedback" (Help and support) and the Happy and Angry buttons open the
+same window: product logo and name, a category, a message and an optional
+email. PostHog `survey sent` events go to project 410479 (EU Cloud, shared
+with Windows; the Mac has its own two surveys):
+
+- Send: one feedback response (category, message, email if given). If Happy
+  or Angry opened the window, also one rating response with the rating,
+  category and message, never the email.
+- Closing without sending (or quitting): one rating response with the rating
+  only. Without a Happy or Angry tap, nothing is sent.
+- Every response carries `app_version`, `os_version` (for example
+  `macOS 15.1`) and `platform: mac`. The category is optional.
+
+They are sent whatever the "Share usage data" setting says, because the person
+chose to send them. The distinct id is random per send and not the install
+id. The PostHog key (`phc_`, write-only) and the survey ids are in
+`Sources/MonitorCore/Feedback.swift`.
+
+"Contact support" is not telemetry: it sends the message, email, app version
+and macOS version (`os`, at most 80 characters) to the Mecres support relay (`support-api.mecres.com`). The ticket
+ids, their tokens and the email are kept in the Keychain on this Mac and are
+never logged. "My tickets" asks the relay for status (at launch, on Help and
+every 15 minutes, only while a ticket is unfinished) and for messages.
+"Clear my support data" removes them from this Mac.
 
 ## What Arif supplies
 
@@ -151,6 +166,10 @@ without them sends nothing.
 | `SENTRY_DSN` | Client key (DSN) of a Sentry project, e.g. `mecres-llc/resource-monitor-windows` |
 | `POSTHOG_KEY` | PostHog project API key (starts `phc_`) |
 | `POSTHOG_HOST` | Optional, default `https://us.i.posthog.com` (use `https://eu.i.posthog.com` for an EU project) |
+
+For the Mac repo, `POSTHOG_KEY` must be the key of project 410479 (the one in
+`Sources/MonitorCore/Feedback.swift`) and `POSTHOG_HOST`
+`https://eu.i.posthog.com`. The older Mac project 410499 no longer exists.
 
 In PostHog, also turn on "Discard client IP data" in the project settings.
 

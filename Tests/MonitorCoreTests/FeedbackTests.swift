@@ -24,48 +24,70 @@ final class FeedbackTests: XCTestCase {
         XCTAssertEqual(fb.message.count, FeedbackForm.maxMessage)
     }
 
-    func testBody() throws {
-        let fb = Feedback(message: "Quote \" and\nnewline", email: "a@b.com")
-        let data = Data(FeedbackForm.body(.feedback, fb, distinctID: "fb-1", version: "2026.12.21").utf8)
-        let o = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    private func properties(_ body: String) throws -> [String: Any] {
+        let o = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(body.utf8)) as? [String: Any])
         XCTAssertEqual(o["api_key"] as? String, FeedbackForm.token)
         XCTAssertEqual(o["event"] as? String, "survey sent")
-        XCTAssertEqual(o["distinct_id"] as? String, "fb-1")
-        let p = try XCTUnwrap(o["properties"] as? [String: Any])
-        XCTAssertEqual(p["$survey_id"] as? String, "01a29a61-1c07-0000-52e5-108fe53eb753")
-        XCTAssertEqual(p["$survey_response_7db2e846-2fab-426e-a593-cc825af1a5f2"] as? String, "Quote \" and\nnewline")
-        XCTAssertEqual(p["$survey_response_3f7f4b89-abd5-4965-b1dd-285aa74c2fa0"] as? String, "a@b.com")
+        XCTAssertEqual(o["distinct_id"] as? String, "id-1")
+        return try XCTUnwrap(o["properties"] as? [String: Any])
+    }
+
+    private let category = "$survey_response_5a0c7b3e-8f1d-4c62-9b7a-2e4d6f8a1c35"
+    private let message = "$survey_response_7db2e846-2fab-426e-a593-cc825af1a5f2"
+    private let emailAnswer = "$survey_response_3f7f4b89-abd5-4965-b1dd-285aa74c2fa0"
+    private let ratingAnswer = "$survey_response_1281fb14-d38d-4e91-836c-cd95cc186442"
+
+    func testCategories() {
+        XCTAssertEqual(FeedbackCategory.allCases.map(\.rawValue), ["Something isn't working", "Speed or battery", "Feature request",
+                                                                  "Design or ease of use", "General comment", "Other"])
+    }
+
+    func testBody() throws {
+        let fb = Feedback(message: "Quote \" and\nnewline", email: "a@b.com", category: .feature)
+        let p = try properties(FeedbackForm.body(fb, distinctID: "id-1", version: "2026.12.22", os: "macOS 15.1"))
+        XCTAssertEqual(p["$survey_id"] as? String, "01a29e6f-566f-0000-2a2b-39638945f77d")
+        XCTAssertEqual(p[category] as? String, "Feature request")
+        XCTAssertEqual(p[message] as? String, "Quote \" and\nnewline")
+        XCTAssertEqual(p[emailAnswer] as? String, "a@b.com")
         XCTAssertEqual(p["$survey_completed"] as? Bool, true)
         XCTAssertEqual(p["message"] as? String, "Quote \" and\nnewline")
         XCTAssertEqual(p["email"] as? String, "a@b.com")
         XCTAssertEqual(p["platform"] as? String, "mac")
-        XCTAssertEqual(p["app_version"] as? String, "2026.12.21")
+        XCTAssertEqual(p["app_version"] as? String, "2026.12.22")
+        XCTAssertEqual(p["os_version"] as? String, "macOS 15.1")
         XCTAssertEqual(p["$process_person_profile"] as? Bool, false)
     }
 
-    func testMoodGoesToTheRatingSurvey() throws {
-        let data = Data(FeedbackForm.ratingBody(liked: false, distinctID: "rt-1", version: "1").utf8)
-        let o = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        XCTAssertEqual(o["event"] as? String, "survey sent")
-        let p = try XCTUnwrap(o["properties"] as? [String: Any])
-        XCTAssertEqual(p["$survey_id"] as? String, "01a29a63-f7ee-0000-22a8-63f3a34f0823")
-        XCTAssertEqual(p["$survey_response_1281fb14-d38d-4e91-836c-cd95cc186442"] as? String, "Angry")
+    func testRatingWithSubmittedTextHasNoEmail() throws {
+        let fb = Feedback(message: "slow", email: "a@b.com", category: .speed)
+        let body = FeedbackForm.ratingBody(liked: false, feedback: fb, distinctID: "id-1", version: "1", os: "macOS 14.0")
+        XCTAssertFalse(body.contains("a@b.com"))
+        let p = try properties(body)
+        XCTAssertEqual(p["$survey_id"] as? String, "01a29e6f-58dd-0000-a353-6bc91eee69fe")
+        XCTAssertEqual(p[ratingAnswer] as? String, "Angry")
+        XCTAssertEqual(p[category] as? String, "Speed or battery")
+        XCTAssertEqual(p[message] as? String, "slow")
+        XCTAssertEqual(p["os_version"] as? String, "macOS 14.0")
     }
 
-    func testBodyOmitsEmptyEmail() throws {
-        let data = Data(FeedbackForm.body(.feedback, Feedback(message: "hi", email: ""), distinctID: "fb-1", version: "1").utf8)
-        let o = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        let p = try XCTUnwrap(o["properties"] as? [String: Any])
+    func testRatingAloneHasNoText() throws {
+        let p = try properties(FeedbackForm.ratingBody(liked: true, feedback: nil, distinctID: "id-1", version: "1", os: "macOS 14.0"))
+        XCTAssertEqual(p[ratingAnswer] as? String, "Happy")
+        XCTAssertNil(p[category])
+        XCTAssertNil(p[message])
+        XCTAssertEqual(p["app_version"] as? String, "1")
+    }
+
+    func testBodyOmitsEmptyEmailAndCategory() throws {
+        let p = try properties(FeedbackForm.body(Feedback(message: "hi", email: ""), distinctID: "id-1", version: "1", os: "macOS 14.0"))
         XCTAssertNil(p["email"])
+        XCTAssertNil(p[emailAnswer])
+        XCTAssertNil(p[category])
     }
 
-    func testSupportNeedsAnEmailAndHasItsOwnEvent() throws {
-        XCTAssertEqual(FeedbackForm.check(.support, message: "help", email: ""), .failure(.needEmail))
-        XCTAssertEqual(FeedbackForm.check(.support, message: "help", email: "nope"), .failure(.badEmail))
-        guard case .success(let fb) = FeedbackForm.check(.support, message: "help", email: "a@b.com") else { return XCTFail("refused") }
-        let data = Data(FeedbackForm.body(.support, fb, distinctID: "fb-1", version: "1").utf8)
-        let o = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        XCTAssertEqual(o["event"] as? String, "support_requested")
+    func testOSName() {
+        XCTAssertEqual(FeedbackForm.osName(major: 15, minor: 1, patch: 0), "macOS 15.1")
+        XCTAssertEqual(FeedbackForm.osName(major: 14, minor: 6, patch: 1), "macOS 14.6.1")
     }
 
     func testTokenIsAProjectKey() {

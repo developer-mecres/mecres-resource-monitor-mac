@@ -36,6 +36,13 @@ enum Mock {
 final class NavButton: NSButton {
     let page: Page
     var isCurrent = false { didSet { needsDisplay = true } }
+    /// Unread support replies; 0 shows nothing.
+    var badge = 0 {
+        didSet {
+            setAccessibilityLabel(badge > 0 ? "\(page.title), \(badge) unread" : page.title)
+            needsDisplay = true
+        }
+    }
     private var hovering = false { didSet { needsDisplay = true } }
 
     init(page: Page) {
@@ -70,6 +77,17 @@ final class NavButton: NSButton {
         let s = page.title as NSString
         let h = s.size(withAttributes: attrs).height
         s.draw(at: NSPoint(x: 36, y: r.midY - h / 2), withAttributes: attrs)
+        if badge > 0 {
+            let n = "\(badge)" as NSString
+            let small: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 11, weight: .semibold),
+                                                        .foregroundColor: NSColor.white]
+            let size = n.size(withAttributes: small)
+            let w = max(16, size.width + 8)
+            let dot = NSRect(x: r.maxX - w - 8, y: r.midY - 8, width: w, height: 16)
+            Mock.accent.setFill()
+            NSBezierPath(roundedRect: dot, xRadius: 8, yRadius: 8).fill()
+            n.draw(at: NSPoint(x: dot.midX - size.width / 2, y: dot.midY - size.height / 2), withAttributes: small)
+        }
         if window?.firstResponder === self {
             NSColor.keyboardFocusIndicatorColor.setStroke()
             NSBezierPath(roundedRect: r.insetBy(dx: 1, dy: 1), xRadius: 6, yRadius: 6).stroke()
@@ -141,5 +159,135 @@ final class NavButton: NSButton {
             b.lineJoinStyle = .round
             b.stroke()
         }
+    }
+}
+
+/// The primary button (Send, Open): filled with the Mecres purple, whatever
+/// the system's accent colour is.
+@MainActor
+final class PrimaryButton: NSButton {
+    override var title: String {
+        didSet {
+            invalidateIntrinsicContentSize()
+            needsDisplay = true
+        }
+    }
+
+    init(_ text: String) {
+        super.init(frame: .zero)
+        title = text
+        isBordered = false
+        setButtonType(.momentaryChange)
+        translatesAutoresizingMaskIntoConstraints = false
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    private var textAttributes: [NSAttributedString.Key: Any] {
+        [.font: NSFont.systemFont(ofSize: 13, weight: .semibold), .foregroundColor: NSColor.white]
+    }
+
+    override var intrinsicContentSize: NSSize {
+        let w = (title as NSString).size(withAttributes: textAttributes).width
+        return NSSize(width: max(80, w.rounded(.up) + 32), height: 28)
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let r = bounds.insetBy(dx: 1, dy: 1)
+        Mock.accent.withAlphaComponent(!isEnabled ? 0.4 : (isHighlighted ? 0.75 : 1)).setFill()
+        NSBezierPath(roundedRect: r, xRadius: 6, yRadius: 6).fill()
+        let s = title as NSString
+        let size = s.size(withAttributes: textAttributes)
+        s.draw(at: NSPoint(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2), withAttributes: textAttributes)
+        if window?.firstResponder === self {
+            NSColor.keyboardFocusIndicatorColor.setStroke()
+            NSBezierPath(roundedRect: bounds, xRadius: 7, yRadius: 7).stroke()
+        }
+    }
+
+    override var acceptsFirstResponder: Bool { isEnabled }
+    override func becomeFirstResponder() -> Bool { needsDisplay = true; return super.becomeFirstResponder() }
+    override func resignFirstResponder() -> Bool { needsDisplay = true; return super.resignFirstResponder() }
+}
+
+/// One choice in a small picker: outlined, filled with the Mecres purple
+/// when chosen.
+@MainActor
+final class ChipButton: NSButton {
+    var isChosen = false {
+        didSet {
+            setAccessibilityValue(isChosen ? 1 : 0)
+            needsDisplay = true
+        }
+    }
+
+    init(_ text: String) {
+        super.init(frame: .zero)
+        title = text
+        isBordered = false
+        setButtonType(.momentaryChange)
+        translatesAutoresizingMaskIntoConstraints = false
+        heightAnchor.constraint(equalToConstant: 28).isActive = true
+        setAccessibilityRole(.radioButton)
+        setAccessibilityValue(0)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), xRadius: 6, yRadius: 6)
+        (isChosen ? Mock.accent : Mock.panel).setFill()
+        path.fill()
+        (isChosen ? Mock.accent : Mock.border).setStroke()
+        path.stroke()
+        let attrs: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: 12, weight: isChosen ? .semibold : .regular),
+            .foregroundColor: (isChosen ? NSColor.white : Mock.text).withAlphaComponent(isEnabled ? 1 : 0.5),
+        ]
+        let s = title as NSString
+        let size = s.size(withAttributes: attrs)
+        s.draw(at: NSPoint(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2), withAttributes: attrs)
+        if window?.firstResponder === self {
+            NSColor.keyboardFocusIndicatorColor.setStroke()
+            NSBezierPath(roundedRect: bounds, xRadius: 7, yRadius: 7).stroke()
+        }
+    }
+
+    override var acceptsFirstResponder: Bool { isEnabled }
+    override func becomeFirstResponder() -> Bool { needsDisplay = true; return super.becomeFirstResponder() }
+    override func resignFirstResponder() -> Bool { needsDisplay = true; return super.resignFirstResponder() }
+}
+
+/// The coloured rating faces: yellow and smiling, or red and angry.
+enum Face {
+    static func image(happy: Bool) -> NSImage {
+        let img = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { r in
+            (happy ? NSColor.systemYellow : NSColor.systemRed).setFill()
+            NSBezierPath(ovalIn: r.insetBy(dx: 0.5, dy: 0.5)).fill()
+            let ink = happy ? Mock.text : NSColor.white
+            ink.setFill()
+            ink.setStroke()
+            NSBezierPath(ovalIn: NSRect(x: 5, y: 9, width: 2.4, height: 2.4)).fill()
+            NSBezierPath(ovalIn: NSRect(x: 10.6, y: 9, width: 2.4, height: 2.4)).fill()
+            let mouth = NSBezierPath()
+            mouth.lineWidth = 1.4
+            mouth.lineCapStyle = .round
+            if happy {
+                mouth.move(to: NSPoint(x: 5, y: 7))
+                mouth.curve(to: NSPoint(x: 13, y: 7), controlPoint1: NSPoint(x: 6.5, y: 3), controlPoint2: NSPoint(x: 11.5, y: 3))
+            } else {
+                mouth.move(to: NSPoint(x: 5.5, y: 4.5))
+                mouth.curve(to: NSPoint(x: 12.5, y: 4.5), controlPoint1: NSPoint(x: 7, y: 7.5), controlPoint2: NSPoint(x: 11, y: 7.5))
+                // Frowning brows.
+                mouth.move(to: NSPoint(x: 4.5, y: 13.8))
+                mouth.line(to: NSPoint(x: 7.8, y: 12))
+                mouth.move(to: NSPoint(x: 13.5, y: 13.8))
+                mouth.line(to: NSPoint(x: 10.2, y: 12))
+            }
+            mouth.stroke()
+            return true
+        }
+        img.accessibilityDescription = happy ? "Happy" : "Angry"
+        return img
     }
 }
