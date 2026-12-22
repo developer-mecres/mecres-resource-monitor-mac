@@ -143,7 +143,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
                           styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
         super.init()
         window.title = "Mecres Resource Monitor"
-        window.contentMinSize = NSSize(width: 860, height: 520)
+        window.contentMinSize = NSSize(width: 860, height: 620)
         window.isReleasedWhenClosed = false
         window.delegate = self
         // Never bigger than the screen it opens on (a 13-inch MacBook, say).
@@ -189,6 +189,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
             b.widthAnchor.constraint(equalTo: navStack.widthAnchor, constant: -20).isActive = true
             navButtons.append(b)
         }
+        addBrand(to: navStack)
 
         let panel = NSView()
         panel.wantsLayer = true
@@ -619,6 +620,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
 
         // About
         forms[.about] = form([
+            appIcon(size: 144),
             head("Mecres Resource Monitor"),
             NSTextField(labelWithString: host?.versionText ?? ""),
             gap(), head("Updates"),
@@ -636,6 +638,35 @@ final class MainWindow: NSObject, NSWindowDelegate {
         ])
         sync()
         syncSupport()
+    }
+
+    private func appIcon(size: CGFloat) -> NSImageView {
+        let v = NSImageView()
+        v.image = NSApp.applicationIconImage
+        v.imageScaling = .scaleProportionallyUpOrDown
+        v.translatesAutoresizingMaskIntoConstraints = false
+        v.widthAnchor.constraint(equalToConstant: size).isActive = true
+        v.heightAnchor.constraint(equalToConstant: size).isActive = true
+        return v
+    }
+
+    /// Under the list: a separator, then the icon and the name on two lines.
+    private func addBrand(to stack: NSStackView) {
+        let line = NSBox()
+        line.boxType = .separator
+        stack.setCustomSpacing(10, after: stack.arrangedSubviews.last ?? stack)
+        stack.addArrangedSubview(line)
+        line.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -20).isActive = true
+        let name = NSTextField(labelWithString: "Mecres\nResource Monitor")
+        name.maximumNumberOfLines = 2
+        name.font = .systemFont(ofSize: 15, weight: .semibold)
+        name.textColor = Mock.text
+        let brand = NSStackView(views: [appIcon(size: 56), name])
+        brand.orientation = .horizontal
+        brand.spacing = 10
+        brand.alignment = .centerY
+        stack.setCustomSpacing(10, after: line)
+        stack.addArrangedSubview(brand)
     }
 
     static func ticketsTitle(_ unread: Int) -> String {

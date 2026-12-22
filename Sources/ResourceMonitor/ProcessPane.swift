@@ -494,9 +494,25 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
         return i.proc.map { .proc($0) }
     }
 
+    /// Whether the selection is part of macOS, which this app never ends.
+    private func systemSelected() -> Bool {
+        let pid: Int32
+        switch selection() {
+        case .none: return false
+        case .group(let g): return g.kind == .system
+        case .proc(let p): pid = p.pid
+        case .cpu(let r): pid = r.pid
+        }
+        return ProcessGroups.group(procs).contains { $0.kind == .system && $0.pids.contains(pid) }
+    }
+
     private func updateButtons() {
         let on = selection() != nil
-        for b in actionButtons { b.isEnabled = on }
+        let system = systemSelected()
+        for b in actionButtons {
+            b.isEnabled = on
+            b.isHidden = system
+        }
     }
 
     @objc private func actionPressed(_ sender: NSButton) {
@@ -516,7 +532,7 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
     }
 
     private func contextMenu() -> NSMenu? {
-        guard selection() != nil else { return nil }
+        guard selection() != nil, !systemSelected() else { return nil }
         let m = NSMenu()
         m.autoenablesItems = false
         for a in KillAction.allCases {
@@ -530,6 +546,10 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 
     private func perform(_ action: KillAction) {
         guard let t = selection() else { return }
+        if systemSelected() {
+            _ = ProcessKiller.run(.failure(.system), host: host, window: view.window)
+            return
+        }
         let me = getpid()
         let plan: Result<KillPlan, KillRefusal>
         switch t {
