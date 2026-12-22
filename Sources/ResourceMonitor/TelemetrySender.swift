@@ -31,6 +31,8 @@ final class TelemetrySender: @unchecked Sendable {
     private var distinctID: String?
     private var events = TelemetryQueue(now: 0)
     private var sending = false
+    private var logs: [LogLine] = []
+    private var sendingLogs = false
     private var timer: DispatchSourceTimer?
     private var path: NWPathMonitor?
     /// Waiting crash files: a pass sends each once; the next pass waits on backoff.
@@ -91,6 +93,17 @@ final class TelemetrySender: @unchecked Sendable {
         q.async { [self] in networkBack() }
     }
 
+    /// Queues a log line if sharing is on. Text is scrubbed before it is kept.
+    func log(_ level: String, _ message: String) {
+        let at = TelemetrySender.now()
+        q.async { [self] in
+            guard enabled, keys.sentry != nil,
+                  let line = SentryLogs.clean(level: level, message: message, at: at) else { return }
+            if logs.count >= SentryLogs.queueCap { logs.removeFirst() }
+            logs.append(line)
+        }
+    }
+
     /// At quit: sends what is queued and waits at most `timeout` seconds.
     /// After a failed send (most likely offline) it doesn't wait at all,
     /// so quitting is never held up; those events are dropped (they are
@@ -106,7 +119,32 @@ final class TelemetrySender: @unchecked Sendable {
                          contentType: "application/json") { _ in group.leave() }
             }
         }
+        q.sync { [self] in
+            guard enabled, let dsn = keys.sentry, !logs.isEmpty else { return }
+            group.enter()
+            postLogs(dsn) { group.leave() }
+        }
         _ = group.wait(timeout: .now() + timeout)
+    }
+
+    /// Sends the queued log lines to Sentry; keeps them for a retry if offline.
+    private func postLogs(_ dsn: SentryDSN, done: @escaping @Sendable () -> Void) {
+        guard let traceID = InstallID.eventID(TelemetrySender.randomBytes(16)) else { done(); return }
+        let batch = logs
+        sendingLogs = true
+        let gen = generation
+        let body = SentryLogs.envelope(batch, traceID: traceID, sentAt: TelemetrySender.now(), app: app)
+        let auth = SentryEnvelope.authHeader(key: dsn.publicKey, version: app.version)
+        post(dsn.envelopeURL, body: body, contentType: "application/x-sentry-envelope",
+             extra: ["X-Sentry-Auth": auth]) { [weak self] status in
+            guard let self else { done(); return }
+            self.q.async {
+                defer { done() }
+                guard gen == self.generation else { return } // Turned off meanwhile: dropped.
+                self.sendingLogs = false
+                if !SendResult.shouldRetry(status: status) { self.logs.removeFirst(min(batch.count, self.logs.count)) }
+            }
+        }
     }
 
     // MARK: On q
@@ -131,6 +169,8 @@ final class TelemetrySender: @unchecked Sendable {
         enabled = false
         generation &+= 1
         events.clear()
+        logs.removeAll()
+        sendingLogs = false
         timer?.cancel()
         timer = nil
         path?.cancel()
@@ -181,6 +221,9 @@ final class TelemetrySender: @unchecked Sendable {
         guard enabled else { return }
         let now = TelemetrySender.now()
         if keys.sentry != nil, crashPending == 0, crashRetry.isDue(now: now) { sendCrashes(now: now) }
+        if !sendingLogs, let dsn = keys.sentry, logs.count >= 20 || (logs.first.map { now &- $0.at >= 60 } ?? false) {
+            postLogs(dsn) {}
+        }
         guard !sending, let ph = keys.posthog, let id = distinctID else { return }
         let batch = forceDue ? events.takeBatch() : events.takeDue(now: now)
         guard !batch.isEmpty else { return }

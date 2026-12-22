@@ -145,6 +145,20 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
         }
     }
 
+    /// Sends the happy/angry mood to the rating survey. One tap is the person's own choice,
+    /// so like the form it does not depend on "Share usage data". No retry.
+    static func sendRating(liked: Bool) {
+        let id = "rt-" + (InstallID.uuidV4(TelemetrySender.randomBytes(16)) ?? "unknown")
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
+        guard let url = URL(string: FeedbackForm.captureURL) else { return }
+        var r = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        r.httpMethod = "POST"
+        r.httpShouldHandleCookies = false
+        r.httpBody = Data(FeedbackForm.ratingBody(liked: liked, distinctID: id, version: version).utf8)
+        r.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        session.dataTask(with: r) { _, _, _ in }.resume()
+    }
+
     private func post(_ body: String) {
         // A captive portal's redirect, or a reply from another host, is not
         // "sent": only a 2xx from PostHog's own host is (Net.post).

@@ -590,9 +590,9 @@ final class MainWindow: NSObject, NSWindowDelegate {
                  note("Send a support request. We reply by email.")]),
             row([button("Submit feedback", symbol: "bubble.left") { [weak self] in self?.host?.showFeedback() },
                  note("Ideas, bugs, anything you'd change.")]),
-            gap(), head("Liking Mecres Resource Monitor so far?"),
-            row([button("Yes", symbol: "hand.thumbsup") { [weak self] in self?.rated(true) },
-                 button("Not really", symbol: "hand.thumbsdown") { [weak self] in self?.rated(false) }]),
+            gap(), head("How is Mecres Resource Monitor working for you?"),
+            row([button("😊 Happy") { [weak self] in self?.rated(true) },
+                 button("😠 Angry") { [weak self] in self?.rated(false) }]),
             rateText,
             shareDetails,
         ])
@@ -621,6 +621,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
                                                      (.iconOnly, "Mecres icon")]
 
     private func rated(_ liked: Bool) {
+        FeedbackWindow.sendRating(liked: liked)
         rateText.stringValue = liked
             ? "Thank you for the feedback, and for your continued trust and support! If you're feeling generous, a review on TrustRadius or Capterra helps other people find us."
             : "We're sorry it isn't working well for you. Do you want to share more details? It helps us fix it."

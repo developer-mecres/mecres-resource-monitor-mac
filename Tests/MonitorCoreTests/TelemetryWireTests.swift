@@ -485,4 +485,23 @@ final class FixedWriterTests: XCTestCase {
         XCTAssertEqual(FixedWriter.offset(of: 0x1000_0000, base: 0x1000_0000, size: 1), 0)
         XCTAssertNil(FixedWriter.offset(of: 5, base: 5, size: 0))
     }
+
+    func testLogTextIsScrubbed() {
+        let l = SentryLogs.clean(level: "WARN", message: "cannot open /Users/arif/x.txt for arif@example.com", at: 5)
+        XCTAssertEqual(l?.level, "warn")
+        for bad in ["arif", "Users", "example"] { XCTAssertFalse(l?.message.contains(bad) ?? true, bad) }
+        XCTAssertNil(SentryLogs.clean(level: "loud", message: "hi", at: 0))
+        XCTAssertNil(SentryLogs.clean(level: "info", message: "   ", at: 0))
+        XCTAssertLessThanOrEqual(SentryLogs.clean(level: "info", message: String(repeating: "a ", count: 400), at: 0)?.message.count ?? 999, SentryLogs.textMax)
+    }
+
+    func testLogEnvelopeHasNoPersonalFields() {
+        let app = AppInfo.mac(version: "2026.12.19", osVersion: "14.5.0")
+        let line = SentryLogs.clean(level: "error", message: "disk query failed", at: 1_797_757_200)!
+        let env = SentryLogs.envelope([line], traceID: "0123456789abcdef0123456789abcdef", sentAt: 1_797_757_260, app: app)
+        XCTAssertEqual(env.split(separator: "\n").count, 3)
+        XCTAssertTrue(env.contains("\"type\":\"log\""))
+        XCTAssertTrue(env.contains("disk query failed"))
+        for never in ["user", "server_name", "ip_address", "user.email"] { XCTAssertFalse(env.contains(never), never) }
+    }
 }

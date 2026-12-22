@@ -83,6 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         updater.start(cfg)
         syncTelemetry()
         telemetry.track("app_opened", ["mode": .text(cfg.displayMode.rawValue)])
+        telemetry.log("info", "app opened")
         if pickedAtFirstRun { telemetry.track("display_mode_chosen", ["mode": .text(cfg.displayMode.rawValue)]) }
         let hourly = Timer(timeInterval: 3600, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.reportSelfUsage() }
