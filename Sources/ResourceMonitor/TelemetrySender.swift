@@ -37,6 +37,9 @@ final class TelemetrySender: @unchecked Sendable {
     private var path: NWPathMonitor?
     /// Waiting crash files: a pass sends each once; the next pass waits on backoff.
     private var crashRetry = RetrySchedule(dueAt: nil)
+    /// Backoff for Sentry log sends: offline, they wait 60 s doubling to
+    /// 15 minutes instead of retrying on every 15-second check.
+    private var logsRetry = RetrySchedule(dueAt: nil)
     private var crashPending = 0
     private var crashPassFailed = false
     private var forceDue = false // Self-test only.
@@ -120,7 +123,7 @@ final class TelemetrySender: @unchecked Sendable {
             }
         }
         q.sync { [self] in
-            guard enabled, let dsn = keys.sentry, !logs.isEmpty else { return }
+            guard enabled, logsRetry.failures == 0, !sendingLogs, let dsn = keys.sentry, !logs.isEmpty else { return }
             group.enter()
             postLogs(dsn) { group.leave() }
         }
@@ -135,14 +138,19 @@ final class TelemetrySender: @unchecked Sendable {
         let gen = generation
         let body = SentryLogs.envelope(batch, traceID: traceID, sentAt: TelemetrySender.now(), app: app)
         let auth = SentryEnvelope.authHeader(key: dsn.publicKey, version: app.version)
-        post(dsn.envelopeURL, body: body, contentType: "application/x-sentry-envelope",
-             extra: ["X-Sentry-Auth": auth]) { [weak self] status in
+        Net.post(session, dsn.envelopeURL, body: Data(body.utf8), contentType: "application/x-sentry-envelope",
+                 headers: ["X-Sentry-Auth": auth]) { [weak self] status in
             guard let self else { done(); return }
             self.q.async {
                 defer { done() }
                 guard gen == self.generation else { return } // Turned off meanwhile: dropped.
                 self.sendingLogs = false
-                if !SendResult.shouldRetry(status: status) { self.logs.removeFirst(min(batch.count, self.logs.count)) }
+                if SendResult.shouldRetry(status: status) {
+                    self.logsRetry.failed(now: TelemetrySender.now()) // Kept for the next try.
+                } else {
+                    self.logsRetry.succeeded()
+                    self.logs.removeFirst(min(batch.count, self.logs.count))
+                }
             }
         }
     }
@@ -156,6 +164,7 @@ final class TelemetrySender: @unchecked Sendable {
         let now = TelemetrySender.now()
         events = TelemetryQueue(now: now)
         crashRetry = RetrySchedule(dueAt: nil)
+        logsRetry = RetrySchedule(dueAt: nil)
         crashPending = 0
         if keys.posthog != nil { distinctID = loadOrMakeID() }
         if keys.any {
@@ -177,6 +186,7 @@ final class TelemetrySender: @unchecked Sendable {
         path = nil
         sending = false
         crashRetry = RetrySchedule(dueAt: nil)
+        logsRetry = RetrySchedule(dueAt: nil)
         crashPending = 0
         distinctID = nil
         let fm = FileManager.default
@@ -215,13 +225,15 @@ final class TelemetrySender: @unchecked Sendable {
         let now = TelemetrySender.now()
         events.networkBack(now: now)
         crashRetry.networkBack(now: now)
+        logsRetry.networkBack(now: now)
     }
 
     private func tick() {
         guard enabled else { return }
         let now = TelemetrySender.now()
         if keys.sentry != nil, crashPending == 0, crashRetry.isDue(now: now) { sendCrashes(now: now) }
-        if !sendingLogs, let dsn = keys.sentry, logs.count >= 20 || (logs.first.map { now &- $0.at >= 60 } ?? false) {
+        if !sendingLogs, logsRetry.failures == 0 || logsRetry.isDue(now: now), let dsn = keys.sentry,
+           logs.count >= 20 || (logs.first.map { now &- $0.at >= 60 } ?? false) {
             postLogs(dsn) {}
         }
         guard !sending, let ph = keys.posthog, let id = distinctID else { return }
