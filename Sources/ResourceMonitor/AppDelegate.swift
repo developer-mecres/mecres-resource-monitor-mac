@@ -52,9 +52,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     private var telemetryOn: Bool?
     private var selfUsage = SelfUsage()
     private var usageTimer: Timer?
+    private var supportTimer: Timer?
 
     func applicationDidFinishLaunching(_ note: Notification) {
         CrashCapture.install(dataDir: Store.dir, app: telemetry.app) // Writes nothing until allowed.
+        installEditMenu()
         cfg = Store.loadSettings()
         let region = Locale.current.region?.identifier
         needsConsent = ConsentRules.needsConsent(region: region, timeZone: TimeZone.current.identifier)
@@ -99,6 +101,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         statusItem.button?.font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
         let menu = NSMenu()
         menu.delegate = self // Rebuilt each time it opens, so it's always current.
+        menu.autoenablesItems = false
+        themeMenu(menu)
         statusItem.menu = menu
 
         notifier = Notifier { [weak self] id in self?.alertClicked(id) }
@@ -141,6 +145,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         updateStatusItem()
         updateReadout()
         if !atLogin { openMain(.overview) }
+        startSupport()
+    }
+
+    /// Support replies: asked for at launch and every 15 minutes, and only
+    /// when a ticket is unfinished.
+    private func startSupport() {
+        SupportData.changed = { [weak self] in
+            self?.main?.syncSupport()
+            TicketsWindow.reload()
+        }
+        let t = Timer(timeInterval: 900, repeats: true) { _ in
+            MainActor.assumeIsolated { SupportClient.refresh() }
+        }
+        t.tolerance = 60
+        RunLoop.main.add(t, forMode: .common)
+        supportTimer = t
+        SupportClient.refresh()
+    }
+
+    /// A menu bar app shows no main menu, but macOS only runs Command-X, C,
+    /// V, A and Z in text fields through an Edit menu's key equivalents.
+    private func installEditMenu() {
+        let edit = NSMenu(title: "Edit")
+        edit.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
+        edit.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "Z") // Capital: with Shift.
+        edit.addItem(.separator())
+        edit.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        let main = NSMenu()
+        // The first item is where macOS puts the app's own menu.
+        for submenu in [NSMenu(), edit] {
+            let i = NSMenuItem()
+            i.submenu = submenu
+            main.addItem(i)
+        }
+        NSApp.mainMenu = main
     }
 
     /// Double-clicking the app in Finder while it runs.
@@ -151,6 +193,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
 
     func applicationWillTerminate(_ note: Notification) {
         watcher?.stop()
+        FeedbackWindow.closeForQuit() // An unsent rating still goes.
         telemetry.track("session_ended")
         telemetry.flush(timeout: 2) // Waits at most 2 seconds.
     }
@@ -221,6 +264,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         updateStatusItem()
         updateReadout()
         main?.tick() // The Memory and CPU lists, only while showing.
+        DiskPreloader.shared.tick(cpu: s.cpuPercent, volumes: s.volumes) { hasFullDiskAccess }
     }
 
     // MARK: GPU and temperature
@@ -299,15 +343,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     }
 
     private func lines() -> [ReadoutLine] {
-        guard let s = last else { return [ReadoutLine(text: "Reading...", level: 0)] }
+        guard let s = last else { return [ReadoutLine(text: "Reading...", level: 0), ReadoutLine(text: "", level: 0, kind: .brand)] }
         let metrics = cfg.visible(cfg.displayMode == .sidebar ? cfg.sidebarMetrics : cfg.widgetMetrics)
-        // A heading with the Mecres icon, then a line between each part.
-        var out = [ReadoutLine(text: "Resource Monitor", level: 0, kind: .heading)]
+        // A line between each part, and the Mecres bar at the bottom.
+        var out: [ReadoutLine] = []
         for m in metrics {
-            out.append(ReadoutLine(text: "", level: 0, kind: .separator))
+            if !out.isEmpty { out.append(ReadoutLine(text: "", level: 0, kind: .separator)) }
             out += metricLines(m, s, compact: false)
         }
         if metrics.isEmpty { out.append(ReadoutLine(text: "Nothing picked. Pick under Display.", level: 0)) }
+        out.append(ReadoutLine(text: "", level: 0, kind: .brand))
         return out
     }
 
@@ -520,7 +565,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     // MARK: MainWindowHost
 
     var settings: Settings { cfg }
-    func screenViewed(_ page: Page) { telemetry.track("screen_viewed", ["screen": .text("\(page)")]) }
+    func screenViewed(_ page: Page) {
+        telemetry.track("screen_viewed", ["screen": .text("\(page)")])
+        if page == .help { SupportClient.refresh() }
+    }
     func openLink(_ s: String) { open(s) }
     func openSettingsFile() { if let u = Store.settingsURL { NSWorkspace.shared.open(u) } }
     var versionText: String { "Version \(version) (\(cfg.beta ? "beta" : "stable"))" }
@@ -531,7 +579,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     }
     var feedbackURL: String { "\(AppDelegate.repo)/issues/new?labels=feedback" }
     func showFeedback() { FeedbackWindow.show() }
-    func showSupport() { FeedbackWindow.show(.support) }
+    func showSupport() { SupportWindow.show() }
+    func showTickets() { TicketsWindow.show() }
     var supportURL: String { "\(AppDelegate.repo)/issues/new?labels=support" }
     var repoURL: String { AppDelegate.repo }
     func showWelcome() {
@@ -663,19 +712,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     func menuWillOpen(_ menu: NSMenu) { hoverCard.hide() }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
-        notifier.refreshPermission() // The user may have changed it in System Settings.
         menu.removeAllItems()
         for item in buildMenu().items {
             item.menu?.removeItem(item)
             menu.addItem(item)
         }
-    }
-
-    private func item(_ title: String, _ on: Bool = false, enabled: Bool = true, _ action: @escaping @MainActor () -> Void) -> NSMenuItem {
-        let i = ClosureMenuItem(title: title, run: action)
-        i.state = on ? .on : .off
-        i.isEnabled = enabled
-        return i
     }
 
     func change(_ f: (inout Settings) -> Void) {
@@ -687,124 +728,110 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         apply(old)
     }
 
-    private func submenu(_ title: String, _ items: [NSMenuItem]) -> NSMenuItem {
-        let i = NSMenuItem(title: title, action: nil, keyEquivalent: "")
-        let m = NSMenu(title: title)
-        m.autoenablesItems = false
-        items.forEach { m.addItem($0) }
-        i.submenu = m
-        return i
-    }
-
+    /// The right-click menu of the widget and sidebar, and the menu bar
+    /// item's menu. Everything else is in the main window.
     func buildMenu() -> NSMenu {
         let m = NSMenu()
         m.autoenablesItems = false
-        let c = cfg
-        m.addItem(item("Open Mecres Resource Monitor") { [weak self] in self?.openMain(.overview) })
-        m.addItem(item("Activity") { [weak self] in self?.openMain(.activity) })
-        m.addItem(.separator())
-        // The display choice sits at the top level, the first thing seen.
-        let label = NSMenuItem(title: "Display", action: nil, keyEquivalent: "")
-        label.isEnabled = false
-        m.addItem(label)
-        let modes: [(DisplayMode, String)] = [(.widget, "Desktop widget"), (.taskbar, "Menu bar readout"), (.sidebar, "Floating sidebar")]
-        for (mode, name) in modes {
-            m.addItem(item(name, c.displayMode == mode) { [weak self] in self?.change { $0.displayMode = mode; $0.displayChosen = true } })
-        }
-        m.addItem(item("Help me choose...") { [weak self] in
-            guard let self else { return }
-            if let pick = self.askDisplayMode(current: self.cfg.displayMode) { self.change { $0.displayMode = pick } }
+        themeMenu(m)
+        let unread = SupportData.load().unreadCount
+        m.addItem(themed("Open Mecres Resource Monitor", "gauge") { [weak self] in self?.openMain(.overview) })
+        m.addItem(themed(unread > 0 ? "Help and support (\(unread))" : "Help and support", "lifepreserver") { [weak self] in
+            self?.openMain(.help)
         })
+        m.addItem(themed("About", "info.circle") { [weak self] in self?.openMain(.about) })
         m.addItem(.separator())
-        var widget: [NSMenuItem] = [
-            item("Always on top", c.widgetOnTop) { [weak self] in self?.change { $0.widgetOnTop.toggle() } },
-            item("Click-through (Control-Option-Command-M)", c.widgetClickThrough) { [weak self] in self?.toggleClickThrough() },
-        ]
-        for o in [100, 85, 70, 50] {
-            widget.append(item("Opacity \(o)%", c.widgetOpacity == o) { [weak self] in self?.change { $0.widgetOpacity = o } })
-        }
-        m.addItem(submenu("Widget", widget))
-        var metrics: [(Metric, String)] = [(.cpu, "CPU"), (.ram, "Memory"), (.net, "Network"), (.disk, "Disk")]
-        if c.showGPU && gpuAvailable { metrics.append((.gpu, "GPU")) }
-        if c.showTemp && tempAvailable { metrics.append((.temp, "Temperature")) }
-        m.addItem(submenu("Menu bar readout shows (pick two)", metrics.map { metric, name in
-            item(name, c.taskbarMetrics.contains(metric), enabled: !Picks.isDisabled(c.taskbarMetrics, metric)) { [weak self] in
-                self?.change { Picks.toggle(&$0.taskbarMetrics, metric) }
-            }
-        }))
-        m.addItem(submenu("Sidebar", [
-            item("Left edge", c.sidebarEdge == .left) { [weak self] in self?.change { $0.sidebarEdge = .left } },
-            item("Right edge", c.sidebarEdge == .right) { [weak self] in self?.change { $0.sidebarEdge = .right } },
-        ]))
-        var shows: [(TrayShows, String)] = [(.cpu, "CPU"), (.ram, "Memory"), (.net, "Network")]
-        if c.showTemp && tempAvailable { shows.append((.temp, "Temperature")) }
-        shows.append((.iconOnly, "Icon only"))
-        m.addItem(submenu("Menu bar icon shows", shows.map { t, name in
-            item(name, c.trayShows == t) { [weak self] in self?.change { $0.trayShows = t } }
-        }))
-        m.addItem(submenu("Refresh", refreshChoices.map { r in
-            item(r == 1 ? "Every second" : "Every \(r) seconds", c.refreshSecs == r) { [weak self] in self?.change { $0.refreshSecs = r } }
-        }))
-        let paused = pausedUntil.map { $0 > nowSecs() } ?? false
-        var al: [NSMenuItem] = [
-            item("Memory above \(c.memLimit)%", c.memAlert) { [weak self] in self?.change { $0.memAlert.toggle() } },
-            item("CPU above \(c.cpuLimit)%", c.cpuAlert) { [weak self] in self?.change { $0.cpuAlert.toggle() } },
-            item("Storage above \(c.diskLimit)%", c.diskAlert) { [weak self] in self?.change { $0.diskAlert.toggle() } },
-            .separator(),
-            item("Storage spike (\(c.spikeGB) GB in \(Format.window(c.spikeWindowSecs)))", c.storageSpike) { [weak self] in self?.change { $0.storageSpike.toggle() } },
-            item("Memory spike", c.memSpike) { [weak self] in self?.change { $0.memSpike.toggle() } },
-            item("CPU spike", c.cpuSpike) { [weak self] in self?.change { $0.cpuSpike.toggle() } },
-            .separator(),
-            item("Show alert notifications", c.notifications) { [weak self] in self?.change { $0.notifications.toggle() } },
-        ]
-        if paused {
-            al.append(item("Resume alerts") { [weak self] in self?.pausedUntil = nil; self?.updateStatusItem() })
-        } else {
-            al.append(item("Pause alerts for 1 hour") { [weak self] in
-                guard let self else { return }
-                self.pausedUntil = self.nowSecs() + 3600
-                self.updateStatusItem()
-            })
-        }
-        if notifier.isOffInSystemSettings {
-            al.append(item("Notifications are off in System Settings...") { [weak self] in
-                self?.openSystemSettingsNotifications()
-            })
-        }
-        m.addItem(submenu("Alerts", al))
-        m.addItem(.separator())
-        m.addItem(item("Open at login", c.startWithOS) { [weak self] in self?.change { $0.startWithOS.toggle() } })
-        m.addItem(item("Share usage and diagnostic data", c.shareData) { [weak self] in
-            guard let self else { return }
-            let consentNeeded = self.needsConsent
-            self.change {
-                $0.shareData.toggle()
-                if consentNeeded { $0.consent = $0.shareData ? .granted : .denied }
-            }
-        })
-        m.addItem(item("Install updates automatically", c.autoUpdate) { [weak self] in self?.change { $0.autoUpdate.toggle() } })
-        m.addItem(item("Get beta versions", c.beta) { [weak self] in self?.change { $0.beta.toggle() } })
-        m.addItem(item("Open the settings file") {
-            if let u = Store.settingsURL { NSWorkspace.shared.open(u) }
-        })
-        m.addItem(.separator())
-        m.addItem(submenu("Help and support", [
-            item("Contact support") { FeedbackWindow.show(.support) },
-            item("Submit feedback") { FeedbackWindow.show() },
-        ]))
-        m.addItem(item("Check for updates") { [weak self] in self?.checkForUpdates() })
-        m.addItem(item("View source code") { [weak self] in self?.open(AppDelegate.repo) })
-        m.addItem(item("Settings...") { [weak self] in self?.openMain(.settings) })
-        m.addItem(item("About") { [weak self] in self?.openMain(.about) })
-        m.addItem(.separator())
-        m.addItem(item("Quit") { NSApp.terminate(nil) })
+        m.addItem(themed("Exit", "power") { NSApp.terminate(nil) })
         return m
     }
 
-    private func openSystemSettingsNotifications() {
+    /// The app's light theme, also when macOS is in dark mode.
+    private func themeMenu(_ m: NSMenu) {
+        if #available(macOS 14.0, *) { m.appearance = NSAppearance(named: .aqua) }
+    }
+
+    private func themed(_ title: String, _ symbol: String, _ action: @escaping @MainActor () -> Void) -> NSMenuItem {
+        let i = ClosureMenuItem(title: title, run: action)
+        i.view = ThemedMenuRow(title: title, symbol: symbol)
+        return i
+    }
+
+    // MARK: Alerts, from the Settings screen
+
+    var alertsPaused: Bool { pausedUntil.map { $0 > nowSecs() } ?? false }
+    func toggleAlertPause() {
+        pausedUntil = alertsPaused ? nil : nowSecs() + 3600
+        updateStatusItem()
+        main?.sync()
+    }
+    var notificationsBlocked: Bool {
+        notifier.refreshPermission() // The user may have changed it in System Settings.
+        return notifier.isOffInSystemSettings
+    }
+
+    func openSystemSettingsNotifications() {
         if let u = URL(string: "x-apple.systempreferences:com.apple.preference.notifications") {
             NSWorkspace.shared.open(u)
         }
+    }
+}
+
+/// One row of the app's menus, drawn in the app's colours: white, lilac
+/// behind the row pointed at, purple icons.
+@MainActor
+final class ThemedMenuRow: NSView {
+    private let title: String
+    private let symbol: String
+    private var hovering = false { didSet { needsDisplay = true } }
+    private static let font = NSFont.systemFont(ofSize: 13)
+
+    init(title: String, symbol: String) {
+        self.title = title
+        self.symbol = symbol
+        let w = (title as NSString).size(withAttributes: [.font: ThemedMenuRow.font]).width
+        super.init(frame: NSRect(x: 0, y: 0, width: max(240, w.rounded(.up) + 56), height: 28))
+        autoresizingMask = [.width]
+        appearance = NSAppearance(named: .aqua)
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self, userInfo: nil))
+        setAccessibilityElement(true)
+        setAccessibilityRole(.menuItem)
+        setAccessibilityLabel(title)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func mouseEntered(with event: NSEvent) { hovering = true }
+    override func mouseExited(with event: NSEvent) { hovering = false }
+    override func mouseUp(with event: NSEvent) { choose() }
+    override var acceptsFirstResponder: Bool { true }
+    override func keyDown(with event: NSEvent) {
+        // Return, keypad Enter and Space choose; arrows and Escape go to the menu.
+        if [36, 76, 49].contains(event.keyCode) { choose() } else { super.keyDown(with: event) }
+    }
+    override func accessibilityPerformPress() -> Bool { choose(); return true }
+    override func viewDidMoveToWindow() { hovering = false }
+
+    private func choose() {
+        guard let item = enclosingMenuItem, let menu = item.menu else { return }
+        menu.cancelTracking()
+        let i = menu.index(of: item)
+        if i >= 0 { menu.performActionForItem(at: i) }
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        Mock.panel.setFill()
+        bounds.fill()
+        if hovering || enclosingMenuItem?.isHighlighted == true {
+            Mock.selected.setFill()
+            NSBezierPath(roundedRect: bounds.insetBy(dx: 5, dy: 1), xRadius: 6, yRadius: 6).fill()
+        }
+        if let img = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(paletteColors: [Mock.accent])) {
+            img.draw(in: NSRect(x: 14, y: bounds.midY - img.size.height / 2, width: img.size.width, height: img.size.height))
+        }
+        let attrs: [NSAttributedString.Key: Any] = [.font: ThemedMenuRow.font, .foregroundColor: Mock.text]
+        let h = (title as NSString).size(withAttributes: attrs).height
+        (title as NSString).draw(at: NSPoint(x: 40, y: bounds.midY - h / 2), withAttributes: attrs)
     }
 }
 

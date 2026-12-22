@@ -39,8 +39,9 @@ macOS also asks whether the app may send notifications; say Allow so alerts
 can pop up.
 
 After that the app lives in the menu bar (a gauge icon with the CPU number).
-Click it for the menu: **Open Mecres Resource Monitor** is at the top, then
-the three display choices and **Help me choose...**. Clicking an alert
+Click it for the menu: **Open Mecres Resource Monitor**, **Help and
+support**, **About** and **Exit** (the widget and sidebar have the same
+right-click menu); everything else is in the main window. Clicking an alert
 notification opens Activity on that alert. Opening the app again from
 Finder or Launchpad also brings up the main window; at login it starts
 quietly in the menu bar.
@@ -66,7 +67,9 @@ that needs full Xcode, not only the command line tools.
   biggest first. A browser's helper processes are one row (open it to see
   them), everything macOS runs itself is one **Mac operating system** row,
   and a vendor's background service (TeamViewer, LogMeIn and the like) joins
-  its app. Other users' processes have no memory number without admin rights.
+  its app. A program counts as macOS only if it's in macOS's sealed folders
+  or carries Apple's own signature (checked in the background, on this Mac
+  only). Other users' processes have no memory number without admin rights.
 - **CPU**: every process, not grouped, by CPU in whole percent of the whole
   Mac. **Show all processes** (off by default) also lists those at 1% or less.
 - On both lists: **End task** (asks the app to quit), **Kill process**
@@ -103,7 +106,7 @@ it the alert still fires and says it couldn't name the folder.
 `~/Library/Application Support/Mecres/ResourceMonitor/`
 
 - `settings.json`: every setting (the same ones as the Settings and
-  Display screens). **Open the settings file** in the menu opens it; the app picks up your changes within one refresh. A value it can't
+  Display screens). **Open the settings file** on the Settings screen opens it; the app picks up your changes within one refresh. A value it can't
   read is reset to its default; the rest are kept.
 - `activity.jsonl`: the alert history (newest 2,000 alerts, at most 90 days).
 

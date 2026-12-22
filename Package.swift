@@ -24,6 +24,6 @@ let package = Package(
             linkerSettings: [.linkedFramework("Carbon"), .linkedFramework("UserNotifications"), .linkedFramework("ServiceManagement"),
                              .linkedFramework("IOKit")]
         ),
-        .testTarget(name: "MonitorCoreTests", dependencies: ["MonitorCore"]),
+        .testTarget(name: "MonitorCoreTests", dependencies: ["MonitorCore"], exclude: ["fixtures"]),
     ]
 )

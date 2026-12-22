@@ -251,7 +251,8 @@ final class Dec21GroupingTests: XCTestCase {
             p(91, 1, "Dock", "/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock", mem: 50),
             p(92, 1, "mds", "/System/Library/Frameworks/CoreServices.framework/mds", mem: nil),
             p(93, 1, "syslogd", "/usr/sbin/syslogd", mem: nil),
-            p(94, 1, "secret", nil, mem: nil), // Root's process: no path.
+            p(94, 1, "syspolicyd", nil, mem: nil), // No path, but a name macOS uses.
+            p(99, 1, "secret", nil, mem: nil), // No path and no known name: not shown as macOS.
             p(95, 1, "Mail", "/System/Applications/Mail.app/Contents/MacOS/Mail", mem: 10),
             p(96, 1, "Finder", "/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder", mem: 20),
             p(97, 1, "Safari", "/System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari", mem: 30),
@@ -262,6 +263,7 @@ final class Dec21GroupingTests: XCTestCase {
         XCTAssertEqual(Set(os?.pids ?? []), [1, 90, 91, 92, 93, 94])
         XCTAssertEqual(os?.mem, 50)
         XCTAssertEqual(os?.unreadable, 5)
+        XCTAssertEqual(group(gs, "secret")?.kind, .other)
         XCTAssertEqual(group(gs, "Mail")?.kind, .app)
         XCTAssertEqual(group(gs, "Finder")?.kind, .app)
         XCTAssertEqual(group(gs, "Safari")?.kind, .app)
@@ -313,11 +315,12 @@ final class Dec21GroupingTests: XCTestCase {
             p(601, 600, "node", "/opt/homebrew/bin/node", mem: 50),    // Outside any app, started by VS Code.
             p(602, 601, "hidden", nil, mem: nil),                      // No path, under node.
             p(603, 1, "node", "/opt/homebrew/bin/node", mem: 10),      // Started by launchd: its own row.
-            p(604, 1, "orphan", nil, mem: nil),                        // No path, no app above: macOS.
+            p(604, 1, "orphan", nil, mem: nil),                        // No path, no app above, no known name: its own row.
         ])
         XCTAssertEqual(Set(group(gs, "Visual Studio Code")?.pids ?? []), [600, 601, 602])
         XCTAssertEqual(group(gs, "node")?.pids, [603])
-        XCTAssertEqual(group(gs, ProcessGroups.systemName)?.pids, [604])
+        XCTAssertEqual(group(gs, "orphan")?.pids, [604])
+        XCTAssertNil(group(gs, ProcessGroups.systemName))
     }
 
     func testTerminalChildrenThroughShellJoinTerminal() {
@@ -327,8 +330,8 @@ final class Dec21GroupingTests: XCTestCase {
             p(702, 701, "zsh", "/bin/zsh"),
             p(703, 702, "python3", "/opt/homebrew/bin/python3"),
         ])
-        XCTAssertEqual(Set(group(gs, "Terminal")?.pids ?? []), [700, 703])
-        XCTAssertEqual(Set(group(gs, ProcessGroups.systemName)?.pids ?? []), [701, 702]) // Under /usr and /bin.
+        // The shell is Terminal's too, not a part of macOS running on its own.
+        XCTAssertEqual(Set(group(gs, "Terminal")?.pids ?? []), [700, 701, 702, 703])
     }
 
     func testCyclesAndDuplicatesAreSafe() {

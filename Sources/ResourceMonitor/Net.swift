@@ -45,8 +45,18 @@ enum Net {
     /// another host) and -1 for an address that isn't https.
     static func post(_ session: URLSession, _ url: String, body: Data, contentType: String, headers: [String: String] = [:],
                      done: @escaping @Sendable (Int) -> Void) {
+        postReply(session, url, body: body, contentType: contentType, headers: headers) { status, _ in done(status) }
+    }
+
+    /// The largest reply body that is read.
+    static let maxReply = 256 * 1024
+
+    /// As `post`, and hands over the reply body too (empty when there is no
+    /// answer or it is larger than `maxReply`).
+    static func postReply(_ session: URLSession, _ url: String, body: Data, contentType: String, headers: [String: String] = [:],
+                          done: @escaping @Sendable (Int, Data) -> Void) {
         guard let u = URL(string: url), u.scheme == "https", let host = u.host else {
-            done(-1)
+            done(-1, Data())
             return
         }
         var r = URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: session.configuration.timeoutIntervalForRequest)
@@ -55,9 +65,11 @@ enum Net {
         r.httpBody = body
         r.setValue(contentType, forHTTPHeaderField: "Content-Type")
         for (k, v) in headers { r.setValue(v, forHTTPHeaderField: k) }
-        session.dataTask(with: r) { _, resp, _ in
+        session.dataTask(with: r) { data, resp, _ in
             let http = resp as? HTTPURLResponse
-            done(SendResult.status(http?.statusCode ?? 0, askedHost: host, answeredHost: http?.url?.host))
+            let status = SendResult.status(http?.statusCode ?? 0, askedHost: host, answeredHost: http?.url?.host)
+            let reply = data ?? Data()
+            done(status, status > 0 && reply.count <= Net.maxReply ? reply : Data())
         }.resume()
     }
 }

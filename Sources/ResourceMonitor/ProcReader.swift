@@ -88,6 +88,7 @@ enum ProcReader {
             if paths {
                 p.path = path(pid)
                 p.bundleID = p.path.flatMap(bundleID)
+                p.code = p.path.flatMap { ProcessOrigin.needsCheck($0) ? CodeReader.shared.facts($0, start: p.start) : nil }
             }
             out.append(p)
         }

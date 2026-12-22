@@ -12,75 +12,113 @@ import Foundation
 
 public enum FeedbackProblem: Error, Equatable, Sendable {
     case empty, badEmail
-    /// A support request without an email: we couldn't reply.
-    case needEmail
 
     public var text: String {
         switch self {
         case .empty: return "Please write a few words first."
         case .badEmail: return "That email address doesn't look right. Fix it or leave it empty."
-        case .needEmail: return "Please add your email so we can reply."
         }
     }
+}
+
+/// The same list in every Mecres app. The English text is what is sent.
+public enum FeedbackCategory: String, CaseIterable, Sendable {
+    case notWorking = "Something isn't working"
+    case speed = "Speed or battery"
+    case feature = "Feature request"
+    case design = "Design or ease of use"
+    case general = "General comment"
+    case other = "Other"
 }
 
 public struct Feedback: Equatable, Sendable {
     public let message: String
     /// Empty when the person gave none.
     public let email: String
-}
+    public let category: FeedbackCategory?
 
-/// Which form the text came from. Support needs an email, feedback doesn't.
-public enum FeedbackKind: Sendable {
-    case feedback, support
-
-    /// The PostHog event name.
-    public var event: String { self == .support ? "support_requested" : "survey sent" }
+    public init(message: String, email: String, category: FeedbackCategory? = nil) {
+        self.message = message
+        self.email = email
+        self.category = category
+    }
 }
 
 public enum FeedbackForm {
-    /// Mecres Resource Monitor for Mac, PostHog EU Cloud, project 410499.
-    public static let token = "phc_ydh7gZydMisesPkagYFpAhJpvtixUvesCjmFeGUNyAUB"
+    /// PostHog EU Cloud, project 410479 (shared with the Windows app; the
+    /// Mac app has its own surveys and sends `platform: mac`).
+    public static let token = "phc_pMnQ23jFdwk4jb6p8CiqHiqjQEoDNoobCuAFtX7jux92"
     public static let captureURL = "https://eu.i.posthog.com/capture/"
     public static let maxMessage = 2000
     public static let maxEmail = 200
 
-    // PostHog surveys (project 410499): feedback form and thumbs rating.
-    static let feedbackSurveyID = "01a29a61-1c07-0000-52e5-108fe53eb753"
-    static let ratingSurveyID = "01a29a63-f7ee-0000-22a8-63f3a34f0823"
+    // The Mac's headless surveys: feedback form and Happy/Angry rating.
+    static let feedbackSurveyID = "01a29e6f-566f-0000-2a2b-39638945f77d"
+    static let ratingSurveyID = "01a29e6f-58dd-0000-a353-6bc91eee69fe"
     static let qRating = "1281fb14-d38d-4e91-836c-cd95cc186442"
+    static let qCategory = "5a0c7b3e-8f1d-4c62-9b7a-2e4d6f8a1c35"
     static let qMessage = "7db2e846-2fab-426e-a593-cc825af1a5f2"
     static let qEmail = "3f7f4b89-abd5-4965-b1dd-285aa74c2fa0"
 
-    /// The two-smiley mood answer (Happy or Angry) as a "survey sent" event for the rating survey.
-    public static func ratingBody(liked: Bool, distinctID: String, version: String) -> String {
-        JSONOut.obj([
+    /// "macOS 15.1" or "macOS 14.6.1".
+    public static func osName(major: Int, minor: Int, patch: Int) -> String {
+        patch > 0 ? "macOS \(major).\(minor).\(patch)" : "macOS \(major).\(minor)"
+    }
+
+    private static func question(_ id: String, _ text: String) -> JSONOut {
+        .obj([("id", .str(id)), ("question", .str(text))])
+    }
+
+    private static let categoryQuestion = "What is your feedback about?"
+    private static let messageQuestion = "What would you like to tell us?"
+
+    /// One "survey sent" event.
+    private static func event(survey: String, distinctID: String, version: String, os: String,
+                              questions: [JSONOut], answers: [(String, JSONOut)]) -> String {
+        var props: [(String, JSONOut)] = [
+            ("$survey_id", .str(survey)),
+            ("$survey_submission_id", .str(distinctID)),
+            ("$survey_completed", .bool(true)),
+            ("$survey_questions", .arr(questions)),
+        ]
+        props += answers
+        let common: [(String, JSONOut)] = [
+            ("app_version", .str(version)),
+            ("os_version", .str(os)),
+            ("platform", .str("mac")),
+            ("$process_person_profile", .bool(false)),
+            ("$geoip_disable", .bool(true)),
+        ]
+        props += common
+        return JSONOut.obj([
             ("api_key", .str(token)),
             ("event", .str("survey sent")),
             ("distinct_id", .str(distinctID)),
-            ("properties", .obj([
-                ("$survey_id", .str(ratingSurveyID)),
-                ("$survey_submission_id", .str(distinctID)),
-                ("$survey_completed", .bool(true)),
-                ("$survey_questions", .arr([.obj([("id", .str(qRating)), ("question", .str("How is Resource Monitor working for you?"))])])),
-                ("$survey_response_" + qRating, .str(liked ? "Happy" : "Angry")),
-                ("app_version", .str(version)),
-                ("platform", .str("mac")),
-                ("$process_person_profile", .bool(false)),
-                ("$geoip_disable", .bool(true)),
-            ])),
+            ("properties", .obj(props)),
         ]).text()
     }
 
-    /// Trims and caps both fields. The email is optional (required for support), but if given it
-    /// must look like one.
-    public static func check(_ kind: FeedbackKind = .feedback, message: String, email: String) -> Result<Feedback, FeedbackProblem> {
+    /// The Happy or Angry answer for the rating survey. `feedback` is what
+    /// was submitted with it (nil: the form was closed). Never the email.
+    public static func ratingBody(liked: Bool, feedback: Feedback?, distinctID: String, version: String, os: String) -> String {
+        var answers: [(String, JSONOut)] = [("$survey_response_" + qRating, .str(liked ? "Happy" : "Angry"))]
+        if let c = feedback?.category { answers.append(("$survey_response_" + qCategory, .str(c.rawValue))) }
+        if let m = feedback?.message { answers.append(("$survey_response_" + qMessage, .str(m))) }
+        let questions = [question(qRating, "How is Mecres Resource Monitor working for you?"),
+                         question(qCategory, categoryQuestion), question(qMessage, messageQuestion)]
+        return event(survey: ratingSurveyID, distinctID: distinctID, version: version, os: os,
+                     questions: questions, answers: answers)
+    }
+
+    /// Trims and caps both fields. The email is optional, but if given it
+    /// must look like one. (Contact support is Support.swift.)
+    public static func check(message: String, email: String,
+                             category: FeedbackCategory? = nil) -> Result<Feedback, FeedbackProblem> {
         let m = String(message.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxMessage))
         guard !m.isEmpty else { return .failure(.empty) }
         let e = String(email.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxEmail))
-        guard !(e.isEmpty && kind == .support) else { return .failure(.needEmail) }
         guard e.isEmpty || plausibleEmail(e) else { return .failure(.badEmail) }
-        return .success(Feedback(message: m, email: e))
+        return .success(Feedback(message: m, email: e, category: category))
     }
 
     static func plausibleEmail(_ e: String) -> Bool {
@@ -93,33 +131,18 @@ public enum FeedbackForm {
 
     /// The body of POST {captureURL}. The distinct id is random per send and
     /// not tied to the install id, so feedback can't be linked to usage data.
-    public static func body(_ kind: FeedbackKind = .feedback, _ fb: Feedback, distinctID: String, version: String) -> String {
-        var props: [(String, JSONOut)] = [
-            ("message", .str(fb.message)),
-            ("app_version", .str(version)),
-            ("platform", .str("mac")),
-            ("$process_person_profile", .bool(false)),
-            ("$geoip_disable", .bool(true)),
-        ]
-        if !fb.email.isEmpty { props.append(("email", .str(fb.email))) }
-        if kind == .feedback {
-            // PostHog headless survey ("api" type): one "survey sent" event per submission.
-            var qs: [JSONOut] = [.obj([("id", .str(qMessage)), ("question", .str("What would you like to tell us?"))])]
-            props.append(("$survey_response_" + qMessage, .str(fb.message)))
-            if !fb.email.isEmpty {
-                qs.append(.obj([("id", .str(qEmail)), ("question", .str("Your email (optional, only if you want a reply)"))]))
-                props.append(("$survey_response_" + qEmail, .str(fb.email)))
-            }
-            props.append(("$survey_id", .str(feedbackSurveyID)))
-            props.append(("$survey_submission_id", .str(distinctID)))
-            props.append(("$survey_completed", .bool(true)))
-            props.append(("$survey_questions", .arr(qs)))
+    public static func body(_ fb: Feedback, distinctID: String, version: String, os: String) -> String {
+        var answers: [(String, JSONOut)] = []
+        if let c = fb.category { answers.append(("$survey_response_" + qCategory, .str(c.rawValue))) }
+        answers.append(("$survey_response_" + qMessage, .str(fb.message)))
+        answers.append(("message", .str(fb.message)))
+        if !fb.email.isEmpty {
+            answers.append(("$survey_response_" + qEmail, .str(fb.email)))
+            answers.append(("email", .str(fb.email)))
         }
-        return JSONOut.obj([
-            ("api_key", .str(token)),
-            ("event", .str(kind.event)),
-            ("distinct_id", .str(distinctID)),
-            ("properties", .obj(props)),
-        ]).text()
+        let questions = [question(qCategory, categoryQuestion), question(qMessage, messageQuestion),
+                         question(qEmail, "Your email (optional, only if you want a reply)")]
+        return event(survey: feedbackSurveyID, distinctID: distinctID, version: version, os: os,
+                     questions: questions, answers: answers)
     }
 }

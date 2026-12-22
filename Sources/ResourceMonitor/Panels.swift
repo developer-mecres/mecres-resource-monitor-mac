@@ -7,7 +7,8 @@ import AppKit
 import MonitorCore
 
 struct ReadoutLine {
-    enum Kind { case heading, separator, label, text, sub }
+    /// `brand` is the logo-and-name bar, always drawn along the bottom.
+    enum Kind { case brand, separator, label, text, sub }
     var text: String
     /// Drawn right-aligned and first, so a long name is cut, never a number.
     var right = ""
@@ -17,7 +18,7 @@ struct ReadoutLine {
 
     var height: CGFloat {
         switch kind {
-        case .heading: return 32
+        case .brand: return 46
         case .separator: return 13
         case .label: return 24
         case .text: return 20
@@ -64,13 +65,8 @@ final class ReadoutView: NSView {
             case .separator:
                 NSColor(white: 1, alpha: 0.16).setFill()
                 NSRect(x: r.minX, y: r.midY, width: r.width, height: 1).fill()
-            case .heading:
-                // The Mecres icon and the app's name.
-                let icon = NSApp.applicationIconImage
-                let iconR = NSRect(x: r.minX, y: r.midY - 10, width: 20, height: 20)
-                icon?.draw(in: iconR, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
-                draw(l.text, in: NSRect(x: iconR.maxX + 8, y: r.minY, width: r.width - 28, height: r.height),
-                     font: .systemFont(ofSize: 13, weight: .semibold), color: .white, right: false)
+            case .brand:
+                break // Drawn last, along the bottom.
             default:
                 let small = l.kind == .label || l.kind == .sub
                 let nameFont: NSFont = small ? .systemFont(ofSize: 11) : .systemFont(ofSize: 12, weight: .medium)
@@ -85,6 +81,25 @@ final class ReadoutView: NSView {
             }
             y += l.height
         }
+        if let brand = lines.first(where: { $0.kind == .brand }) { drawBrand(height: brand.height) }
+    }
+
+    /// The Mecres logo with the full name on two lines, in a bar along the
+    /// bottom (one line doesn't fit a narrow sidebar).
+    private func drawBrand(height: CGFloat) {
+        let bar = NSRect(x: 0, y: bounds.maxY - height, width: bounds.width, height: height)
+        NSColor(calibratedRed: 0.09, green: 0.10, blue: 0.14, alpha: 1).setFill()
+        bar.fill()
+        NSColor(white: 1, alpha: 0.16).setFill()
+        NSRect(x: 0, y: bar.minY, width: bar.width, height: 1).fill()
+        let iconR = NSRect(x: ReadoutView.pad, y: bar.midY - 14, width: 28, height: 28)
+        NSApp.applicationIconImage?.draw(in: iconR, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+        let x = iconR.maxX + 8
+        let w = max(bar.width - x - ReadoutView.pad, 0)
+        draw("Mecres", in: NSRect(x: x, y: bar.midY - 16, width: w, height: 16),
+             font: .systemFont(ofSize: 13, weight: .semibold), color: .white, right: false)
+        draw("Resource Monitor", in: NSRect(x: x, y: bar.midY, width: w, height: 16),
+             font: .systemFont(ofSize: 12), color: .white, right: false)
     }
 
     /// Draws one line centred in `r`; returns its width.
