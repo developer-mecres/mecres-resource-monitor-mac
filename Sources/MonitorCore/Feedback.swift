@@ -35,7 +35,7 @@ public enum FeedbackKind: Sendable {
     case feedback, support
 
     /// The PostHog event name.
-    public var event: String { self == .support ? "support_requested" : "feedback_sent" }
+    public var event: String { self == .support ? "support_requested" : "survey sent" }
 }
 
 public enum FeedbackForm {
@@ -44,6 +44,33 @@ public enum FeedbackForm {
     public static let captureURL = "https://eu.i.posthog.com/capture/"
     public static let maxMessage = 2000
     public static let maxEmail = 200
+
+    // PostHog surveys (project 410499): feedback form and thumbs rating.
+    static let feedbackSurveyID = "01a29a61-1c07-0000-52e5-108fe53eb753"
+    static let ratingSurveyID = "01a29a63-f7ee-0000-22a8-63f3a34f0823"
+    static let qRating = "1281fb14-d38d-4e91-836c-cd95cc186442"
+    static let qMessage = "7db2e846-2fab-426e-a593-cc825af1a5f2"
+    static let qEmail = "3f7f4b89-abd5-4965-b1dd-285aa74c2fa0"
+
+    /// The two-smiley mood answer (Happy or Angry) as a "survey sent" event for the rating survey.
+    public static func ratingBody(liked: Bool, distinctID: String, version: String) -> String {
+        JSONOut.obj([
+            ("api_key", .str(token)),
+            ("event", .str("survey sent")),
+            ("distinct_id", .str(distinctID)),
+            ("properties", .obj([
+                ("$survey_id", .str(ratingSurveyID)),
+                ("$survey_submission_id", .str(distinctID)),
+                ("$survey_completed", .bool(true)),
+                ("$survey_questions", .arr([.obj([("id", .str(qRating)), ("question", .str("How is Resource Monitor working for you?"))])])),
+                ("$survey_response_" + qRating, .str(liked ? "Happy" : "Angry")),
+                ("app_version", .str(version)),
+                ("platform", .str("mac")),
+                ("$process_person_profile", .bool(false)),
+                ("$geoip_disable", .bool(true)),
+            ])),
+        ]).text()
+    }
 
     /// Trims and caps both fields. The email is optional (required for support), but if given it
     /// must look like one.
@@ -75,6 +102,19 @@ public enum FeedbackForm {
             ("$geoip_disable", .bool(true)),
         ]
         if !fb.email.isEmpty { props.append(("email", .str(fb.email))) }
+        if kind == .feedback {
+            // PostHog headless survey ("api" type): one "survey sent" event per submission.
+            var qs: [JSONOut] = [.obj([("id", .str(qMessage)), ("question", .str("What would you like to tell us?"))])]
+            props.append(("$survey_response_" + qMessage, .str(fb.message)))
+            if !fb.email.isEmpty {
+                qs.append(.obj([("id", .str(qEmail)), ("question", .str("Your email (optional, only if you want a reply)"))]))
+                props.append(("$survey_response_" + qEmail, .str(fb.email)))
+            }
+            props.append(("$survey_id", .str(feedbackSurveyID)))
+            props.append(("$survey_submission_id", .str(distinctID)))
+            props.append(("$survey_completed", .bool(true)))
+            props.append(("$survey_questions", .arr(qs)))
+        }
         return JSONOut.obj([
             ("api_key", .str(token)),
             ("event", .str(kind.event)),

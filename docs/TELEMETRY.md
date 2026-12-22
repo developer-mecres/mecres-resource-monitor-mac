@@ -132,7 +132,7 @@ send path, `Sources/ResourceMonitor/Net.swift`:
 ## Feedback and support forms
 
 "Submit feedback" (menu and Help and support) opens a window. Only when the
-person presses Send, one PostHog `feedback_sent` event goes to the Mac
+person presses Send, one PostHog `survey sent` event (feedback survey) goes to the Mac
 project (EU Cloud) with: the message they typed, the email if they added
 one, the app version and `platform: mac`. It is sent whatever the "Share
 usage data" setting says, because pressing Send is the choice.

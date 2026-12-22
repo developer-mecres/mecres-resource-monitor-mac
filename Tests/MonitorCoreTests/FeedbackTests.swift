@@ -29,14 +29,27 @@ final class FeedbackTests: XCTestCase {
         let data = Data(FeedbackForm.body(.feedback, fb, distinctID: "fb-1", version: "2026.12.21").utf8)
         let o = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         XCTAssertEqual(o["api_key"] as? String, FeedbackForm.token)
-        XCTAssertEqual(o["event"] as? String, "feedback_sent")
+        XCTAssertEqual(o["event"] as? String, "survey sent")
         XCTAssertEqual(o["distinct_id"] as? String, "fb-1")
         let p = try XCTUnwrap(o["properties"] as? [String: Any])
+        XCTAssertEqual(p["$survey_id"] as? String, "01a29a61-1c07-0000-52e5-108fe53eb753")
+        XCTAssertEqual(p["$survey_response_7db2e846-2fab-426e-a593-cc825af1a5f2"] as? String, "Quote \" and\nnewline")
+        XCTAssertEqual(p["$survey_response_3f7f4b89-abd5-4965-b1dd-285aa74c2fa0"] as? String, "a@b.com")
+        XCTAssertEqual(p["$survey_completed"] as? Bool, true)
         XCTAssertEqual(p["message"] as? String, "Quote \" and\nnewline")
         XCTAssertEqual(p["email"] as? String, "a@b.com")
         XCTAssertEqual(p["platform"] as? String, "mac")
         XCTAssertEqual(p["app_version"] as? String, "2026.12.21")
         XCTAssertEqual(p["$process_person_profile"] as? Bool, false)
+    }
+
+    func testMoodGoesToTheRatingSurvey() throws {
+        let data = Data(FeedbackForm.ratingBody(liked: false, distinctID: "rt-1", version: "1").utf8)
+        let o = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(o["event"] as? String, "survey sent")
+        let p = try XCTUnwrap(o["properties"] as? [String: Any])
+        XCTAssertEqual(p["$survey_id"] as? String, "01a29a63-f7ee-0000-22a8-63f3a34f0823")
+        XCTAssertEqual(p["$survey_response_1281fb14-d38d-4e91-836c-cd95cc186442"] as? String, "Angry")
     }
 
     func testBodyOmitsEmptyEmail() throws {

@@ -371,6 +371,52 @@ public enum SentryEnvelope {
     }
 }
 
+/// One Sentry log line. Always built through `SentryLogs.clean`.
+public struct LogLine: Equatable, Sendable {
+    public var level: String
+    public var message: String
+    public var at: UInt64
+}
+
+public enum SentryLogs {
+    public static let queueCap = 100
+    public static let textMax = 200
+    static let levels: Set<String> = ["trace", "debug", "info", "warn", "error", "fatal"]
+
+    /// Unknown level or empty text gives nil. Text is scrubbed (paths, emails,
+    /// links, long numbers) and cut to 200 characters.
+    public static func clean(level: String, message: String, at: UInt64) -> LogLine? {
+        let l = level.trimmingCharacters(in: .whitespaces).lowercased()
+        guard levels.contains(l) else { return nil }
+        let m = String(Scrub.text(message).prefix(textMax))
+        guard !m.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
+        return LogLine(level: l, message: m, at: at)
+    }
+
+    /// Envelope with one log item. Only release, environment and OS name are
+    /// attached: no user, host name, IP or custom attributes.
+    public static func envelope(_ lines: [LogLine], traceID: String, sentAt: UInt64, app: AppInfo) -> String {
+        func attr(_ v: String) -> JSONOut { .obj([("value", .str(v)), ("type", .str("string"))]) }
+        let items: [JSONOut] = lines.map {
+            .obj([
+                ("timestamp", .int(Int64($0.at))),
+                ("trace_id", .str(traceID)),
+                ("level", .str($0.level)),
+                ("body", .str($0.message)),
+                ("attributes", .obj([
+                    ("sentry.release", attr("\(app.releasePrefix)@\(app.version)")),
+                    ("sentry.environment", attr("production")),
+                    ("os.name", attr(app.sentryOS)),
+                ])),
+            ])
+        }
+        let header = JSONOut.obj([("sent_at", .str(ISOTime.utc(sentAt)))])
+        let item = JSONOut.obj([("type", .str("log")), ("item_count", .int(Int64(items.count))),
+                                ("content_type", .str("application/vnd.sentry.items.log+json"))])
+        return [header, item, JSONOut.obj([("items", .arr(items))])].map { $0.text() }.joined(separator: "\n")
+    }
+}
+
 /// An event waiting to be sent, with the time it happened.
 public struct QueuedEvent: Equatable, Sendable {
     public var event: TelemetryEvent
