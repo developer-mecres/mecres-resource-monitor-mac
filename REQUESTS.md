@@ -4,7 +4,7 @@ Checked against the code before every push. Each report goes item by item
 through this list and names anything that isn't done. Status is for this
 repo; the Windows repo has its own copy.
 
-Summary: 50 done, 10 partly, 0 not started, 2 not applicable.
+Summary: 50 done, 12 partly, 2 not applicable.
 
 | # | Request | Asked | Status | Notes |
 |---|---|---|---|---|
@@ -70,3 +70,5 @@ Summary: 50 done, 10 partly, 0 not started, 2 not applicable.
 | 60 | Offline review: network numbers when adapters are down or removed | 21 Dec | Done | matched by name; new adapter starts fresh, removed or reset counts 0, 32-bit wrap not guessed (counters are 64-bit), 60 s max gap, absurd-rate cap; VPN, AirDrop, bridge and loopback left out so nothing counts twice (unit tests with fake counter sequences) |
 | 61 | Offline review: no hangs or crashes in the UI while offline | 21 Dec | Done | no network on the main actor, no waits on network work except the bounded quit flush, network replies never parsed; first run, consent, welcome, menu bar and main window make no network calls |
 | 62 | Offline review: everything resumes correctly when the network comes back | 21 Dec | Partly | waiting sends retry at the next check when the network returns (NWPathMonitor) or after wake; network rates restart after wake with no spike; update check resumes on Sparkle's daily schedule, not sooner, and that is not yet seen on a real Mac |
+| 63 | Feedback and mood (Happy or Angry) sent to PostHog surveys; Sentry log lines without personal info, cleared when diagnostics are turned off | 22 Dec | Partly | Built on your laptop, commit 94d0cad, without a Swift compiler; it didn't compile on GitHub (Sentry log send). Fix in PR #9 |
+| 64 | Support ticket and feedback forms in the app (with a ticket list), OS processes grouped by signature, disk preload, themed menus, widget branding | 22 Dec | Partly | Built on your laptop, commit 0645023; GitHub's Mac checks haven't run on it yet (no Mac machine free). Fix in PR #9 |
