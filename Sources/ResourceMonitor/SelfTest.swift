@@ -211,6 +211,12 @@ enum SelfTest {
         let r = NetCounters.rates(prev: a ?? [:], now: b ?? [:], secs: 0.2)
         check(r.down >= 0 && r.up >= 0 && r.down.isFinite && r.up.isFinite, "network rates are finite and not negative")
 
+        // Who uses the network, from nettop.
+        let text = NetReader.run()
+        let samples = text.flatMap(NetProcs.parse)
+        check(samples != nil, "nettop is read (\(samples?.count ?? 0) processes, \(samples?.reduce(0) { $0 + $1.remotes.count } ?? 0) connections)")
+        if samples == nil { print((text ?? "no output").prefix(300)) }
+
         telemetryOfflineTest()
     }
 

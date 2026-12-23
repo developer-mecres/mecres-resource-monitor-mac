@@ -58,7 +58,7 @@ public struct Settings: Codable, Equatable, Sendable {
     public var diskAlert = true
     public var diskLimit = 90
     public var storageSpike = true
-    public var spikeGB = 1
+    public var spikeGB = 1.0
     public var spikeWindowSecs = 30
     public var memSpike = false
     public var cpuSpike = false
@@ -204,7 +204,8 @@ public struct Settings: Codable, Equatable, Sendable {
         memLimit = min(max(memLimit, 10), 99)
         cpuLimit = min(max(cpuLimit, 50), 100)
         diskLimit = min(max(diskLimit, 50), 99)
-        spikeGB = min(max(spikeGB, 1), 100)
+        // Halves of a GB.
+        spikeGB = spikeGB.isFinite ? min(max((spikeGB * 2).rounded() / 2, 0.5), 100) : 1
         if let p = widgetPos, !(p.x.isFinite && p.y.isFinite) { widgetPos = nil }
         // GPU and temperature show only while their switch is on.
         for (m, on) in [(Metric.gpu, showGPU), (.temp, showTemp)] where !on {

@@ -29,9 +29,13 @@ public struct ProcInfo: Equatable, Sendable {
     public var mem: UInt64?
     /// Who signed the program. Nil until it's checked.
     public var code: CodeFacts?
+    /// The user the process runs as.
+    public var uid: UInt32?
 
     public init(pid: Int32, ppid: Int32, name: String, path: String? = nil, bundleID: String? = nil, start: UInt64 = 0,
-                cpuSecs: Double? = nil, mem: UInt64? = nil, code: CodeFacts? = nil) {
+                cpuSecs: Double? = nil, mem: UInt64? = nil, code: CodeFacts? = nil,
+                uid: UInt32? = nil) {
+        self.uid = uid
         self.pid = pid
         self.ppid = ppid
         self.name = name
@@ -309,6 +313,7 @@ public struct CPURow: Equatable, Sendable {
     public var name: String
     /// Percent of the whole Mac; nil while measuring or when macOS won't say.
     public var percent: Double?
+    public var uid: UInt32? = nil
 }
 
 public enum CPUList {
@@ -330,7 +335,7 @@ public enum CPUList {
                let c0 = was.cpuSecs, let c1 = p.cpuSecs {
                 pct = min(max(c1 - c0, 0) / total * 100, 100)
             }
-            if showAll || (pct ?? 0) > minPercent { out.append(CPURow(pid: p.pid, name: p.name, percent: pct)) }
+            if showAll || (pct ?? 0) > minPercent { out.append(CPURow(pid: p.pid, name: p.name, percent: pct, uid: p.uid)) }
         }
         return out.sorted {
             switch ($0.percent, $1.percent) {

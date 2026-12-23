@@ -15,7 +15,7 @@ enum Mock {
     static let iconFill = NSColor(srgbRed: 0xC4 / 255, green: 0xB5 / 255, blue: 0xFD / 255, alpha: 1)
     static let accent = NSColor(srgbRed: 0x7C / 255, green: 0x3A / 255, blue: 0xED / 255, alpha: 1)
     static let selected = NSColor(srgbRed: 0xEC / 255, green: 0xE6 / 255, blue: 0xFB / 255, alpha: 1)
-    static let hover = NSColor(srgbRed: 0xE0 / 255, green: 0xE0 / 255, blue: 0xE3 / 255, alpha: 1)
+    static let hover = NSColor(srgbRed: 0xF3 / 255, green: 0xEF / 255, blue: 0xFD / 255, alpha: 1)
     static let cpu = NSColor(srgbRed: 0x00, green: 0x67 / 255, blue: 0xC0 / 255, alpha: 1)
     static let ram = NSColor(srgbRed: 0x7A / 255, green: 0x3E / 255, blue: 0xA8 / 255, alpha: 1)
     static let net = NSColor(srgbRed: 0xB5 / 255, green: 0x4D / 255, blue: 0x00, alpha: 1)
@@ -67,13 +67,18 @@ final class NavButton: NSButton {
             (isCurrent ? Mock.selected : Mock.hover).setFill()
             NSBezierPath(roundedRect: r, xRadius: 6, yRadius: 6).fill()
         }
+        if hovering && !isCurrent {
+            // A lilac outline so the hover is clearly seen.
+            Mock.accent.withAlphaComponent(0.35).setStroke()
+            NSBezierPath(roundedRect: r.insetBy(dx: 0.5, dy: 0.5), xRadius: 6, yRadius: 6).stroke()
+        }
         if isCurrent {
             Mock.accent.setFill()
             NSBezierPath(roundedRect: NSRect(x: 0, y: r.midY - 8, width: 3, height: 16), xRadius: 1.5, yRadius: 1.5).fill()
         }
         NavButton.icon(page, in: NSRect(x: 10, y: r.midY - 8, width: 16, height: 16))
         let attrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 14, weight: isCurrent ? .semibold : .regular),
-                                                    .foregroundColor: Mock.text]
+                                                    .foregroundColor: hovering && !isCurrent ? Mock.accent : Mock.text]
         let s = page.title as NSString
         let h = s.size(withAttributes: attrs).height
         s.draw(at: NSPoint(x: 36, y: r.midY - h / 2), withAttributes: attrs)
@@ -289,5 +294,94 @@ enum Face {
         }
         img.accessibilityDescription = happy ? "Happy" : "Angry"
         return img
+    }
+}
+
+/// A number with up and down arrows. In the box, the arrow keys and + and -
+/// change it by one step too.
+@MainActor
+final class NumberBox: NSObject, NSTextFieldDelegate {
+    let view: NSStackView
+    private let field = NSTextField()
+    private let stepper = NSStepper()
+    private let range: ClosedRange<Double>
+    private let step: Double
+    private var value: Double
+    private let changed: @MainActor (Double) -> Void
+
+    var isEnabled = true {
+        didSet {
+            field.isEnabled = isEnabled
+            stepper.isEnabled = isEnabled
+        }
+    }
+
+    init(range: ClosedRange<Double>, step: Double, changed: @escaping @MainActor (Double) -> Void) {
+        self.range = range
+        self.step = step
+        self.value = range.lowerBound
+        self.changed = changed
+        view = NSStackView(views: [field, stepper])
+        super.init()
+        view.orientation = .horizontal
+        view.spacing = 2
+        view.alignment = .centerY
+        field.alignment = .center
+        field.widthAnchor.constraint(equalToConstant: 52).isActive = true
+        field.delegate = self
+        stepper.minValue = range.lowerBound
+        stepper.maxValue = range.upperBound
+        stepper.increment = step
+        stepper.valueWraps = false
+        stepper.target = self
+        stepper.action = #selector(stepped)
+    }
+
+    private static func text(_ v: Double) -> String { String(format: "%g", v) }
+
+    private var typed: Double? {
+        let s = field.stringValue.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)
+        return Double(s).flatMap { $0.isFinite ? $0 : nil }
+    }
+
+    /// The saved value. A box being typed in is left alone.
+    func show(_ v: Double) {
+        value = v
+        stepper.doubleValue = v
+        if field.currentEditor() == nil { field.stringValue = NumberBox.text(v) }
+    }
+
+    private func commit(_ v: Double) {
+        let new = min(max((v / step).rounded() * step, range.lowerBound), range.upperBound)
+        value = new
+        stepper.doubleValue = new
+        field.stringValue = NumberBox.text(new)
+        changed(new)
+    }
+
+    @objc private func stepped() { commit(stepper.doubleValue) }
+
+    func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+        if selector == #selector(NSResponder.moveUp(_:)) {
+            commit((typed ?? value) + step)
+            return true
+        }
+        if selector == #selector(NSResponder.moveDown(_:)) {
+            commit((typed ?? value) - step)
+            return true
+        }
+        return false
+    }
+
+    func controlTextDidChange(_ obj: Notification) {
+        let s = field.stringValue
+        let up = s.contains("+") || s.contains("=")
+        guard up || s.contains("-") else { return }
+        field.stringValue = s.filter { "0123456789.,".contains($0) }
+        commit((typed ?? value) + (up ? step : -step))
+    }
+
+    func controlTextDidEndEditing(_ obj: Notification) {
+        if let v = typed { commit(v) } else { field.stringValue = NumberBox.text(value) }
     }
 }

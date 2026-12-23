@@ -111,7 +111,7 @@ final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         icon.image = NSImage(systemSymbolName: "lightbulb", accessibilityDescription: nil)
         icon.contentTintColor = Mock.accent
         icon.translatesAutoresizingMaskIntoConstraints = false
-        tipText.font = .systemFont(ofSize: 12)
+        tipText.font = .systemFont(ofSize: 13)
         tipText.textColor = Mock.text
         tipText.translatesAutoresizingMaskIntoConstraints = false
         tipText.setContentCompressionResistancePriority(.required, for: .vertical)
@@ -245,7 +245,7 @@ final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         if col == "when" {
             c.textField?.stringValue = dateFormat.string(from: Date(timeIntervalSince1970: TimeInterval(e.at)))
             c.textField?.textColor = Mock.muted
-            c.textField?.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
+            c.textField?.font = .monospacedDigitSystemFont(ofSize: 13, weight: .regular)
         } else {
             c.textField?.stringValue = e.title
             c.textField?.textColor = Mock.text
@@ -273,7 +273,7 @@ final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         }
         add(kind.uppercased() + "\n", .systemFont(ofSize: 11, weight: .bold), color)
         add(e.title + "\n", .systemFont(ofSize: 15, weight: .semibold), Mock.text)
-        add(dateFormat.string(from: Date(timeIntervalSince1970: TimeInterval(e.at))) + "\n\n", .systemFont(ofSize: 12), Mock.muted)
+        add(dateFormat.string(from: Date(timeIntervalSince1970: TimeInterval(e.at))) + "\n\n", .systemFont(ofSize: 13), Mock.muted)
         for d in e.details {
             add(d.label + "\n", .systemFont(ofSize: 11, weight: .semibold), Mock.muted)
             add(d.value + "\n\n", .systemFont(ofSize: 13), Mock.text)

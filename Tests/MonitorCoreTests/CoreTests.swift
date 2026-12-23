@@ -75,7 +75,7 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(s.refreshSecs, 3)
         XCTAssertEqual(s.memLimit, 99)
         XCTAssertEqual(s.cpuLimit, 50)
-        XCTAssertEqual(s.spikeGB, 1)
+        XCTAssertEqual(s.spikeGB, 0.5)
         XCTAssertEqual(s.widgetOpacity, 20)
         XCTAssertEqual(s.spikeWindowSecs, 30)
     }

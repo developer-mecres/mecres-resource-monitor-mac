@@ -91,7 +91,7 @@ public struct SpikeDetector {
         alerted = alerted.filter { live.contains($0.key) && $0.value.at <= now && now - $0.value.at < SpikeLimits.repeatSecs }
 
         var out: [(Alert, SpikeInfo)] = []
-        let limit = UInt64(cfg.spikeGB) * 1024 * 1024 * 1024
+        let limit = UInt64(cfg.spikeGB * 1024 * 1024 * 1024)
         for v in s.volumes {
             var hist = free[v.id] ?? []
             hist.append((now, v.free))

@@ -12,8 +12,14 @@ import AppKit
 import Darwin
 import MonitorCore
 
+/// What the card shows: the sidebar's section under the pointer, or both
+/// lists anywhere else.
+enum HoverTopic { case all, cpu, memory, network, storage }
+
 @MainActor
 final class HoverCard {
+    private var topic = HoverTopic.all
+    var fullAccess: @MainActor () -> Bool = { false }
     private let panel: NSPanel
     private let label = NSTextField(labelWithString: "")
     private var timer: Timer?
@@ -21,7 +27,7 @@ final class HoverCard {
     private var pending: DispatchWorkItem?
     private var anchor = NSPoint.zero
     private var below = true
-    private static let width: CGFloat = 280
+    private static let width: CGFloat = 320
     static let radius: CGFloat = 10
 
     /// A stretchable rounded rectangle, for NSVisualEffectView.maskImage.
@@ -67,8 +73,11 @@ final class HoverCard {
 
     /// Shows the card after a short rest, next to the pointer. `below` puts
     /// it under the pointer (for the menu bar).
-    func hover(below: Bool) {
-        pending?.cancel()
+    func hover(below: Bool, topic: HoverTopic = .all) {
+        // Still on the same section: leave the card as it is.
+        if topic == self.topic && (panel.isVisible || pending != nil) { return }
+        hide()
+        self.topic = topic
         let work = DispatchWorkItem { [weak self] in
             MainActor.assumeIsolated { self?.show(at: NSEvent.mouseLocation, below: below) }
         }
@@ -99,13 +108,54 @@ final class HoverCard {
         timer = t
     }
 
+    /// One part of the card: a heading, its rows, and what to say with none.
+    private struct Part {
+        var title: String
+        var rows: [(String, String)]
+        var empty: String
+    }
+
     private func refresh() {
-        let (now, hidden) = HoverCard.sample()
-        let at = Date()
-        let mem = Processes.topMemory(now, 5)
-        let cpu = prev.map { Processes.topCPU(before: $0.1, now: now, elapsed: at.timeIntervalSince($0.0), cores: ProcessInfo.processInfo.activeProcessorCount, 3) }
-        prev = (at, now)
-        label.attributedStringValue = HoverCard.text(cpu: cpu, mem: mem, hidden: hidden)
+        var parts: [Part] = []
+        var note = ""
+        let cores = ProcessInfo.processInfo.activeProcessorCount
+        switch topic {
+        case .all, .cpu:
+            let (now, hidden) = HoverCard.sample()
+            let at = Date()
+            let cpu = prev.map { Processes.topCPU(before: $0.1, now: now, elapsed: at.timeIntervalSince($0.0), cores: cores, 3) }
+            prev = (at, now)
+            parts.append(Part(title: "Top CPU", rows: (cpu ?? []).map { (Processes.label($0), Format.percent($0.value)) },
+                              empty: cpu == nil ? "Measuring..." : "Nothing busy"))
+            if topic == .all {
+                parts.append(Part(title: "Top memory", rows: Processes.topMemory(now, 5).map { (Processes.label($0), Format.bytes(UInt64($0.value))) },
+                                  empty: "Not available"))
+            }
+            if hidden > 0 { note = "\(hidden) system processes aren't shown: macOS needs admin rights for them." }
+        case .memory:
+            let groups = ProcessGroups.group(ProcReader.read(paths: true).procs).filter { $0.kind != .system && $0.mem > 0 }
+            parts.append(Part(title: "Top memory by app",
+                              rows: groups.prefix(5).map { ($0.count > 1 ? "\($0.name) (\($0.count))" : $0.name, Format.bytes($0.mem)) },
+                              empty: "Not available"))
+        case .network:
+            NetReader.shared.refresh {} // Shown at the next tick.
+            var by: [String: Double] = [:]
+            for u in NetReader.shared.latest ?? [] where u.down != nil { by[u.name, default: 0] += (u.down ?? 0) + (u.up ?? 0) }
+            let top = by.filter { $0.value > 0 }.sorted { $0.value > $1.value }.prefix(3)
+            parts.append(Part(title: "Top network", rows: top.map { ($0.key, Format.mbps($0.value)) },
+                              empty: by.isEmpty ? "Measuring..." : "Nothing transferring"))
+        case .storage:
+            StorageSizes.shared.refreshIfOld(fullAccess: fullAccess())
+            let sizes = StorageSizes.shared.sizes
+            parts.append(Part(title: "Biggest apps", rows: (sizes?.apps ?? []).map { ($0.0, Format.bytes($0.1)) },
+                              empty: sizes == nil ? "Adding up..." : "None found"))
+            if let f = sizes?.folders, !f.isEmpty {
+                parts.append(Part(title: "Your folders", rows: f.map { ($0.0, Format.bytes($0.1)) }, empty: ""))
+            } else if sizes != nil {
+                note = "Downloads and Documents need Full Disk Access."
+            }
+        }
+        label.attributedStringValue = HoverCard.text(parts, note: note)
         let h = label.attributedStringValue.boundingRect(with: NSSize(width: HoverCard.width - 24, height: 1000),
                                                          options: [.usesLineFragmentOrigin]).height + 22
         place(NSSize(width: HoverCard.width, height: ceil(h)))
@@ -123,33 +173,27 @@ final class HoverCard {
         panel.invalidateShadow() // The shadow follows the rounded shape at the new size.
     }
 
-    private static func text(cpu: [TopProc]?, mem: [TopProc], hidden: Int) -> NSAttributedString {
+    private static func text(_ parts: [Part], note: String) -> NSAttributedString {
         let para = NSMutableParagraphStyle()
         para.tabStops = [NSTextTab(textAlignment: .right, location: width - 24)]
         para.lineBreakMode = .byTruncatingMiddle
-        let headA: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 12, weight: .semibold), .paragraphStyle: para,
+        let headA: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 14, weight: .semibold), .paragraphStyle: para,
                                                      .foregroundColor: NSColor.labelColor]
-        let rowA: [NSAttributedString.Key: Any] = [.font: NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular), .paragraphStyle: para,
+        let rowA: [NSAttributedString.Key: Any] = [.font: NSFont.monospacedDigitSystemFont(ofSize: 14, weight: .regular), .paragraphStyle: para,
                                                     .foregroundColor: NSColor.labelColor]
-        let noteA: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor]
+        let noteA: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: NSColor.secondaryLabelColor]
         let s = NSMutableAttributedString()
         func row(_ name: String, _ value: String) {
             // Long names are cut so the value always fits.
             let short = name.count > 26 ? String(name.prefix(25)) + "\u{2026}" : name
             s.append(NSAttributedString(string: "\(short)\t\(value)\n", attributes: rowA))
         }
-        s.append(NSAttributedString(string: "Top CPU\n", attributes: headA))
-        switch cpu {
-        case nil: s.append(NSAttributedString(string: "Measuring...\n", attributes: noteA))
-        case let list? where list.isEmpty: s.append(NSAttributedString(string: "Nothing busy\n", attributes: noteA))
-        case let list?: for t in list { row(Processes.label(t), Format.percent(t.value)) }
+        for (i, part) in parts.enumerated() {
+            s.append(NSAttributedString(string: "\(i > 0 ? "\n" : "")\(part.title)\n", attributes: headA))
+            if part.rows.isEmpty { s.append(NSAttributedString(string: "\(part.empty)\n", attributes: noteA)) }
+            for r in part.rows { row(r.0, r.1) }
         }
-        s.append(NSAttributedString(string: "\nTop memory\n", attributes: headA))
-        if mem.isEmpty { s.append(NSAttributedString(string: "Not available\n", attributes: noteA)) }
-        for t in mem { row(Processes.label(t), Format.bytes(UInt64(t.value))) }
-        if hidden > 0 {
-            s.append(NSAttributedString(string: "\n\(hidden) system processes aren't shown: macOS needs admin rights for them.", attributes: noteA))
-        }
+        if !note.isEmpty { s.append(NSAttributedString(string: "\n\(note)", attributes: noteA)) }
         return s
     }
 
@@ -166,11 +210,13 @@ final class HoverCard {
 final class HoverTracker: NSResponder {
     var entered: () -> Void = {}
     var exited: () -> Void = {}
+    var moved: () -> Void = {}
+    override func mouseMoved(with event: NSEvent) { moved() }
     override func mouseEntered(with event: NSEvent) { entered() }
     override func mouseExited(with event: NSEvent) { exited() }
 
     func attach(to view: NSView) {
-        view.addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+        view.addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect],
                                             owner: self, userInfo: nil))
     }
 }
