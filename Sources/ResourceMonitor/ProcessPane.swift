@@ -1,3 +1,6 @@
+// The Network screen uses the same list, under its graph: every program with
+// open connections, how fast it sends and receives, and who it talks to.
+//
 // The Memory and CPU screens (Arif, 21 Dec): the number and graph on the
 // left, and every process on the right using the whole height.
 //
@@ -68,7 +71,19 @@ final class ProcOutlineView: NSOutlineView {
 
 @MainActor
 final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSOutlineViewDataSource, NSOutlineViewDelegate {
-    enum Mode { case memory, cpu }
+    enum Mode { case memory, cpu, network }
+
+    /// One row of the Network list.
+    private struct NetRow {
+        var pid: Int32
+        var name: String
+        var uid: UInt32?
+        var address: String
+        var down: Double?
+        var up: Double?
+    }
+    private var netRows: [NetRow] = []
+    private var netLayout: [NSLayoutConstraint] = []
 
     let view = NSView()
     private let mode: Mode
@@ -119,19 +134,29 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
     }
 
     private func build() {
-        metrics.page = mode == .memory ? .memory : .cpu
+        metrics.page = mode == .memory ? .memory : (mode == .cpu ? .cpu : .network)
         let t = list
-        t.addTableColumn(column("name", "Name", width: 260, flexible: true))
-        t.addTableColumn(column("pid", "PID", width: 64, right: true))
-        t.addTableColumn(column("value", mode == .memory ? "Memory" : "CPU", width: 96, right: true))
+        if mode == .network {
+            t.addTableColumn(column("name", "Name", width: 180, flexible: true))
+            t.addTableColumn(column("address", "Address", width: 230))
+            t.addTableColumn(column("user", "User", width: 90))
+            t.addTableColumn(column("down", "Down", width: 84, right: true))
+            t.addTableColumn(column("up", "Up", width: 84, right: true))
+        } else {
+            t.addTableColumn(column("name", "Name", width: 260, flexible: true))
+            t.addTableColumn(column("pid", "PID", width: 64, right: true))
+            t.addTableColumn(column("user", "User", width: 90))
+            t.addTableColumn(column("value", mode == .memory ? "Memory" : "CPU", width: 96, right: true))
+        }
+        t.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("user"))?.isHidden = true
         t.usesAlternatingRowBackgroundColors = true
         t.allowsMultipleSelection = false
         t.allowsEmptySelection = true
-        t.rowHeight = 22
+        t.rowHeight = 24
         t.columnAutoresizingStyle = .firstColumnOnlyAutoresizingStyle
         t.dataSource = self
         t.delegate = self
-        t.setAccessibilityLabel(mode == .memory ? "Processes by memory" : "Processes by CPU")
+        t.setAccessibilityLabel(mode == .memory ? "Processes by memory" : (mode == .cpu ? "Processes by CPU" : "Programs using the network"))
         if mode == .memory {
             outline.outlineTableColumn = outline.tableColumns.first
             outline.indentationPerLevel = 14
@@ -146,10 +171,14 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
         scroll.borderType = .bezelBorder
         scroll.translatesAutoresizingMaskIntoConstraints = false
 
-        heading.stringValue = mode == .memory ? "Every app by memory, biggest first" : "Every process by CPU, busiest first"
+        switch mode {
+        case .memory: heading.stringValue = "Every app by memory, biggest first"
+        case .cpu: heading.stringValue = "Every process by CPU, busiest first"
+        case .network: heading.stringValue = "Programs with open connections, their speed and who they talk to"
+        }
         heading.font = .systemFont(ofSize: 15, weight: .semibold)
         heading.textColor = Mock.text
-        note.font = .systemFont(ofSize: 12)
+        note.font = .systemFont(ofSize: 13)
         note.textColor = Mock.muted
         note.lineBreakMode = .byWordWrapping
         for v in [heading, note] as [NSView] {
@@ -248,6 +277,12 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
             listBox.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             listBox.topAnchor.constraint(equalTo: metrics.bottomAnchor, constant: 16),
         ]
+        netLayout = [
+            metrics.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            metrics.heightAnchor.constraint(equalToConstant: 290),
+            listBox.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            listBox.topAnchor.constraint(equalTo: metrics.bottomAnchor, constant: 12),
+        ]
         sync()
         updateButtons()
     }
@@ -255,6 +290,13 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
     /// Settings changed: the graph, "Show all processes".
     func sync() {
         guard let c = host?.settings else { return }
+        if mode == .network {
+            NSLayoutConstraint.activate(netLayout)
+            metrics.graphShown = true
+            closeGraph.isHidden = true
+            showGraph.isHidden = true
+            return
+        }
         let graph = mode == .cpu || c.memGraphShown
         NSLayoutConstraint.deactivate(graph ? graphOff : graphOn)
         NSLayoutConstraint.activate(graph ? graphOn : graphOff)
@@ -277,7 +319,7 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
     func start() {
         running = true
         refresh()
-        if mode == .cpu && !cpuReady {
+        if (mode == .cpu && !cpuReady) || mode == .network {
             // CPU needs two readings: take the second one in a second, not
             // at the next refresh.
             quick?.invalidate()
@@ -301,12 +343,17 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
         shownRowsBefore = []
         groupItems = []
         items = [:]
+        netRows = []
         list.reloadData()
         updateButtons()
     }
 
     func refresh() {
         guard running else { return }
+        if mode == .network {
+            NetReader.shared.refresh { [weak self] in self?.showNetwork() }
+            return
+        }
         let (all, hid) = ProcReader.read(paths: mode == .memory)
         procs = all
         hidden = hid
@@ -321,7 +368,43 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
             cpuReady = before != nil
             reloadCPU()
         }
+        showUsers()
         updateNote()
+    }
+
+    private func showNetwork() {
+        guard running, let latest = NetReader.shared.latest else { return }
+        procs = ProcReader.read(paths: false).procs
+        var byPid: [Int32: ProcInfo] = [:]
+        for p in procs where byPid[p.pid] == nil { byPid[p.pid] = p }
+        let keep = table.selectedRow >= 0 && table.selectedRow < netRows.count ? netRows[table.selectedRow].pid : nil
+        netRows = latest.map { u in
+            NetRow(pid: u.pid, name: byPid[u.pid]?.name ?? u.name, uid: byPid[u.pid]?.uid,
+                   address: NetProcs.address(u.remotes, NetReader.shared.names), down: u.down, up: u.up)
+        }
+        table.reloadData()
+        if let pid = keep, let i = netRows.firstIndex(where: { $0.pid == pid }) {
+            table.selectRowIndexes(IndexSet(integer: i), byExtendingSelection: false)
+        } else {
+            table.deselectAll(nil)
+        }
+        showUsers()
+        updateNote()
+        updateButtons()
+    }
+
+    /// The User column shows only when the list has more than one user.
+    private func showUsers() {
+        let uids: [UInt32?]
+        switch mode {
+        case .memory: uids = groupItems.flatMap { $0.group?.members.map(\.uid) ?? [] }
+        case .cpu: uids = rows.map(\.uid)
+        case .network: uids = netRows.map(\.uid)
+        }
+        let hide = Set(uids.compactMap { $0 }).count < 2
+        guard let c = list.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("user")), c.isHidden != hide else { return }
+        c.isHidden = hide
+        list.sizeToFit()
     }
 
     private var cpuReady = false
@@ -377,7 +460,11 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
     }
 
     private func updateNote() {
-        if mode == .memory {
+        if mode == .network {
+            note.stringValue = netRows.isEmpty
+                ? "No program is using the network right now."
+                : "Speeds need two readings. +2 means two more addresses."
+        } else if mode == .memory {
             note.stringValue = hidden > 0
                 ? "A row with a number in brackets opens to show its processes. \(hidden) processes belong to macOS or other users; "
                     + "macOS shows their memory only to admin rights, so they have no number."
@@ -393,16 +480,43 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 
     // MARK: Data source
 
-    func numberOfRows(in tableView: NSTableView) -> Int { tableView === table ? rows.count : 0 }
+    func numberOfRows(in tableView: NSTableView) -> Int {
+        tableView === table ? (mode == .network ? netRows.count : rows.count) : 0
+    }
 
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        guard tableView === table, row >= 0, row < rows.count, let col = tableColumn?.identifier.rawValue else { return nil }
+        guard tableView === table, row >= 0, let col = tableColumn?.identifier.rawValue else { return nil }
+        if mode == .network {
+            guard row < netRows.count else { return nil }
+            let n = netRows[row]
+            switch col {
+            case "name": return cell(tableView, col, n.name, tip: tip(n.pid))
+            case "address": return cell(tableView, col, n.address, muted: true, tip: n.address)
+            case "user": return cell(tableView, col, ProcReader.userName(n.uid), muted: true)
+            case "down": return cell(tableView, col, n.down.map(Format.mbps) ?? "-", right: true)
+            default: return cell(tableView, col, n.up.map(Format.mbps) ?? "-", right: true)
+            }
+        }
+        guard row < rows.count else { return nil }
         let r = rows[row]
         switch col {
-        case "name": return cell(tableView, col, r.name)
+        case "name": return cell(tableView, col, r.name, tip: tip(r.pid))
         case "pid": return cell(tableView, col, String(r.pid), right: true, muted: true)
+        case "user": return cell(tableView, col, ProcReader.userName(r.uid), muted: true)
         default: return cell(tableView, col, CPUList.text(r.percent), right: true)
         }
+    }
+
+    /// Where a program is and who signed it, for the pointer resting on it.
+    private func tip(_ pid: Int32) -> String? {
+        guard let path = ProcReader.path(pid) else { return nil }
+        var by: String?
+        if path.hasPrefix("/System/") || (path.hasPrefix("/usr/") && !path.hasPrefix("/usr/local/")) {
+            by = "Part of macOS"
+        } else if let facts = CodeReader.shared.facts(path, start: ProcReader.bsd(pid)?.start ?? 0) {
+            if facts.apple == true { by = "Signed by Apple" } else if let team = facts.team { by = "Signed by developer team \(team)" }
+        }
+        return by.map { "\($0)\n\(path)" } ?? path
     }
 
     func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
@@ -423,7 +537,12 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
         guard let i = item as? ProcItem, let col = tableColumn?.identifier.rawValue else { return nil }
         if let g = i.group {
             switch col {
-            case "name": return cell(outlineView, col, g.count > 1 ? "\(g.name) (\(g.count))" : g.name, bold: g.count > 1)
+            case "name":
+                return cell(outlineView, col, g.count > 1 ? "\(g.name) (\(g.count))" : g.name, bold: g.count > 1,
+                            tip: g.count == 1 ? tip(g.members[0].pid) : nil)
+            case "user":
+                let users = Set(g.members.compactMap(\.uid))
+                return cell(outlineView, col, users.count > 1 ? "Several" : ProcReader.userName(users.first), muted: true)
             case "pid": return cell(outlineView, col, g.count == 1 ? String(g.members[0].pid) : "", right: true, muted: true)
             default:
                 let text = g.mem > 0 ? Format.bytes(g.mem) : "No number"
@@ -432,7 +551,8 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
         }
         guard let p = i.proc else { return nil }
         switch col {
-        case "name": return cell(outlineView, col, p.name)
+        case "name": return cell(outlineView, col, p.name, tip: tip(p.pid))
+        case "user": return cell(outlineView, col, ProcReader.userName(p.uid), muted: true)
         case "pid": return cell(outlineView, col, String(p.pid), right: true, muted: true)
         default: return cell(outlineView, col, p.mem.map(Format.bytes) ?? "No number", right: true, muted: p.mem == nil)
         }
@@ -449,7 +569,7 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
     func tableViewSelectionDidChange(_ notification: Notification) { updateButtons() }
     func outlineViewSelectionDidChange(_ notification: Notification) { updateButtons() }
 
-    private func cell(_ tv: NSTableView, _ id: String, _ text: String, right: Bool = false, muted: Bool = false, bold: Bool = false) -> NSView {
+    private func cell(_ tv: NSTableView, _ id: String, _ text: String, right: Bool = false, muted: Bool = false, bold: Bool = false, tip: String? = nil) -> NSView {
         let ident = NSUserInterfaceItemIdentifier("cell." + id)
         let c: NSTableCellView
         if let reused = tv.makeView(withIdentifier: ident, owner: nil) as? NSTableCellView {
@@ -469,9 +589,10 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
             ])
         }
         c.textField?.stringValue = text
+        c.toolTip = tip
         c.textField?.alignment = right ? .right : .natural
         c.textField?.textColor = muted ? Mock.muted : Mock.text
-        c.textField?.font = right ? .monospacedDigitSystemFont(ofSize: 12, weight: bold ? .semibold : .regular)
+        c.textField?.font = right ? .monospacedDigitSystemFont(ofSize: 13, weight: bold ? .semibold : .regular)
             : .systemFont(ofSize: 13, weight: bold ? .semibold : .regular)
         return c
     }
@@ -485,6 +606,11 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
     }
 
     private func selection() -> Target? {
+        if mode == .network {
+            let r = table.selectedRow
+            guard r >= 0, r < netRows.count else { return nil }
+            return .cpu(CPURow(pid: netRows[r].pid, name: netRows[r].name, percent: nil))
+        }
         if mode == .cpu {
             let r = table.selectedRow
             return r >= 0 && r < rows.count ? .cpu(rows[r]) : nil

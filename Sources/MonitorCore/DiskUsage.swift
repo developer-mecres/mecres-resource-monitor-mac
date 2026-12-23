@@ -38,8 +38,8 @@ public struct FSNode: Equatable, Sendable {
     }
 }
 
-public struct FolderRow: Equatable, Sendable {
-    public enum Kind: String, Sendable { case folder, package, files }
+public struct FolderRow: Codable, Equatable, Sendable {
+    public enum Kind: String, Codable, Sendable { case folder, package, files }
     public var name: String
     public var path: String
     public var kind: Kind

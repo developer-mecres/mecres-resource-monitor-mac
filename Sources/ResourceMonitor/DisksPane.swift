@@ -168,10 +168,17 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
     private var scannedAt = Date.distantPast
     /// The sizes shown were read ahead of time (kept longer).
     private var fromPreload = false
+    /// The last sizes of each folder looked at, kept in a local file.
+    private var cache = FolderCache()
+    /// When the rows shown come from that file, until the new scan is done.
+    private var cachedAt: Date?
+    private static var cacheURL: URL? { Store.dir?.appendingPathComponent("folder-sizes.json") }
 
     init(host: MainWindowHost) {
         self.host = host
         super.init()
+        if let u = DisksPane.cacheURL, let data = try? Data(contentsOf: u),
+           let kept = try? JSONDecoder().decode(FolderCache.self, from: data) { cache = kept }
         build()
     }
 
@@ -206,7 +213,7 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         column(folders, "name", "Folder", 300, flexible: true)
         column(folders, "size", "Size", 96)
         column(folders, "bar", "Share", 140)
-        column(folders, "note", "", 200)
+        column(folders, "note", "", 240)
         folders.rowHeight = 24
         // Every other row tinted, so each row is easy to tell apart.
         folders.usesAlternatingRowBackgroundColors = true
@@ -237,7 +244,7 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         folderHead.lineBreakMode = .byTruncatingMiddle
         folderHead.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         for t in [drivesNote, status, spikeNote] {
-            t.font = .systemFont(ofSize: 12)
+            t.font = .systemFont(ofSize: 13)
             t.textColor = Mock.muted
         }
         let headRow = NSStackView(views: [back, folderHead, NSView(), finder])
@@ -294,6 +301,14 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         // finished more than two minutes ago (an hour if read ahead).
         let keep = fromPreload ? PreloadRules.maxAge : 120
         if let d = drive, let f = folder, !(scan?.done ?? false) || Date().timeIntervalSince(scannedAt) > keep { startScan(d, f) }
+        pickFirstDrive()
+    }
+
+    /// The first drive is picked for you, so folders show at once.
+    private func pickFirstDrive() {
+        guard active, drive == nil, !vols.isEmpty else { return }
+        let i = vols.firstIndex { $0.id == "/" } ?? 0
+        drives.selectRowIndexes(IndexSet(integer: i), byExtendingSelection: false)
     }
 
     /// Shows the preload's sizes for `v`, and takes it over at full speed if
@@ -354,6 +369,7 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
             folders.reloadData()
             updateHead()
         }
+        pickFirstDrive()
     }
 
     // MARK: Scanning
@@ -365,6 +381,11 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         folder = path
         scan = FolderScan(path: path)
         rows = []
+        cachedAt = nil
+        if let kept = cache.scans[path] {
+            cachedAt = Date(timeIntervalSince1970: kept.at)
+            rows = kept.rows
+        }
         folders.reloadData()
         updateHead()
         scanner.start(folder: path, mount: v.id) { [weak self] s in self?.received(s) }
@@ -373,9 +394,26 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
     private func received(_ s: FolderScan) {
         guard folder == s.path else { return }
         scan = s
-        if s.done { scannedAt = Date() }
-        show(s.rows)
+        if s.done {
+            scannedAt = Date()
+            cachedAt = nil
+            keep(s)
+        }
+        // The kept sizes stay on screen until the new ones are complete.
+        if cachedAt == nil || s.rootError { show(s.rows) }
         updateHead()
+    }
+
+    private func keep(_ s: FolderScan) {
+        cache.store(s, at: Date().timeIntervalSince1970)
+        if let u = DisksPane.cacheURL, let data = try? JSONEncoder().encode(cache) { try? data.write(to: u, options: .atomic) }
+    }
+
+    /// "Up 1.2 GB since 3 Jan at 10:12", when the folder changed.
+    private func changeNote(_ r: FolderRow) -> String? {
+        guard let f = folder, cachedAt == nil, let c = cache.change(in: f, r) else { return nil }
+        let when = Date(timeIntervalSince1970: c.since).formatted(date: .abbreviated, time: .shortened)
+        return "\(c.bytes > 0 ? "Up" : "Down") \(Format.bytes(UInt64(c.bytes.magnitude))) since \(when)"
     }
 
     private func show(_ new: [FolderRow]) {
@@ -404,7 +442,9 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
             return
         }
         var parts: [String] = []
-        if s.rootError {
+        if let at = cachedAt, !s.done {
+            parts.append("Sizes from \(at.formatted(date: .abbreviated, time: .shortened)). Checking again...")
+        } else if s.rootError {
             parts.append("This folder can't be read. macOS asks for Full Disk Access to show some folders.")
         } else if s.done {
             parts.append("\(Format.bytes(s.total)) in \(s.items.formatted()) items.")
@@ -486,7 +526,8 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
             let total = Double(max(scan?.total ?? 0, 1))
             return bar(tableView, Double(r.bytes) / total, color: Mock.cpu)
         default:
-            return text(tableView, col, r.unreadable > 0 ? "Some folders couldn't be read" : "", muted: true)
+            let note = changeNote(r) ?? (r.unreadable > 0 ? "Some folders couldn't be read" : "")
+            return text(tableView, col, note, muted: true)
         }
     }
 
@@ -512,7 +553,7 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         c.textField?.stringValue = s
         c.textField?.alignment = right ? .right : .natural
         c.textField?.textColor = muted ? Mock.muted : Mock.text
-        c.textField?.font = right ? .monospacedDigitSystemFont(ofSize: 12, weight: .regular) : .systemFont(ofSize: 13, weight: bold ? .semibold : .regular)
+        c.textField?.font = right ? .monospacedDigitSystemFont(ofSize: 13, weight: .regular) : .systemFont(ofSize: 13, weight: bold ? .semibold : .regular)
         return c
     }
 

@@ -15,6 +15,8 @@ struct ReadoutLine {
     /// 0 normal, 1 near the limit, 2 over the limit.
     var level: Int
     var kind = Kind.text
+    /// What the hover card shows when the pointer rests on this line.
+    var topic = HoverTopic.all
 
     var height: CGFloat {
         switch kind {
@@ -47,6 +49,16 @@ final class ReadoutView: NSView {
     static let allCorners: CACornerMask = [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner]
 
     override var isFlipped: Bool { true }
+
+    /// The section under a point of this view; `.all` on empty space.
+    func topic(at p: NSPoint) -> HoverTopic {
+        var y: CGFloat = 8
+        for l in lines where l.kind != .brand {
+            if p.y >= y && p.y < y + l.height { return l.topic }
+            y += l.height
+        }
+        return .all
+    }
 
     private func color(_ level: Int, _ normal: NSColor) -> NSColor {
         level == 2 ? .systemRed : (level == 1 ? .systemOrange : normal)

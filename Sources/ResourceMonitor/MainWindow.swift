@@ -58,8 +58,8 @@ enum Page: Int, CaseIterable {
         }
     }
 
-    /// Drawn by MetricsView. Memory, CPU and Disks have their own panes.
-    var painted: Bool { [.overview, .gpu, .network].contains(self) }
+    /// Drawn by MetricsView. Memory, CPU, Network and Disks have their own panes.
+    var painted: Bool { [.overview, .gpu].contains(self) }
 }
 
 /// What the window needs from the app, so it holds no app state of its own.
@@ -118,6 +118,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
     let activity = ActivityPane()
     private let memoryPane: ProcessPane
     private let cpuPane: ProcessPane
+    private let netPane: ProcessPane
     private let disksPane: DisksPane
     private var forms: [Page: NSView] = [:]
     private(set) var page: Page = .overview
@@ -125,7 +126,13 @@ final class MainWindow: NSObject, NSWindowDelegate {
     private var checks: [String: NSButton] = [:]
     private var radios: [DisplayMode: NSButton] = [:]
     private var popups: [String: NSPopUpButton] = [:]
-    private var numbers: [String: NSTextField] = [:]
+    private var numbers: [String: NumberBox] = [:]
+    /// Display modes: the choices that belong to one mode only.
+    private var showSection = NSView()
+    private var widgetSection = NSView()
+    private var barSection = NSView()
+    private var sideSection = NSView()
+    private let modePreview = PreviewView()
     private var rateText = NSTextField(wrappingLabelWithString: "")
     private var ticketsButton = NSButton()
     private var pauseButton = NSButton()
@@ -138,6 +145,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
         self.host = host
         memoryPane = ProcessPane(mode: .memory, host: host)
         cpuPane = ProcessPane(mode: .cpu, host: host)
+        netPane = ProcessPane(mode: .network, host: host)
         disksPane = DisksPane(host: host)
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1180, height: 760),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
@@ -189,7 +197,6 @@ final class MainWindow: NSObject, NSWindowDelegate {
             b.widthAnchor.constraint(equalTo: navStack.widthAnchor, constant: -20).isActive = true
             navButtons.append(b)
         }
-        addBrand(to: navStack)
 
         let panel = NSView()
         panel.wantsLayer = true
@@ -233,7 +240,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
         activity.hasFullDiskAccess = { [weak host] in host?.hasFullDiskAccess ?? false }
         displayButton = NSButton(title: "Display modes", target: self, action: #selector(openDisplay))
         displayButton.bezelStyle = .rounded
-        refreshNote.font = .systemFont(ofSize: 12)
+        refreshNote.font = .systemFont(ofSize: 13)
         refreshNote.textColor = Mock.muted
         for v in [displayButton, refreshNote] as [NSView] {
             v.translatesAutoresizingMaskIntoConstraints = false
@@ -275,6 +282,8 @@ final class MainWindow: NSObject, NSWindowDelegate {
             v = memoryPane.view
         } else if p == .cpu {
             v = cpuPane.view
+        } else if p == .network {
+            v = netPane.view
         } else if p == .disks {
             v = disksPane.view
         } else {
@@ -282,7 +291,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
         }
         v.translatesAutoresizingMaskIntoConstraints = false
         content.addSubview(v)
-        if p.painted || [.activity, .memory, .cpu, .disks].contains(p) {
+        if p.painted || [.activity, .memory, .cpu, .network, .disks].contains(p) {
             NSLayoutConstraint.activate([
                 v.leadingAnchor.constraint(equalTo: content.leadingAnchor),
                 v.trailingAnchor.constraint(equalTo: content.trailingAnchor),
@@ -318,6 +327,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
         case .settings: sync() // Checks whether the Mac reports GPU use and a temperature.
         case .memory: memoryPane.start()
         case .cpu: cpuPane.start()
+        case .network: netPane.start()
         case .disks: disksPane.start()
         default: break
         }
@@ -328,6 +338,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
     private func stopPanes(except p: Page) {
         if p != .memory { memoryPane.stop() }
         if p != .cpu { cpuPane.stop() }
+        if p != .network { netPane.stop() }
         if p != .disks { disksPane.stop() }
     }
 
@@ -337,6 +348,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
         metrics.data = data
         memoryPane.update(data)
         cpuPane.update(data)
+        netPane.update(data)
         disksPane.update(data)
         refreshNote.stringValue = "Updates every \(data.refreshSecs) s"
     }
@@ -348,6 +360,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
         switch page {
         case .memory: memoryPane.refresh()
         case .cpu: cpuPane.refresh()
+        case .network: netPane.refresh()
         // A pause that ran out: the button says Pause again.
         case .settings: pauseButton.title = host?.alertsPaused == true ? "Resume alerts" : "Pause alerts for 1 hour"
         default: break
@@ -405,7 +418,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
     private func note(_ s: String) -> NSTextField {
         let t = NSTextField(wrappingLabelWithString: s)
         t.textColor = Mock.muted
-        t.font = .systemFont(ofSize: 12)
+        t.font = .systemFont(ofSize: 13)
         t.preferredMaxLayoutWidth = 560
         return t
     }
@@ -438,32 +451,13 @@ final class MainWindow: NSObject, NSWindowDelegate {
         return p
     }
 
-    private func number(_ key: String, _ range: ClosedRange<Int>, _ apply: @escaping (inout Settings, Int) -> Void) -> NSTextField {
-        let f = NSTextField()
-        let fmt = NumberFormatter()
-        fmt.allowsFloats = false
-        fmt.minimum = NSNumber(value: range.lowerBound)
-        fmt.maximum = NSNumber(value: range.upperBound)
-        f.formatter = fmt
-        f.alignment = .center
-        f.widthAnchor.constraint(equalToConstant: 56).isActive = true
-        // Applied on Return or when leaving the box; an empty or bad value
-        // goes back to the saved one at the next sync.
-        f.cell?.sendsActionOnEndEditing = true
-        let a = target { [weak self] sender in
-            guard let f = sender as? NSTextField else { return }
-            let text = f.stringValue.trimmingCharacters(in: .whitespaces)
-            guard let v = Int(text) else {
-                self?.sync()
-                return
-            }
+    private func number(_ key: String, _ range: ClosedRange<Double>, step: Double = 1, _ apply: @escaping (inout Settings, Double) -> Void) -> NSView {
+        let box = NumberBox(range: range, step: step) { [weak self] v in
             self?.host?.change { apply(&$0, v) }
-            self?.sync() // Shows the clamped value if it was out of range.
+            self?.sync()
         }
-        f.target = a
-        f.action = #selector(Action.fire(_:))
-        numbers[key] = f
-        return f
+        numbers[key] = box
+        return box.view
     }
 
     private func button(_ title: String, _ run: @escaping @MainActor () -> Void) -> NSButton {
@@ -530,22 +524,35 @@ final class MainWindow: NSObject, NSWindowDelegate {
                 }
             }
         }
-        forms[.display] = form(modeViews + [
-            gap(), head("Widget and sidebar show"),
+        modePreview.translatesAutoresizingMaskIntoConstraints = false
+        modePreview.wantsLayer = true
+        modePreview.layer?.cornerRadius = 8
+        modePreview.layer?.masksToBounds = true
+        modePreview.widthAnchor.constraint(equalToConstant: 460).isActive = true
+        modePreview.heightAnchor.constraint(equalToConstant: 240).isActive = true
+        showSection = form([
+            head("Widget and sidebar show"),
             row(showChecks),
             note("Network is off by default."),
-            gap(), head("Desktop widget"),
+        ])
+        widgetSection = form([
+            head("Desktop widget"),
             check("ontop", "Always on top") { s, on in s.widgetOnTop = on },
             check("click", "Click-through (Control-Option-Command-M turns it off)") { s, on in s.widgetClickThrough = on },
             row([NSTextField(labelWithString: "Opacity"), popup("opacity", ["100%", "85%", "70%", "50%"]) { s, i in s.widgetOpacity = [100, 85, 70, 50][i] }]),
-            gap(), head("Menu bar readout shows (pick up to two)"),
+        ])
+        barSection = form([
+            head("Menu bar readout shows (pick up to two)"),
             row(tbChecks),
             readoutNote,
-            gap(), head("Floating sidebar"),
+        ])
+        sideSection = form([
+            head("Floating sidebar"),
             row([NSTextField(labelWithString: "Edge"), popup("edge", ["Left", "Right"]) { s, i in s.sidebarEdge = i == 0 ? .left : .right },
                  NSTextField(labelWithString: "Width"), popup("width", ["180", "240", "300", "360"]) { s, i in s.sidebarWidth = [180, 240, 300, 360][i] },
                  NSTextField(labelWithString: "Display"), popup("monitor", ["Main display"]) { s, i in s.sidebarMonitor = i }]),
         ])
+        forms[.display] = form(modeViews + [modePreview, gap(), widgetSection, barSection, sideSection, showSection])
 
         // Settings
         pauseButton = button("Pause alerts for 1 hour") { [weak self] in self?.host?.toggleAlertPause() }
@@ -563,11 +570,11 @@ final class MainWindow: NSObject, NSWindowDelegate {
             check("notify", "Show alert notifications") { s, on in s.notifications = on },
             blockedButton,
             gap(), head("Alerts"),
-            row([check("mem", "Memory above") { s, on in s.memAlert = on }, number("memLimit", 10...99) { s, v in s.memLimit = v }, NSTextField(labelWithString: "%")]),
-            row([check("cpu", "CPU above") { s, on in s.cpuAlert = on }, number("cpuLimit", 50...100) { s, v in s.cpuLimit = v }, NSTextField(labelWithString: "% for 1 minute")]),
-            row([check("disk", "Storage above") { s, on in s.diskAlert = on }, number("diskLimit", 50...99) { s, v in s.diskLimit = v }, NSTextField(labelWithString: "% full")]),
+            row([check("mem", "Memory above") { s, on in s.memAlert = on }, number("memLimit", 10...99) { s, v in s.memLimit = Int(v) }, NSTextField(labelWithString: "%")]),
+            row([check("cpu", "CPU above") { s, on in s.cpuAlert = on }, number("cpuLimit", 50...100) { s, v in s.cpuLimit = Int(v) }, NSTextField(labelWithString: "% for 1 minute")]),
+            row([check("disk", "Storage above") { s, on in s.diskAlert = on }, number("diskLimit", 50...99) { s, v in s.diskLimit = Int(v) }, NSTextField(labelWithString: "% full")]),
             row([check("spike", "Storage spike: a folder grows by") { s, on in s.storageSpike = on },
-                 number("spikeGB", 1...100) { s, v in s.spikeGB = v }, NSTextField(labelWithString: "GB within"),
+                 number("spikeGB", 0.5...100, step: 0.5) { s, v in s.spikeGB = v }, NSTextField(labelWithString: "GB within"),
                  popup("window", ["30 seconds", "1 minute", "5 minutes"]) { s, i in s.spikeWindowSecs = spikeWindows[i] }]),
             check("memSpike", "Memory spike (free RAM falls 3 GB in a minute)") { s, on in s.memSpike = on },
             check("cpuSpike", "CPU spike (jumps 50 points and stays up)") { s, on in s.cpuSpike = on },
@@ -592,8 +599,6 @@ final class MainWindow: NSObject, NSWindowDelegate {
                 if s.consent != .unknown || on { s.consent = on ? .granted : .denied }
             },
             note("Never sent: file, folder or app names, anything you type, or any personal or financial information."),
-            gap(),
-            button("Open the settings file") { [weak self] in self?.host?.openSettingsFile() },
         ])
 
         // Help and support
@@ -620,9 +625,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
 
         // About
         forms[.about] = form([
-            appIcon(size: 144),
-            head("Mecres Resource Monitor"),
-            NSTextField(labelWithString: host?.versionText ?? ""),
+            aboutHeader(),
             gap(), head("Updates"),
             check("autoUpdate", "Install updates automatically") { s, on in s.autoUpdate = on },
             check("beta", "Get beta versions") { s, on in s.beta = on },
@@ -640,6 +643,24 @@ final class MainWindow: NSObject, NSWindowDelegate {
         syncSupport()
     }
 
+    /// About: a modest icon with the name and version beside it.
+    private func aboutHeader() -> NSView {
+        let name = NSTextField(labelWithString: "Mecres Resource Monitor")
+        name.font = .systemFont(ofSize: 18, weight: .semibold)
+        name.textColor = Mock.text
+        let version = NSTextField(labelWithString: host?.versionText ?? "")
+        version.textColor = Mock.muted
+        let words = NSStackView(views: [name, version])
+        words.orientation = .vertical
+        words.alignment = .leading
+        words.spacing = 4
+        let header = NSStackView(views: [appIcon(size: 60), words])
+        header.orientation = .horizontal
+        header.alignment = .centerY
+        header.spacing = 16
+        return header
+    }
+
     private func appIcon(size: CGFloat) -> NSImageView {
         let v = NSImageView()
         v.image = NSApp.applicationIconImage
@@ -648,25 +669,6 @@ final class MainWindow: NSObject, NSWindowDelegate {
         v.widthAnchor.constraint(equalToConstant: size).isActive = true
         v.heightAnchor.constraint(equalToConstant: size).isActive = true
         return v
-    }
-
-    /// Under the list: a separator, then the icon and the name on two lines.
-    private func addBrand(to stack: NSStackView) {
-        let line = NSBox()
-        line.boxType = .separator
-        stack.setCustomSpacing(10, after: stack.arrangedSubviews.last ?? stack)
-        stack.addArrangedSubview(line)
-        line.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -20).isActive = true
-        let name = NSTextField(labelWithString: "Mecres\nResource Monitor")
-        name.maximumNumberOfLines = 2
-        name.font = .systemFont(ofSize: 15, weight: .semibold)
-        name.textColor = Mock.text
-        let brand = NSStackView(views: [appIcon(size: 56), name])
-        brand.orientation = .horizontal
-        brand.spacing = 10
-        brand.alignment = .centerY
-        stack.setCustomSpacing(10, after: line)
-        stack.addArrangedSubview(brand)
     }
 
     static func ticketsTitle(_ unread: Int) -> String {
@@ -695,6 +697,11 @@ final class MainWindow: NSObject, NSWindowDelegate {
     func sync() {
         guard let c = host?.settings else { return }
         for (m, r) in radios { r.state = c.displayMode == m ? .on : .off }
+        modePreview.mode = c.displayMode
+        widgetSection.isHidden = c.displayMode != .widget
+        barSection.isHidden = c.displayMode != .taskbar
+        sideSection.isHidden = c.displayMode != .sidebar
+        showSection.isHidden = c.displayMode == .taskbar
         pauseButton.title = host?.alertsPaused == true ? "Resume alerts" : "Pause alerts for 1 hour"
         if page == .settings { blockedButton.isHidden = !(host?.notificationsBlocked ?? false) }
         let on: [String: Bool] = [
@@ -749,17 +756,13 @@ final class MainWindow: NSObject, NSWindowDelegate {
         popups["refresh"]?.selectItem(at: refreshChoices.firstIndex(of: c.refreshSecs) ?? 1)
         popups["tray"]?.selectItem(at: MainWindow.trayChoices.firstIndex { $0.0 == c.trayShows } ?? 4)
         popups["window"]?.selectItem(at: spikeWindows.firstIndex(of: c.spikeWindowSecs) ?? 0)
-        let editing = window.firstResponder as? NSTextView
-        let nums: [String: Int] = ["memLimit": c.memLimit, "cpuLimit": c.cpuLimit, "diskLimit": c.diskLimit, "spikeGB": c.spikeGB]
-        for (k, v) in nums {
-            guard let f = numbers[k] else { continue }
-            // While typing, the field editor belongs to this field; leave it.
-            if let e = editing, e.delegate === f { continue }
-            f.stringValue = String(v)
-        }
+        let nums: [String: Double] = ["memLimit": Double(c.memLimit), "cpuLimit": Double(c.cpuLimit),
+                                      "diskLimit": Double(c.diskLimit), "spikeGB": c.spikeGB]
+        for (k, v) in nums { numbers[k]?.show(v) }
         disksPane.sync()
         memoryPane.sync()
         cpuPane.sync()
+        netPane.sync()
         numbers["memLimit"]?.isEnabled = c.memAlert
         numbers["cpuLimit"]?.isEnabled = c.cpuAlert
         numbers["diskLimit"]?.isEnabled = c.diskAlert
@@ -908,13 +911,13 @@ final class MetricsView: NSView {
             card(r)
             if let p = c.6 { targets.append((r, p)) }
             let ix = r.minX + 16, iw = r.width - 32
-            text(c.0, NSRect(x: ix, y: r.minY + 14, width: iw, height: 16), size: 12, color: Mock.muted)
+            text(c.0, NSRect(x: ix, y: r.minY + 14, width: iw, height: 16), size: 13, color: Mock.muted)
             text(c.1, NSRect(x: ix, y: r.minY + 32, width: iw, height: 40), size: 30, weight: .semibold, color: c.5)
-            text(c.2, NSRect(x: ix, y: r.minY + 76, width: iw, height: 16), size: 12, color: Mock.muted)
+            text(c.2, NSRect(x: ix, y: r.minY + 76, width: iw, height: 16), size: 13, color: Mock.muted)
             let g = NSRect(x: ix, y: r.minY + 104, width: iw, height: r.height - 118)
             if i == 3, let v = main {
                 bar(ix, g.minY + 20, iw, v.usedPercent, data.diskLimit, Mock.disk)
-                text("\(Format.percent(v.usedPercent)) used", NSRect(x: ix, y: g.minY + 34, width: iw, height: 16), size: 12, color: Mock.muted)
+                text("\(Format.percent(v.usedPercent)) used", NSRect(x: ix, y: g.minY + 34, width: iw, height: 16), size: 13, color: Mock.muted)
             } else {
                 area(g, c.3, max: c.4, c.5)
             }
@@ -958,14 +961,14 @@ final class MetricsView: NSView {
             dot.setFill()
             NSBezierPath(ovalIn: NSRect(x: b.minX + 12, y: b.minY + 12, width: 12, height: 12)).fill()
             text(t, NSRect(x: b.minX + 34, y: b.minY + 8, width: b.width - 42, height: 18), weight: .semibold)
-            text(sub, NSRect(x: b.minX + 34, y: b.minY + 28, width: b.width - 42, height: 16), size: 12, color: Mock.muted)
+            text(sub, NSRect(x: b.minX + 34, y: b.minY + 28, width: b.width - 42, height: 16), size: 13, color: Mock.muted)
             ay += 62
         }
         if over.isEmpty { box(Mock.okBG, Mock.disk, "All within your limits", "Memory, CPU and drives are fine.") }
         for o in over.prefix(2) { box(Mock.warnBG, Mock.warnFG, o.0, o.1) }
         if let last = data.recent.first, ay + 40 < ar.maxY {
             let when = DateFormatter.localizedString(from: Date(timeIntervalSince1970: TimeInterval(last.1)), dateStyle: .none, timeStyle: .short)
-            text("Last alert, \(when)", NSRect(x: ar.minX + 16, y: ay + 4, width: ar.width - 32, height: 16), size: 12, color: Mock.muted)
+            text("Last alert, \(when)", NSRect(x: ar.minX + 16, y: ay + 4, width: ar.width - 32, height: 16), size: 13, color: Mock.muted)
             text(last.0, NSRect(x: ar.minX + 16, y: ay + 22, width: ar.width - 32, height: 54), lines: 3)
         }
     }
@@ -983,12 +986,12 @@ final class MetricsView: NSView {
         // Room on the right (left in right-to-left languages) for the X.
         let lx: CGFloat = NSApp.userInterfaceLayoutDirection == .rightToLeft ? 44 : 20
         text(label, NSRect(x: lx, y: g.minY + 14, width: w - 64, height: 18), weight: .semibold)
-        text("The last \(values.count) readings", NSRect(x: lx, y: g.minY + 34, width: w - 64, height: 16), size: 12, color: Mock.muted)
+        text("The last \(values.count) readings", NSRect(x: lx, y: g.minY + 34, width: w - 64, height: 16), size: 13, color: Mock.muted)
         let inner = NSRect(x: 20, y: g.minY + 60, width: w - 40, height: g.height - 80)
         if let second {
             let half = inner.height / 2
             area(NSRect(x: inner.minX, y: inner.minY, width: inner.width, height: half - 10), values, max: top, color)
-            text("Upload speed", NSRect(x: inner.minX, y: inner.minY + half, width: inner.width, height: 16), size: 12, color: Mock.muted)
+            text("Upload speed", NSRect(x: inner.minX, y: inner.minY + half, width: inner.width, height: 16), size: 13, color: Mock.muted)
             area(NSRect(x: inner.minX, y: inner.minY + half + 20, width: inner.width, height: half - 20), second, max: nil, Mock.cpu)
         } else {
             area(inner, values, max: top, color)

@@ -44,12 +44,12 @@ enum ProcReader {
     }
 
     /// Parent pid and start time (microseconds since 1970).
-    static func bsd(_ pid: pid_t) -> (ppid: Int32, start: UInt64)? {
+    static func bsd(_ pid: pid_t) -> (ppid: Int32, start: UInt64, uid: UInt32)? {
         var info = proc_bsdinfo()
         let size = Int32(MemoryLayout<proc_bsdinfo>.size)
         guard proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, size) == size else { return nil }
         let start = info.pbi_start_tvsec &* 1_000_000 &+ info.pbi_start_tvusec
-        return (Int32(bitPattern: info.pbi_ppid), start)
+        return (Int32(bitPattern: info.pbi_ppid), start, info.pbi_uid)
     }
 
     static func path(_ pid: pid_t) -> String? {
@@ -65,6 +65,17 @@ enum ProcReader {
         return ProcIdentity(pid: pid, name: n, start: b.start)
     }
 
+    private static var userNames: [UInt32: String] = [:]
+
+    /// The short name of a user id, for the User column.
+    static func userName(_ uid: UInt32?) -> String {
+        guard let uid else { return "-" }
+        if let n = userNames[uid] { return n }
+        let n = getpwuid(uid).map { String(cString: $0.pointee.pw_name) } ?? String(uid)
+        userNames[uid] = n
+        return n
+    }
+
     /// Every process now. `paths` also reads each executable's path and its
     /// app's bundle id (the Memory screen groups by them). The second value
     /// counts processes macOS gives no numbers for.
@@ -77,6 +88,7 @@ enum ProcReader {
             guard let n = name(pid) ?? (pid == 0 ? "kernel_task" : nil) else { continue }
             let b = bsd(pid)
             var p = ProcInfo(pid: pid, ppid: b?.ppid ?? 0, name: n, start: b?.start ?? 0)
+            p.uid = b?.uid
             var info = proc_taskinfo()
             let size = Int32(MemoryLayout<proc_taskinfo>.size)
             if proc_pidinfo(pid, PROC_PIDTASKINFO, 0, &info, size) == size {

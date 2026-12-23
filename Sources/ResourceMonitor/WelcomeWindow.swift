@@ -133,7 +133,7 @@ final class WelcomeWindow: NSObject, NSWindowDelegate {
 }
 
 /// A drawn Mac desktop showing where the chosen readout appears.
-private final class PreviewView: NSView {
+final class PreviewView: NSView {
     var mode = DisplayMode.widget { didSet { needsDisplay = true } }
 
     override func draw(_ dirtyRect: NSRect) {

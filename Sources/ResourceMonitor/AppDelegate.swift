@@ -121,7 +121,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
             statusHover.exited = { [weak self] in self?.hoverCard.hide() }
         }
         readoutHover.attach(to: readout.view)
-        readoutHover.entered = { [weak self] in self?.hoverCard.hover(below: false) }
+        readoutHover.entered = { [weak self] in self?.readoutHovered() }
+        readoutHover.moved = { [weak self] in self?.readoutHovered() }
+        hoverCard.fullAccess = { [weak self] in self?.hasFullDiskAccess ?? false }
         readoutHover.exited = { [weak self] in self?.hoverCard.hide() }
 
         let nc = NotificationCenter.default
@@ -146,6 +148,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         updateReadout()
         if !atLogin { openMain(.overview) }
         startSupport()
+    }
+
+    /// In sidebar mode the card follows the section under the pointer.
+    private func readoutHovered() {
+        var topic = HoverTopic.all
+        if cfg.displayMode == .sidebar {
+            let view = readout.view
+            topic = view.topic(at: view.convert(readout.panel.mouseLocationOutsideOfEventStream, from: nil))
+        }
+        hoverCard.hover(below: false, topic: topic)
     }
 
     /// Support replies: asked for at launch and every 15 minutes, and only
@@ -349,7 +361,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         var out: [ReadoutLine] = []
         for m in metrics {
             if !out.isEmpty { out.append(ReadoutLine(text: "", level: 0, kind: .separator)) }
-            out += metricLines(m, s, compact: false)
+            let topic: HoverTopic
+            switch m {
+            case .cpu: topic = .cpu
+            case .ram: topic = .memory
+            case .net: topic = .network
+            case .disk: topic = .storage
+            case .gpu, .temp: topic = .all
+            }
+            out += metricLines(m, s, compact: false).map { line in
+                var l = line
+                l.topic = topic
+                return l
+            }
         }
         if metrics.isEmpty { out.append(ReadoutLine(text: "Nothing picked. Pick under Display.", level: 0)) }
         out.append(ReadoutLine(text: "", level: 0, kind: .brand))
@@ -510,7 +534,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         case .taskbar: mode = "Showing as: menu bar readout."
         case .sidebar: mode = "Showing as: floating sidebar."
         }
-        let spike = c.storageSpike ? "On: alert when a folder grows by \(c.spikeGB) GB within \(Format.window(c.spikeWindowSecs))." : "Off."
+        let spike = c.storageSpike ? "On: alert when a folder grows by \(String(format: "%g", c.spikeGB)) GB within \(Format.window(c.spikeWindowSecs))." : "Off."
         w.update(ViewData(snap: last, hist: hist, showGPU: c.showGPU && gpuAvailable, showTemp: c.showTemp && tempAvailable,
                           memLimit: c.memLimit, cpuLimit: c.cpuLimit, diskLimit: c.diskLimit,
                           modeText: "\(mode) Change it under Display.", spikeText: spike, refreshSecs: c.refreshSecs,
