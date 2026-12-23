@@ -313,7 +313,14 @@ public struct CPURow: Equatable, Sendable {
     public var name: String
     /// Percent of the whole Mac; nil while measuring or when macOS won't say.
     public var percent: Double?
-    public var uid: UInt32? = nil
+    public var uid: UInt32?
+
+    public init(pid: Int32, name: String, percent: Double?, uid: UInt32? = nil) {
+        self.pid = pid
+        self.name = name
+        self.percent = percent
+        self.uid = uid
+    }
 }
 
 public enum CPUList {
