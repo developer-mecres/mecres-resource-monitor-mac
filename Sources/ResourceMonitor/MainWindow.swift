@@ -242,7 +242,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
         displayButton.bezelStyle = .rounded
         refreshNote.font = .systemFont(ofSize: 13)
         refreshNote.textColor = Mock.muted
-        for v in [displayButton, refreshNote] as [NSView] {
+        for v in [displayButton, refreshNote, activity.titleView] as [NSView] {
             v.translatesAutoresizingMaskIntoConstraints = false
             panel.addSubview(v)
         }
@@ -251,6 +251,8 @@ final class MainWindow: NSObject, NSWindowDelegate {
             displayButton.centerYAnchor.constraint(equalTo: pageTitle.centerYAnchor),
             refreshNote.trailingAnchor.constraint(equalTo: displayButton.leadingAnchor, constant: -12),
             refreshNote.centerYAnchor.constraint(equalTo: pageTitle.centerYAnchor),
+            activity.titleView.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -28),
+            activity.titleView.centerYAnchor.constraint(equalTo: pageTitle.centerYAnchor),
         ])
         buildForms()
         show(.overview)
@@ -271,6 +273,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
         pageTitle.stringValue = p.title
         displayButton.isHidden = p != .overview
         refreshNote.isHidden = p != .overview
+        activity.titleView.isHidden = p != .activity
         content.subviews.forEach { $0.removeFromSuperview() }
         let v: NSView
         if p.painted {
@@ -325,6 +328,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
         }
         switch p {
         case .settings: sync() // Checks whether the Mac reports GPU use and a temperature.
+        case .activity: activity.refreshGraph()
         case .memory: memoryPane.start()
         case .cpu: cpuPane.start()
         case .network: netPane.start()

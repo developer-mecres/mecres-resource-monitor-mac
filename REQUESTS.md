@@ -4,7 +4,7 @@ Checked against the code before every push. Each report goes item by item
 through this list and names anything that isn't done. Status is for this
 repo; the Windows repo has its own copy.
 
-Summary: 52 done, 10 partly, 2 not applicable.
+Summary: 52 done, 12 partly, 2 not applicable.
 
 | # | Request | Asked | Status | Notes |
 |---|---|---|---|---|
@@ -73,3 +73,5 @@ Summary: 52 done, 10 partly, 2 not applicable.
 | 63 | Feedback and mood (Happy or Angry) sent to PostHog surveys; Sentry log lines without personal info, cleared when diagnostics are turned off | 22 Dec | Done | Built on your laptop, commit 94d0cad; a compile error in the Sentry log send fixed in PR #9 (with offline backoff). GitHub's Mac checks pass on main since 22 Dec. Not reviewed in the cloud; never run against real PostHog or Sentry (keys not set) |
 | 64 | Support ticket and feedback forms in the app (with a ticket list), OS processes grouped by signature, disk preload, themed menus, widget branding | 22 Dec | Done | Built on your laptop, commits 0645023 and 56ca2dd; GitHub's Mac checks pass on main since 22 Dec. Not reviewed in the cloud; not yet tried on a real Mac |
 | 65 | Run-as-admin hint on CPU and Network, User column, network program list with speeds and addresses, - / + steppers with arrow and + - keys (spike in 0.5 GB), no settings-file button, larger and consistent text, section hover cards in sidebar mode, smaller logo and About, nav hover, default first drive, Display options per mode | 23 Dec | Done | Mac: ported; no run-as-admin hint (macOS has no such elevation); speeds from nettop, no admin needed; storage card lists the biggest apps plus Downloads and Documents (with Full Disk Access); Disks keeps folder sizes and says what grew. Not yet tried on a real Mac |
+| 66 | After a storage spike on 24 Dec without a clear cause: name what caused it, and stop repeating the same thing | 24 Dec | Partly | macOS' swap files are named with the app whose memory grew; each spike is looked at again after 10 s, so late evidence counts; spikes in a row (30 min) share one alert with a running total; repeated detail lines removed (REVIEW 63). Written and reviewed on Windows: not compiled or tested until GitHub's Mac checks run |
+| 67 | Activity screen: a tab each for Disk, Memory and CPU, with a graph on top of growing layers in one colour per app (how much free space shrank, how memory and CPU are used) | 24 Dec | Partly | Same as Windows; what other users' processes use is in "Everything else" (REVIEW 64, docs/ACTIVITY-GRAPH.md). Written on Windows: not compiled or tested until GitHub's Mac checks run, which also save pictures of the screen |
