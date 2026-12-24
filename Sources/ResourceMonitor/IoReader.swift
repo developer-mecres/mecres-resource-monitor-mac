@@ -1,13 +1,17 @@
-// Each process's running disk-write total, for naming the app that most
-// likely caused a storage spike.
+// Each process's running disk-write total, memory and processor time, for
+// naming the app that most likely caused a storage spike and for the graphs
+// on the Activity screen.
 //
 // proc_pid_rusage gives the bytes a process has written to disk since it
 // started. It needs no permission for the user's own processes; other
 // users' and system processes need root, so they are skipped (they can't be
 // named without Endpoint Security anyway). Names are cached per process, so
 // a tick costs one call for the pid list plus one per process: well under a
-// millisecond for a few hundred processes. It only runs while storage spike
-// alerts are on.
+// millisecond for a few hundred processes. It runs on every tick while storage
+// spike alerts are on, and otherwise every ten seconds.
+//
+// The same call gives the memory a process uses, swapped-out memory included,
+// which tells who made the swap files grow.
 
 import Darwin
 import Foundation
@@ -50,10 +54,20 @@ final class IoReader {
                 names[key] = name
             }
             guard !name.isEmpty else { continue }
-            out.append(IoSample(pid: pid, start: key.start, name: name, written: info.ri_diskio_byteswritten))
+            out.append(IoSample(pid: pid, start: key.start, name: name, written: info.ri_diskio_byteswritten,
+                                memory: info.ri_phys_footprint,
+                                cpuSecs: Double(info.ri_user_time &+ info.ri_system_time) * ProcReader.tick / 1e9))
         }
         if names.count > live.count + 64 { names = names.filter { live.contains($0.key) } }
         return out
+    }
+
+    /// The size of macOS' swap files now. They share the startup disk's space.
+    static func swapBytes() -> UInt64 {
+        var u = xsw_usage()
+        var size = MemoryLayout<xsw_usage>.size
+        guard sysctlbyname("vm.swapusage", &u, &size, nil, 0) == 0 else { return 0 }
+        return u.xsu_total
     }
 
     private static func name(of pid: Int32) -> String {

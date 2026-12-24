@@ -1,4 +1,4 @@
-// Settings and the Activity log on disk, in
+// Settings, the Activity log and the usage history on disk, in
 // ~/Library/Application Support/Mecres/ResourceMonitor. Settings are written
 // atomically, so a crash or full disk never leaves half a file.
 
@@ -18,6 +18,24 @@ enum Store {
 
     static var settingsURL: URL? { dir?.appendingPathComponent("settings.json") }
     static var activityURL: URL? { dir?.appendingPathComponent("activity.jsonl") }
+
+    static var usageURL: URL? { dir?.appendingPathComponent("usage.json") }
+
+    /// What each app used over the last week. `damaged` when there was a
+    /// file but it couldn't be read; the history then starts again.
+    static func loadUsage(now: UInt64) -> (history: UsageHistory, damaged: Bool) {
+        guard let u = usageURL, FileManager.default.fileExists(atPath: u.path) else { return (UsageHistory(), false) }
+        let size = (try? FileManager.default.attributesOfItem(atPath: u.path))?[.size] as? Int ?? 0
+        guard size <= UsageHistory.maxFile, let d = try? Data(contentsOf: u), let h = UsageHistory.load(d, now: now) else {
+            return (UsageHistory(), true)
+        }
+        return (h, false)
+    }
+
+    static func save(_ h: inout UsageHistory) -> Bool {
+        guard let u = usageURL, let d = h.save() else { return false }
+        return (try? d.write(to: u, options: .atomic)) != nil
+    }
 
     static func loadSettings() -> Settings {
         guard let u = settingsURL, let d = try? Data(contentsOf: u) else { return Settings() }

@@ -29,6 +29,8 @@ public enum Suggestions {
     /// exact app (only a likely one, or none).
     public static func lacksSource(_ e: Entry) -> Bool {
         guard e.kind == .storageSpike else { return false }
+        // The swap files: both what grew and why are known.
+        if e.details.contains(where: { $0.label == "Because of" }) { return false }
         let folder = e.details.first { $0.label == "Folder" }?.value
         let app = e.details.first { $0.label == "Written by" }?.value
         let noFolder = folder == nil || folder == Suggestions.noFolder || folder?.isEmpty == true

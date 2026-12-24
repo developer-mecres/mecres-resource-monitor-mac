@@ -18,7 +18,8 @@ enum ProcReader {
     private static var noBundleID: Set<String> = []
     private static let pathMax = 4096 // PROC_PIDPATHINFO_MAXSIZE
 
-    private static let tick: Double = {
+    /// Nanoseconds in one unit of macOS' CPU times.
+    static let tick: Double = {
         var tb = mach_timebase_info_data_t()
         mach_timebase_info(&tb)
         // CPU times come in mach ticks on Apple silicon and nanoseconds on
