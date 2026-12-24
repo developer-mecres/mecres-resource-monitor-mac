@@ -137,4 +137,12 @@ final class SpikeCauseTests: XCTestCase {
         XCTAssertEqual(e.total, 13 * GB / 10)
         XCTAssertTrue(e.remove(1))
     }
+
+    func testACloudDriveIsNotADisk() {
+        XCTAssertTrue(Volume.isOnDisk(device: "/dev/disk3s1s1"))
+        XCTAssertTrue(Volume.isOnDisk(device: "msdos://disk4s1/USB")) // A user-space file system.
+        XCTAssertTrue(Volume.isOnDisk(device: "")) // No answer: keep alerting.
+        XCTAssertFalse(Volume.isOnDisk(device: "drivefs"))
+        XCTAssertFalse(Volume.isOnDisk(device: "GoogleDrive"))
+    }
 }
