@@ -79,8 +79,6 @@ public struct Settings: Codable, Equatable, Sendable {
     public var cpuShowAll = false
     /// Ask before ending a process ("Don't show this again" turns it off).
     public var killWarning = true
-    /// Memory screen: the graph card (its X hides it).
-    public var memGraphShown = true
 
     public init() {}
 
@@ -98,7 +96,6 @@ public struct Settings: Codable, Equatable, Sendable {
         case memSpike = "mem_spike", cpuSpike = "cpu_spike", ignoredFolders = "ignored_folders"
         case adminMode = "admin_mode", shareData = "share_data", consent, autoUpdate = "auto_update", beta
         case showGPU = "show_gpu", showTemp = "show_temp", cpuShowAll = "cpu_show_all", killWarning = "kill_warning"
-        case memGraphShown = "mem_graph_shown"
     }
 
     public init(from decoder: Decoder) throws {
@@ -154,7 +151,6 @@ public struct Settings: Codable, Equatable, Sendable {
         showTemp = get(.showTemp, showTemp)
         cpuShowAll = get(.cpuShowAll, cpuShowAll)
         killWarning = get(.killWarning, killWarning)
-        memGraphShown = get(.memGraphShown, memGraphShown)
     }
 
     /// Parse stored JSON; anything unreadable falls back to defaults.

@@ -106,6 +106,7 @@ See "Edge cases not verified" at the end.
 | 67 | Reports | Every copy counted as a real user: our own Macs, and each run of GitHub's CI, which builds with the real keys and starts the app. Files that couldn't be saved, keychain errors and exceptions AppKit catches were not reported. | **Fixed**: `environment` and `$internal_or_test_user` on everything sent; `Report.failed` for what was ignored, once per kind and run. The sender is tested whole, and in CI against the real servers with events marked `test`. |
 | 68 | Efficiency | Each new address in the network list held a thread of its own while its name was looked up. | **Fixed**: four at a time. |
 | 69 | Modularity | Four files held several parts each. | **Fixed**: the menu rows, the drawn screens, the folder scanner and ending processes have files of their own. `AppDelegate.swift` is still about 1,000 lines. |
+| 70 | Network graph: honest numbers | What `nettop` counts per app is read at another moment than the adapters' total, and a closed connection takes its bytes with it. | **Handled**: apps are never shown with more than the total, what isn't known is "Everything else", and history from before is left out, not shown as zero. `nettop` runs once a minute for it, off the main thread, watched and stopped after 5 seconds. Tested in `UsageChartTests.swift`. |
 
 ## 21 Dec changes: how they were checked
 

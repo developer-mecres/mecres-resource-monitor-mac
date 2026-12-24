@@ -1,6 +1,7 @@
-// The Activity screen: a tab each for Disk, Memory and CPU. On top a graph of
-// what each app took, below it that tab's alerts, newest first, and the
-// picked alert's details. Clicking a notification opens it on that alert.
+// The Activity screen: a tab each for Disk, Memory, CPU and Network. On top
+// a graph of what each app took, below it that tab's alerts, newest first,
+// and the picked alert's details. Clicking a notification opens it on that alert.
+// Network has no alerts: a short text stands there, and the graph is taller.
 //
 // The suggestion's button stands under the details, outside their scroll
 // view, so it is visible at every window size.
@@ -8,7 +9,7 @@
 import AppKit
 import MonitorCore
 
-/// One of the three tabs: plain text with a purple line under the chosen one.
+/// One of the tabs: plain text with a purple line under the chosen one.
 @MainActor
 final class TabButton: NSButton {
     var isChosen = false {
@@ -28,7 +29,7 @@ final class TabButton: NSButton {
         setAccessibilityRole(.radioButton)
         setAccessibilityValue(0)
         let wide = LineText.width(title, NSFont.systemFont(ofSize: 15, weight: .semibold))
-        NSLayoutConstraint.activate([heightAnchor.constraint(equalToConstant: 32), widthAnchor.constraint(equalToConstant: wide + 24)])
+        NSLayoutConstraint.activate([heightAnchor.constraint(equalToConstant: 32), widthAnchor.constraint(equalToConstant: wide + 20)])
     }
 
     required init?(coder: NSCoder) { nil }
@@ -124,6 +125,9 @@ final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
     private let drivePopup = NSPopUpButton(frame: .zero, pullsDown: false)
     private let graphView = GraphView()
     private let table = NSTableView()
+    private let listScroll = NSScrollView()
+    private var withList: [NSLayoutConstraint] = []
+    private var withoutList: [NSLayoutConstraint] = []
     private let details = NSTextView()
     private let detailsScroll = NSScrollView()
     private let button = PrimaryButton("")
@@ -145,7 +149,7 @@ final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         }
         let tabRow = NSStackView(views: tabs)
         tabRow.orientation = .horizontal
-        tabRow.spacing = 8
+        tabRow.spacing = 4
         tabRow.translatesAutoresizingMaskIntoConstraints = false
         ranges.segmentCount = ChartRange.allCases.count
         for r in ChartRange.allCases { ranges.setLabel(r.label, forSegment: r.rawValue) }
@@ -175,7 +179,6 @@ final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         table.intercellSpacing = .zero
         table.columnAutoresizingStyle = .lastColumnOnlyAutoresizingStyle
         table.setAccessibilityLabel("Alerts")
-        let listScroll = NSScrollView()
         listScroll.documentView = table
         listScroll.hasVerticalScroller = true
         listScroll.borderType = .lineBorder
@@ -206,8 +209,20 @@ final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
 
         for v in [rule, tabRow, ranges, graphView, listScroll, side] as [NSView] { view.addSubview(v) }
         // The graph gets a bit less than half; the list and details the rest.
+        // Without a list, the text under the graph needs only a strip.
         let graphHeight = graphView.heightAnchor.constraint(equalTo: view.heightAnchor, multiplier: 0.43)
-        graphHeight.priority = .defaultHigh
+        let tall = graphView.heightAnchor.constraint(equalTo: view.heightAnchor, constant: -44 - 12 - 150)
+        for c in [graphHeight, tall] { c.priority = .defaultHigh }
+        withList = [
+            graphHeight,
+            graphView.heightAnchor.constraint(lessThanOrEqualToConstant: 320),
+            side.leadingAnchor.constraint(equalTo: listScroll.trailingAnchor, constant: 12),
+        ]
+        withoutList = [
+            tall,
+            graphView.heightAnchor.constraint(lessThanOrEqualToConstant: 480),
+            side.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+        ]
         NSLayoutConstraint.activate([
             tabRow.topAnchor.constraint(equalTo: view.topAnchor),
             tabRow.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -221,15 +236,12 @@ final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
             graphView.topAnchor.constraint(equalTo: tabRow.bottomAnchor, constant: 12),
             graphView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             graphView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            graphHeight,
             graphView.heightAnchor.constraint(greaterThanOrEqualToConstant: 170),
-            graphView.heightAnchor.constraint(lessThanOrEqualToConstant: 320),
             listScroll.topAnchor.constraint(equalTo: graphView.bottomAnchor, constant: 12),
             listScroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             listScroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             listScroll.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 0.56),
             side.topAnchor.constraint(equalTo: listScroll.topAnchor),
-            side.leadingAnchor.constraint(equalTo: listScroll.trailingAnchor, constant: 12),
             side.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             side.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             detailsScroll.topAnchor.constraint(equalTo: side.topAnchor, constant: 8),
@@ -242,6 +254,17 @@ final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         withButton = detailsScroll.bottomAnchor.constraint(equalTo: button.topAnchor, constant: -6)
         withoutButton = detailsScroll.bottomAnchor.constraint(equalTo: side.bottomAnchor, constant: -8)
         setTip(nil)
+        syncList()
+    }
+
+    /// The list shows on every tab that has alerts: Network only when an old
+    /// version left some.
+    private func syncList() {
+        let list = tab != .network || !shown.isEmpty
+        listScroll.isHidden = !list
+        // One goes off before the other goes on, so they never conflict.
+        NSLayoutConstraint.deactivate(list ? withoutList : withList)
+        NSLayoutConstraint.activate(list ? withList : withoutList)
     }
 
     /// The picked drive's name; nil is "All drives".
@@ -252,6 +275,12 @@ final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
     }
 
     private var picked: Entry? { shown.indices.contains(table.selectedRow) ? shown[table.selectedRow] : nil }
+
+    /// For the self-test: as if the user pressed a tab.
+    func open(_ m: ChartMetric) {
+        choose(m)
+        show(all)
+    }
 
     /// Refill, keeping the selection by alert id rather than row number, so
     /// a new alert arriving doesn't move the selection to another alert.
@@ -264,6 +293,7 @@ final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         syncDrives()
         if let e = wanted, let d = driveKey, ActivityLog.drive(of: e) != d { drivePopup.selectItem(at: 0) }
         shown = ActivityLog.filter(entries, tab.filter, drive: driveKey)
+        syncList()
         table.reloadData()
         // The newest is picked at first, so there is always something to do.
         let keep = wanted?.id ?? before
@@ -334,6 +364,13 @@ final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         graphView.picked = picked?.id
         let body = NSFont.systemFont(ofSize: 13)
         guard let e = picked else {
+            if tab == .network, shown.isEmpty {
+                details.textStorage?.setAttributedString(NSAttributedString(
+                    string: Suggestions.network.text, attributes: [.font: body, .foregroundColor: Mock.text]))
+                details.scroll(.zero)
+                setTip(Suggestions.network)
+                return
+            }
             details.textStorage?.setAttributedString(NSAttributedString(
                 string: shown.isEmpty ? "No \(tab.label) alerts yet. Alerts you get show up here." : "Pick an alert to see its details.",
                 attributes: [.font: body, .foregroundColor: Mock.muted]))

@@ -231,7 +231,7 @@ In PostHog, also turn on "Discard client IP data" in the project settings.
   the app binary are written as `other`.
 - Events sent: `app_opened` (mode), `display_mode_chosen` (mode),
   `screen_viewed` (screen; the Activity tabs are `activity_disk`,
-  `activity_memory` and `activity_cpu`), `alert_switch_changed` (alert, enabled),
+  `activity_memory`, `activity_cpu` and `activity_network`), `alert_switch_changed` (alert, enabled),
   `refresh_rate_set` (refresh_secs), `alert_shown` (kind), `alert_clicked`
   (kind), `activity_opened`, `self_usage` every hour (self_mem_mb,
   self_cpu_pct) and `session_ended` at quit.

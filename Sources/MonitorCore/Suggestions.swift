@@ -38,6 +38,12 @@ public enum Suggestions {
         return noFolder || noApp
     }
 
+    /// What the Network tab says where the others show an alert.
+    public static let network = Suggestion(
+        text: "There are no network alerts. The Network screen shows who uses the network now. What macOS doesn't "
+            + "count per app, such as very short connections, is under \"Everything else\".",
+        button: "Open Network", action: .openNetwork)
+
     public static func forEntry(_ e: Entry, hasFullDiskAccess: Bool) -> Suggestion {
         switch e.kind {
         case .storageSpike:

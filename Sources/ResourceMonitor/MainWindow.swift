@@ -11,7 +11,6 @@ struct HistPoint {
     var cpu: Double
     var mem: Double
     var down: Double
-    var up: Double
     /// Nil when not read (turned off, or the Mac doesn't say).
     var gpu: Double?
     var temp: Double?

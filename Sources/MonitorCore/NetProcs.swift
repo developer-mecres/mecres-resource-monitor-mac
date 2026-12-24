@@ -116,6 +116,21 @@ public enum NetProcs {
         }
     }
 
+    /// Bytes each process moved, both ways, between two readings. One that
+    /// wasn't there before counts from now on. A total that went down (a
+    /// closed connection takes its bytes with it) counts as nothing.
+    public static func moved(before: [NetSample], now: [NetSample]) -> [Int32: Double] {
+        let prev = Dictionary(before.map { ($0.pid, $0) }, uniquingKeysWith: { a, _ in a })
+        var out: [Int32: Double] = [:]
+        for s in now {
+            guard let was = prev[s.pid], was.name == s.name else { continue }
+            let down = s.bytesIn >= was.bytesIn ? s.bytesIn - was.bytesIn : 0
+            let up = s.bytesOut >= was.bytesOut ? s.bytesOut - was.bytesOut : 0
+            if down > 0 || up > 0 { out[s.pid, default: 0] += Double(down) + Double(up) }
+        }
+        return out
+    }
+
     /// The first other end (its host name when known), and how many more.
     public static func address(_ remotes: [String], _ names: [String: String]) -> String {
         guard let first = remotes.first else { return "-" }

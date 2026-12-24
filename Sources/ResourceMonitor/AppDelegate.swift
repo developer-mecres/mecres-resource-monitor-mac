@@ -301,6 +301,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         // Every process's totals: on each tick while spike alerts are on (to
         // name the app that most likely caused one), else every ten seconds.
         usage.cpu(s.cpuPercent)
+        usage.net(down: s.netDownBps, up: s.netUpBps)
         let due = usage.due(s.at)
         let samples = cfg.storageSpike || due ? io.read() : []
         let swap = IoReader.swapBytes()
@@ -360,7 +361,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         settleSpikes()
         if newMinute, let w = main, w.window.isVisible { w.activity.refreshGraph() }
         if let n = spikeNote, s.at >= n.until { showSpikeNote(n.entry) }
-        hist.append(HistPoint(cpu: s.cpuPercent, mem: s.memPercent, down: s.netDownBps, up: s.netUpBps, gpu: s.gpuPercent, temp: s.tempC))
+        hist.append(HistPoint(cpu: s.cpuPercent, mem: s.memPercent, down: s.netDownBps, gpu: s.gpuPercent, temp: s.tempC))
         if hist.count > AppDelegate.historyLength { hist.removeFirst(hist.count - AppDelegate.historyLength) }
         last = s
         pushView()
@@ -381,6 +382,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         let procs = samples.map {
             UsageReading(pid: $0.pid, start: $0.start, name: $0.name, cpuSecs: $0.cpuSecs, mem: $0.memory, written: $0.written)
         }
+        usage.netApps(NetReader.shared.takeMoved())
         let new = usage.record(at: s.at, memUsed: s.memUsed, cores: AppDelegate.cores, drives: drives, procs: procs)
         // A clock set back counts too, or it would wait until that time.
         if s.at < usageSaved || s.at - usageSaved >= AppDelegate.usageSaveSecs {

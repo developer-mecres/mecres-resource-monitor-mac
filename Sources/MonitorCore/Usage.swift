@@ -66,6 +66,14 @@ public struct DriveUse: Codable, Equatable, Sendable {
     public var took: [AppUse]
 }
 
+/// What went over the network since the bucket before, in bytes.
+public struct NetMoved: Codable, Equatable, Sendable {
+    public var down = 0.0
+    public var up = 0.0
+    /// Each app's part, both ways together. Never more than `down` + `up`.
+    public var apps: [AppUse] = []
+}
+
 public struct UsageBucket: Codable, Equatable, Sendable {
     public var at: UInt64
     /// CPU in percent of the whole Mac; in a 15-minute bucket, its busiest
@@ -76,6 +84,8 @@ public struct UsageBucket: Codable, Equatable, Sendable {
     public var mem: Double
     public var memApps: [AppUse]
     public var drives: [DriveUse]
+    /// Nil in buckets from before the network was recorded.
+    public var net: NetMoved?
 }
 
 public struct UsageHistory: Sendable {
@@ -101,6 +111,8 @@ public struct UsageHistory: Sendable {
     private static let cpuMin = 1.0
     private static let tookKeep = 8
     private static let tookMin = mb
+    private static let netKeep = 8
+    private static let netMin = 64.0 * 1024
 
     private struct ProcKey: Hashable, Sendable {
         var pid: Int32
@@ -121,6 +133,11 @@ public struct UsageHistory: Sendable {
         var cpuSecs: [Int: Double] = [:]
         var secs: UInt64 = 0
         var written: [Int: Double] = [:]
+        /// Network readings of the whole Mac: bytes a second.
+        var down = 0.0
+        var up = 0.0
+        var netCount = 0
+        var netApps: [Int: Double] = [:]
     }
 
     private struct File: Codable {
@@ -176,6 +193,32 @@ public struct UsageHistory: Sendable {
         guard percent.isFinite else { return }
         now.cpuSum += Swift.min(Swift.max(percent, 0), 100)
         now.cpuCount += 1
+    }
+
+    /// The network speed of the whole Mac, in bytes a second, at every tick.
+    public mutating func net(down: Double, up: Double) {
+        guard down.isFinite, up.isFinite else { return }
+        now.down += Swift.max(down, 0)
+        now.up += Swift.max(up, 0)
+        now.netCount += 1
+    }
+
+    /// Bytes apps moved over the network since the last call, by name.
+    public mutating func netApps(_ moved: [String: Double]) {
+        for (name, bytes) in moved where bytes.isFinite && bytes > 0 { now.netApps[id(name), default: 0] += bytes }
+    }
+
+    /// The network use of `secs` seconds. What was measured per app can come
+    /// out a little above the total (the two are read at different moments);
+    /// the apps are then scaled down, so the total is always right.
+    private static func moved(_ n: Counting) -> NetMoved {
+        guard n.netCount > 0 else { return NetMoved() }
+        let secs = Double(n.secs) / Double(n.netCount)
+        let down = n.down * secs, up = n.up * secs
+        let named = n.netApps.values.reduce(0, +)
+        guard named > 0 else { return NetMoved(down: down, up: up) }
+        let share = Swift.min((down + up) / named, 1)
+        return NetMoved(down: down, up: up, apps: biggest(n.netApps.mapValues { $0 * share }, min: netMin, keep: netKeep))
     }
 
     /// Whether it is time to call `record`.
@@ -274,7 +317,9 @@ public struct UsageHistory: Sendable {
             return DriveUse(id: l.drive.id, free: Double(l.drive.free), took: Array(took.prefix(UsageHistory.tookKeep)))
         }
         let b = UsageBucket(at: at, cpu: Swift.min(Swift.max(mean, named), 100), cpuApps: apps, mem: Double(mem),
-                            memApps: UsageHistory.biggest(memNow, min: UsageHistory.memMin, keep: UsageHistory.memKeep), drives: uses)
+                            memApps: UsageHistory.biggest(memNow, min: UsageHistory.memMin, keep: UsageHistory.memKeep), drives: uses,
+                            // At a start there is nothing before to count from.
+                            net: start ? NetMoved() : UsageHistory.moved(now))
         drives = Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         now = Counting(from: at)
         let fresh = started
@@ -294,6 +339,19 @@ public struct UsageHistory: Sendable {
         o.at = b.at
         if b.cpu > o.cpu { (o.cpu, o.cpuApps) = (b.cpu, b.cpuApps) }
         if b.mem > o.mem { (o.mem, o.memApps) = (b.mem, b.memApps) }
+        if let n = b.net {
+            var sum = o.net ?? NetMoved()
+            sum.down += n.down
+            sum.up += n.up
+            for a in n.apps {
+                if let k = sum.apps.firstIndex(where: { $0.app == a.app }) {
+                    sum.apps[k].amount += a.amount
+                } else {
+                    sum.apps.append(a)
+                }
+            }
+            o.net = sum
+        }
         for d in b.drives {
             guard let i = o.drives.firstIndex(where: { $0.id == d.id }) else {
                 o.drives.append(d)
@@ -359,6 +417,7 @@ public struct UsageHistory: Sendable {
                 b.cpuApps = moved(b.cpuApps)
                 b.memApps = moved(b.memApps)
                 for i in b.drives.indices { b.drives[i].took = moved(b.drives[i].took) }
+                if let n = b.net { b.net?.apps = moved(n.apps) }
                 return b
             }
         }
@@ -371,6 +430,7 @@ public struct UsageHistory: Sendable {
         coarse = moved(coarse)
         now.cpuSecs = moved(now.cpuSecs)
         now.written = moved(now.written)
+        now.netApps = moved(now.netApps)
         memNow = moved(memNow)
         names = kept
         byName = Dictionary(kept.enumerated().map { ($0.element.lowercased(), $0.offset) }, uniquingKeysWith: { a, _ in a })
@@ -388,6 +448,7 @@ public struct UsageHistory: Sendable {
         func good(_ b: UsageBucket) -> Bool {
             guard b.at <= now, sub(now, b.at) <= weekSecs, sane(b.cpu), sane(b.mem) else { return false }
             guard known(b.cpuApps), known(b.memApps) else { return false }
+            if let n = b.net, !(sane(n.down) && sane(n.up) && known(n.apps)) { return false }
             return b.drives.allSatisfy { sane($0.free) && known($0.took) }
         }
         func tidy(_ list: [UsageBucket], _ keep: Int) -> [UsageBucket] {

@@ -83,7 +83,6 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
         var up: Double?
     }
     private var netRows: [NetRow] = []
-    private var netLayout: [NSLayoutConstraint] = []
 
     let view = NSView()
     private let mode: Mode
@@ -96,11 +95,7 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
     private let table = ProcTableView()
     private let outline = ProcOutlineView()
     private var showAll = NSButton()
-    private var closeGraph = NSButton()
-    private var showGraph = NSButton()
     private var actionButtons: [NSButton] = []
-    private var graphOn: [NSLayoutConstraint] = []
-    private var graphOff: [NSLayoutConstraint] = []
 
     private var running = false
     private var procs: [ProcInfo] = []
@@ -233,83 +228,27 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
         view.addSubview(metrics)
         view.addSubview(listBox)
 
-        // The memory graph's X (top right, top left in right-to-left
-        // languages), and the button that brings the graph back.
-        closeGraph = NSButton(image: NSImage(systemSymbolName: "xmark", accessibilityDescription: "Hide the graph") ?? NSImage(),
-                              target: self, action: #selector(hideGraph))
-        closeGraph.isBordered = false
-        closeGraph.contentTintColor = Mock.muted
-        closeGraph.toolTip = "Hide the graph, so the list gets the room"
-        closeGraph.setAccessibilityLabel("Hide the graph")
-        showGraph = NSButton(title: "Show graph", target: self, action: #selector(unhideGraph))
-        showGraph.image = NSImage(systemSymbolName: "chart.xyaxis.line", accessibilityDescription: nil)
-        showGraph.imagePosition = .imageLeading
-        for b in [closeGraph, showGraph] {
-            b.translatesAutoresizingMaskIntoConstraints = false
-            metrics.addSubview(b)
-            b.isHidden = true
-        }
-        let rtl = NSApp.userInterfaceLayoutDirection == .rightToLeft
+        // The number on top; the list gets the rest. The graphs are on the
+        // Activity screen.
         NSLayoutConstraint.activate([
-            closeGraph.topAnchor.constraint(equalTo: metrics.topAnchor, constant: MetricsView.graphTop + 12),
-            rtl ? closeGraph.leadingAnchor.constraint(equalTo: metrics.leadingAnchor, constant: 14)
-                : closeGraph.trailingAnchor.constraint(equalTo: metrics.trailingAnchor, constant: -14),
-            closeGraph.widthAnchor.constraint(equalToConstant: 20),
-            closeGraph.heightAnchor.constraint(equalToConstant: 20),
-            showGraph.topAnchor.constraint(equalTo: metrics.topAnchor, constant: 14),
-            showGraph.trailingAnchor.constraint(equalTo: metrics.trailingAnchor, constant: -16),
             metrics.topAnchor.constraint(equalTo: view.topAnchor),
             metrics.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            metrics.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            metrics.heightAnchor.constraint(equalToConstant: mode == .network ? 96 : 120),
+            listBox.topAnchor.constraint(equalTo: metrics.bottomAnchor, constant: 16),
+            listBox.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             listBox.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             listBox.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
-        let w = metrics.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 0.4)
-        w.priority = .defaultHigh
-        graphOn = [
-            w, metrics.widthAnchor.constraint(greaterThanOrEqualToConstant: 220),
-            metrics.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            listBox.leadingAnchor.constraint(equalTo: metrics.trailingAnchor, constant: 16),
-            listBox.topAnchor.constraint(equalTo: view.topAnchor),
-        ]
-        graphOff = [
-            metrics.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            metrics.heightAnchor.constraint(equalToConstant: 120),
-            listBox.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            listBox.topAnchor.constraint(equalTo: metrics.bottomAnchor, constant: 16),
-        ]
-        netLayout = [
-            metrics.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            metrics.heightAnchor.constraint(equalToConstant: 290),
-            listBox.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            listBox.topAnchor.constraint(equalTo: metrics.bottomAnchor, constant: 12),
-        ]
         sync()
         updateButtons()
     }
 
-    /// Settings changed: the graph, "Show all processes".
+    /// Settings changed: "Show all processes".
     func sync() {
-        guard let c = host?.settings else { return }
-        if mode == .network {
-            NSLayoutConstraint.activate(netLayout)
-            metrics.graphShown = true
-            closeGraph.isHidden = true
-            showGraph.isHidden = true
-            return
-        }
-        let graph = mode == .cpu || c.memGraphShown
-        NSLayoutConstraint.deactivate(graph ? graphOff : graphOn)
-        NSLayoutConstraint.activate(graph ? graphOn : graphOff)
-        metrics.graphShown = graph
-        closeGraph.isHidden = mode != .memory || !graph
-        showGraph.isHidden = mode != .memory || graph
-        if mode == .cpu {
-            let on = c.cpuShowAll
-            if (showAll.state == .on) != on {
-                showAll.state = on ? .on : .off
-                if running { recomputeCPU() }
-            }
-        }
+        guard mode == .cpu, let on = host?.settings.cpuShowAll, (showAll.state == .on) != on else { return }
+        showAll.state = on ? .on : .off
+        if running { recomputeCPU() }
     }
 
     func update(_ data: ViewData) { metrics.data = data }
@@ -690,11 +629,6 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
         }
         if ProcessKiller.run(plan, host: host, window: view.window) { refresh() }
     }
-
-    // MARK: The graph's X
-
-    @objc private func hideGraph() { host?.change { $0.memGraphShown = false } }
-    @objc private func unhideGraph() { host?.change { $0.memGraphShown = true } }
 
     @objc private func showAllChanged(_ sender: NSButton) {
         let on = sender.state == .on

@@ -111,6 +111,69 @@ final class UsageChartTests: XCTestCase {
         XCTAssertEqual(UsageHistory.load(Data(bad.utf8), now: T + 100)?.fine, [])
     }
 
+    func testNetworkUseAddsUpByApp() throws {
+        let mb = Double(MB)
+        var h = UsageHistory()
+        h.net(down: 9e9, up: 9e9) // Before the start: not counted.
+        h.netApps(["Safari": 5e9])
+        _ = h.record(at: T, memUsed: GB, cores: 1, drives: [], procs: [])
+        XCTAssertEqual(h.fine.first?.net, NetMoved())
+        for i in 1...6 as ClosedRange<UInt64> {
+            h.net(down: 3 * mb, up: mb)
+            h.net(down: .nan, up: 1)
+            h.netApps(["Safari": 20 * mb, "tiny": 100, "odd": .infinity])
+            _ = h.record(at: T + i * 10, memUsed: GB, cores: 1, drives: [], procs: [])
+        }
+        let n = try XCTUnwrap(h.fine.last?.net)
+        XCTAssertEqual([n.down, n.up], [180 * mb, 60 * mb])
+        XCTAssertEqual(n.apps.map(\.amount), [120 * mb], "the small one isn't kept")
+        XCTAssertEqual(h.name(n.apps.first?.app ?? -1), "Safari")
+        // The next minute adds up in the 15-minute bucket. The apps never
+        // get more than went over the network.
+        h.net(down: mb, up: 0)
+        h.netApps(["Safari": 900 * mb])
+        _ = h.record(at: T + 120, memUsed: GB, cores: 1, drives: [], procs: [])
+        let c = try XCTUnwrap(h.coarse.last?.net)
+        XCTAssertEqual([c.down, c.up], [240 * mb, 60 * mb])
+        XCTAssertEqual(c.apps.first?.amount ?? 0, 180 * mb, accuracy: 1)
+        // After a gap nothing is counted.
+        h.net(down: mb, up: 0)
+        h.netApps(["Safari": 900 * mb])
+        _ = h.record(at: T + 4000, memUsed: GB, cores: 1, drives: [], procs: [])
+        XCTAssertEqual(h.fine.last?.net, NetMoved())
+        // The file gives it all back; a wrong name number is dropped.
+        let data = try XCTUnwrap(h.save())
+        let back = try XCTUnwrap(UsageHistory.load(data, now: T + 4000))
+        XCTAssertEqual(back.fine, h.fine)
+        XCTAssertEqual(back.coarse, h.coarse)
+        let text = String(decoding: data, as: UTF8.self)
+        let bad = text.replacingOccurrences(of: "\"apps\":[[1,", with: "\"apps\":[[99,")
+        XCTAssertNotEqual(bad, text)
+        XCTAssertLessThan(UsageHistory.load(Data(bad.utf8), now: T + 4000)?.fine.count ?? 99, h.fine.count)
+    }
+
+    /// A file from before the network was recorded still loads.
+    func testAnOlderFileHasNoNetworkUse() throws {
+        let old = "{\"version\":1,\"names\":[\"macOS swap files\"],\"coarse\":[],\"fine\":["
+            + "{\"at\":\(T),\"cpu\":1,\"cpuApps\":[],\"mem\":5,\"memApps\":[],\"drives\":[]},"
+            + "{\"at\":\(T + 60),\"cpu\":1,\"cpuApps\":[],\"mem\":5,\"memApps\":[],\"drives\":[]}]}"
+        let h = try XCTUnwrap(UsageHistory.load(Data(old.utf8), now: T + 60))
+        XCTAssertEqual(h.fine.count, 2)
+        XCTAssertNil(h.fine[0].net)
+        var colors = LayerColors()
+        XCTAssertNil(UsageChart.make(h, colors: &colors, .network, .hour, now: T + 60), "not shown as zero use")
+        XCTAssertNotNil(UsageChart.make(h, colors: &colors, .cpu, .hour, now: T + 60))
+    }
+
+    func testWhatEachProcessMovedBetweenTwoReadings() {
+        func s(_ pid: Int32, _ name: String, _ down: UInt64, _ up: UInt64) -> NetSample { NetSample(pid: pid, name: name, bytesIn: down, bytesOut: up) }
+        let before = [s(1, "a", 100, 100), s(2, "b", 500, 0), s(3, "old", 5, 5)]
+        let now = [s(1, "a", 300, 50), s(2, "b", 500, 0), s(3, "new", 900, 900), s(4, "c", 70, 0)]
+        XCTAssertEqual(NetProcs.moved(before: before, now: now), [1: 200], "new ones count from when they were first seen")
+        XCTAssertEqual(NetProcs.moved(before: [], now: now), [:])
+        XCTAssertEqual(NetProcs.moved(before: [s(1, "a", 0, 0)], now: [s(1, "a", .max, .max)])[1] ?? 0, 2 * Double(UInt64.max), accuracy: 1e6, "no overflow")
+    }
+
     func testAlertsNameTheAppBehindThem() {
         var h = UsageHistory()
         XCTAssertNil(h.cause(memory: true, cores: 4))
@@ -295,6 +358,44 @@ final class UsageChartTests: XCTestCase {
         XCTAssertEqual(c.legend().first?.value, "80%")
     }
 
+    func testNetworkStacksUpWhoMovedTheData() throws {
+        var mac = Mac()
+        mac.step()
+        for (safari, down) in [(2.0, 3.0), (0, 0), (1, 1)] {
+            mac.h.netApps(["Safari": safari * Double(GB)])
+            mac.h.net(down: down * Double(GB) / 60, up: Double(GB) / 60)
+            mac.step()
+        }
+        for r in ChartRange.allCases {
+            let c = try mac.chart(.network, r)
+            for l in c.layers {
+                XCTAssertEqual(l.values.first, 0)
+                XCTAssertEqual(l.values, l.values.sorted(), "it only grows")
+            }
+            XCTAssertEqual([end(c, "Safari"), end(c, "Everything else")], [3, 4])
+            let t = c.title(total: 0) { _ in "9:00 AM" }
+            XCTAssertEqual(t.title, "7.0 GB moved over the network")
+            XCTAssertEqual(t.sub, "Since 9:00 AM. 4.0 GB downloaded, 3.0 GB uploaded")
+            XCTAssertEqual(c.legend().map(\.value), ["3.0 GB", "4.0 GB"])
+        }
+    }
+
+    func testNetworkWithoutTheAppsOrWithoutAnyUse() throws {
+        var mac = Mac()
+        mac.step()
+        var c = try mac.chart(.network)
+        XCTAssertTrue(c.legend().isEmpty)
+        XCTAssertEqual(c.title(total: 0) { _ in "" }.title, "No network use")
+        XCTAssertEqual([c.tickLabel(0), c.tickLabel(c.top)], ["0 MB", "1 MB"])
+        mac.h.net(down: 3 * Double(MB) / 60, up: 0)
+        mac.step()
+        c = try mac.chart(.network)
+        XCTAssertEqual(c.legend().map(\.name), ["All apps together"])
+        let top = { (m: Double) in (UsageChart.netTicks(m * Double(MB)).last ?? 0) / Double(MB) }
+        XCTAssertEqual([0, 3, 9, 70, 700, 900].map(top), [1, 3, 10, 80, 800, 1024])
+        XCTAssertEqual(Suggestions.network.action, .openNetwork)
+    }
+
     func testOnlyTheBiggestGetANameAndColoursStay() throws {
         var mac = Mac()
         for (i, gb) in [5, 4, 3, 2, 1].enumerated() { mac.write(i, UInt64(gb)) }
@@ -375,7 +476,7 @@ final class UsageChartTests: XCTestCase {
         XCTAssertEqual(c.marks.map(\.entry), [1, 2, 3, 4, 5])
         XCTAssertEqual(ChartMetric.of(.memorySpike), .memory)
         XCTAssertEqual(ChartMetric.of(.storage), .disk)
-        XCTAssertNil(ChartMetric.of(.network))
+        XCTAssertEqual(ChartMetric.of(.network), .network)
 
         let spike = e(8, .storageSpike, "x", [Detail("Folder", "/Users/a/Downloads"), Detail("Written by", "Unknown app")])
         XCTAssertEqual(ActivityLog.reason(spike), "/Users/a/Downloads")

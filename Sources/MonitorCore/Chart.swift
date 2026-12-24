@@ -3,6 +3,7 @@
 // - Disk: starts at zero and stacks up what each app took from the drive.
 // - Memory: starts at zero and stacks up what each app added.
 // - CPU: stacks what each app uses, as a share of the whole processor.
+// - Network: starts at zero and stacks up what each app moved, both ways.
 //
 // This file turns the history (Usage.swift) into layers, axis marks and
 // texts; the app only draws them.
@@ -10,15 +11,17 @@
 import Foundation
 
 private let GB = 1024.0 * 1024 * 1024
+private let MB = 1024.0 * 1024
 
 public enum ChartMetric: Int, CaseIterable, Sendable {
-    case disk, memory, cpu
+    case disk, memory, cpu, network
 
     public var label: String {
         switch self {
         case .disk: return "Disk"
         case .memory: return "Memory"
         case .cpu: return "CPU"
+        case .network: return "Network"
         }
     }
 
@@ -28,10 +31,11 @@ public enum ChartMetric: Int, CaseIterable, Sendable {
         case .disk: return "storage"
         case .memory: return "memory"
         case .cpu: return "cpu"
+        case .network: return "network"
         }
     }
 
-    /// The tab an alert is listed on. Nil for an old network alert.
+    /// The tab an alert is listed on (Network: only those of old versions).
     public static func of(_ kind: AlertKind) -> ChartMetric? { allCases.first { $0.filter == kind.filter } }
 }
 
@@ -116,6 +120,8 @@ public struct UsageChart: Equatable, Sendable {
     /// The colour of "Everything else"; apps use 0 to `named` - 1.
     public static let rest = 4
     static let restName = "Everything else"
+    /// The only layer of the network graph when no app could be measured.
+    static let togetherName = "All apps together"
     /// A layer thinner than this share of the graph isn't worth a name.
     private static let minShare = 0.02
 
@@ -131,7 +137,8 @@ public struct UsageChart: Equatable, Sendable {
     public var layers: [ChartLayer]
     /// Axis marks, from zero to the top of the graph.
     public var ticks: [Double]
-    /// Free space, memory in use or CPU, at the first and the last time.
+    /// Free space, memory in use or CPU, at the first and the last time; on
+    /// Network, all that was downloaded and all that was uploaded.
     public var first: Double
     public var last: Double
     /// Bytes other apps gave back, which the layers don't show.
@@ -183,6 +190,34 @@ public struct UsageChart: Equatable, Sendable {
         }
         let n = max(Int((most / step).rounded(.up)), 1)
         return (0...n).map { Double($0) * step }
+    }
+
+    /// The same for the network, which often moves far less than a GB: 1, 2,
+    /// 5, 10 ... 200 MB.
+    static func netTicks(_ most: Double) -> [Double] {
+        let steps = [1.0, 2, 5, 10, 20, 50, 100, 200].map { $0 * MB }
+        guard let step = steps.first(where: { most <= $0 * 4 }) else { return ticks(most) }
+        let n = max(Int((most / step).rounded(.up)), 1)
+        return (0...n).map { Double($0) * step }
+    }
+
+    /// Data moved since the first point, adding up.
+    private static func networkLayers(_ points: [Point]) -> Built {
+        let n = points.count
+        var stack = Stack()
+        var rest = [Double](repeating: 0, count: n)
+        for i in 1..<n {
+            rest[i] = rest[i - 1]
+            for app in stack.keys { stack[app]![i] = stack[app]![i - 1] }
+            guard let net = points[i].bucket.net else { continue }
+            var named = 0.0
+            for a in net.apps {
+                stack[a.app, default: [Double](repeating: 0, count: n)][i] += a.amount
+                named += a.amount
+            }
+            rest[i] += max(net.down + net.up - named, 0)
+        }
+        return (stack, rest, 0)
     }
 
     /// Space taken, adding up.
@@ -275,6 +310,7 @@ public struct UsageChart: Equatable, Sendable {
             case .disk: if let d = use(b, drive) { points.append((b, d.free)) }
             case .memory: points.append((b, b.mem))
             case .cpu: points.append((b, b.cpu))
+            case .network: if b.net != nil { points.append((b, 0)) }
             }
         }
         // A 15-minute bucket has its fullest minute: end with memory as it is now.
@@ -286,6 +322,7 @@ public struct UsageChart: Equatable, Sendable {
         case .disk: built = diskLayers(points, drive)
         case .memory: built = memoryLayers(points)
         case .cpu: built = cpuLayers(points)
+        case .network: built = networkLayers(points)
         }
         var rest = built.rest
         let sums = (0..<n).map { i in built.stack.values.reduce(rest[i]) { $0 + $1[i] } }
@@ -301,13 +338,26 @@ public struct UsageChart: Equatable, Sendable {
         for (app, v) in built.stack where !shown.contains(app) {
             for i in 0..<n { rest[i] += v[i] }
         }
-        if (rest.max() ?? 0) > tallest * minShare { layers.append(ChartLayer(name: restName, color: UsageChart.rest, values: rest)) }
+        if (rest.max() ?? 0) > tallest * minShare {
+            let name = metric == .network && built.stack.isEmpty ? togetherName : restName
+            layers.append(ChartLayer(name: name, color: UsageChart.rest, values: rest))
+        }
+        let marks: [Double]
+        var ends = (first: points[0].value, last: points[n - 1].value)
+        switch metric {
+        case .cpu: marks = [0, 25, 50, 75, 100]
+        case .network:
+            marks = netTicks(tallest)
+            let nets = points.dropFirst().compactMap { $0.bucket.net }
+            ends = (nets.reduce(0) { $0 + $1.down }, nets.reduce(0) { $0 + $1.up })
+        case .disk, .memory: marks = ticks(tallest)
+        }
 
         return UsageChart(metric: metric, from: points[0].bucket.at, to: max(now, points[n - 1].bucket.at),
                           times: points.map { $0.bucket.at },
                           breaks: (1..<n).filter { sub(points[$0].bucket.at, points[$0 - 1].bucket.at) > step * 2 },
-                          layers: layers, ticks: metric == .cpu ? [0, 25, 50, 75, 100] : ticks(tallest),
-                          first: points[0].value, last: points[n - 1].value, freed: built.freed,
+                          layers: layers, ticks: marks,
+                          first: ends.first, last: ends.last, freed: built.freed,
                           drive: metric == .disk ? label : "")
     }
 
@@ -323,6 +373,7 @@ public struct UsageChart: Equatable, Sendable {
 
     public func tickLabel(_ v: Double) -> String {
         if metric == .cpu { return String(format: "%.0f%%", v) }
+        if metric == .network, top < GB { return String(format: "%.0f MB", v / MB) }
         return String(format: "%g GB", v / GB)
     }
 
@@ -344,6 +395,9 @@ public struct UsageChart: Equatable, Sendable {
         case .memory:
             return (UsageChart.change(last - first, "Memory use grew", "Memory use fell", "Memory use hardly changed"),
                     "Since \(since). \(a) in use then, \(b) of \(Format.bytes(total)) now")
+        case .network:
+            return (first + last < 1 ? "No network use" : "\(UsageChart.size(first + last)) moved over the network",
+                    "Since \(since). \(a) downloaded, \(b) uploaded")
         case .cpu:
             let sums = times.indices.map { i in layers.reduce(0.0) { $0 + $1.values[i] } }
             let peak = sums.max() ?? 0
@@ -359,6 +413,7 @@ public struct UsageChart: Equatable, Sendable {
         case .disk: return "What took the space"
         case .memory: return "What added to it"
         case .cpu: return "Highest use"
+        case .network: return "Who used it"
         }
     }
 
@@ -374,6 +429,8 @@ public struct UsageChart: Equatable, Sendable {
             let value: String
             if metric == .cpu {
                 value = Format.percent(l.peak)
+            } else if metric == .network {
+                value = UsageChart.size(l.end)
             } else if l.end < l.peak * 0.5 {
                 // It took a lot and gave most of it back: the peak is what
                 // the graph shows.

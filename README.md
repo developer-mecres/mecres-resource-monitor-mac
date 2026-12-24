@@ -11,7 +11,7 @@ and warns you when a folder suddenly grows (for example 1 GB in 30 seconds).
 - Alerts for memory above 80%, CPU above 90% and storage above 90% (all on by
   default and adjustable), plus storage spike alerts (on), memory and CPU
   spike alerts (off by default). There are no network alerts.
-- An Activity screen shows, for disk, memory and CPU, which app took how
+- An Activity screen shows, for disk, memory, CPU and network, which app took how
   much over the last hour, day or week, with every alert under the graph;
   clicking a notification opens it.
 
@@ -64,9 +64,8 @@ that needs full Xcode, not only the command line tools.
   leaving the screen or picking another drive stops it. The scan stays on
   the drive, never follows a link, counts an app as one item, and marks a
   row "Some folders couldn't be read" when macOS refused some of it.
-- **Memory**: the number and graph on the left (an **X** on the graph hides
-  it; **Show graph** brings it back), and every app on the right by memory,
-  biggest first. A browser's helper processes are one row (open it to see
+- **Memory**: the number on top, and every app under it by memory, biggest
+  first (the graphs are on the Activity screen). A browser's helper processes are one row (open it to see
   them), everything macOS runs itself is one **Mac operating system** row,
   and a vendor's background service (TeamViewer, LogMeIn and the like) joins
   its app. A program counts as macOS only if it's in macOS's sealed folders
@@ -84,7 +83,7 @@ that needs full Xcode, not only the command line tools.
   the process is still the one you picked, and says "Mac needs admin rights
   to end this process" for other users' processes. It never asks for admin
   rights.
-- **Activity**: a tab each for Disk, Memory and CPU, with a graph of growing
+- **Activity**: a tab each for Disk, Memory, CPU and Network, with a graph of growing
   layers, one colour per app (see `docs/ACTIVITY-GRAPH.md`), over the last
   hour, 24 hours or 7 days; a drive drop-down on Disk when alerts name two
   drives or more;

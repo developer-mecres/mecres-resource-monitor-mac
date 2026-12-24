@@ -105,6 +105,9 @@ enum SelfTest {
             procs[1].cpuSecs += (9...32).contains(m) ? 240 : 0
             if m == 9 { procs[1].mem = 9 * gb; used += 7 * gb; swap += 10 * gb; free -= 10 * gb }
             if m == 57 { procs[2].written += gb; free -= gb }
+            let down = Double(gb) / ((12...20).contains(m) ? 4 : 256)
+            h.net(down: down / 60, up: down / 600)
+            h.netApps(["Installer": down * 0.9])
             _ = h.record(at: now - 3600 + m * 60, memUsed: used, cores: 8, drives: [DriveNow(id: "/", free: free, swap: swap)], procs: procs)
         }
         func entry(_ id: UInt64, _ kind: AlertKind, _ ago: UInt64, _ title: String, _ details: [Detail]) -> Entry {
@@ -135,8 +138,10 @@ enum SelfTest {
             pane.view.frame = NSRect(origin: .zero, size: size)
             pane.view.autoresizingMask = [.width, .height]
             w.contentView?.addSubview(pane.view)
-            for id in [UInt64(2), 3, 1] {
+            for id in [UInt64(2), 3, 1, 0] {
+                // The last one: Network, which has no alerts.
                 pane.show(entries, select: id)
+                if id == 0 { pane.open(.network) }
                 let problem = pane.layoutProblem
                 check(problem == nil, "Activity, \(pane.tab.label) tab, \(name) size: \(problem ?? "everything fits")")
                 guard let shots, let rep = pane.view.bitmapImageRepForCachingDisplay(in: pane.view.bounds) else { continue }

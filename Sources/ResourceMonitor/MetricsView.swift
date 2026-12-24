@@ -13,10 +13,6 @@ final class FlippedView: NSView {
 final class MetricsView: NSView {
     var page: Page = .overview { didSet { needsDisplay = true } }
     var data = ViewData() { didSet { needsDisplay = true } }
-    /// Memory screen: false once the graph card's X was pressed.
-    var graphShown = true { didSet { needsDisplay = true } }
-    /// Where the graph card starts, for the X button over it.
-    static let graphTop: CGFloat = 136
     /// Opens another screen when a card or the Display modes button is clicked.
     var navigate: ((Page) -> Void)?
     private var targets: [(NSRect, Page)] = []
@@ -95,23 +91,24 @@ final class MetricsView: NSView {
             text("Reading your Mac...", NSRect(x: 0, y: 0, width: w, height: 20), color: Mock.muted)
             return
         }
-        let cpu = data.hist.map(\.cpu), mem = data.hist.map(\.mem)
-        let down = data.hist.map(\.down), up = data.hist.map(\.up)
         switch page {
-        case .overview: overview(s, w, h, cpu, mem, down)
+        case .overview: overview(s, w, h, data.hist.map(\.cpu), data.hist.map(\.mem), data.hist.map(\.down))
         case .memory:
-            metric(s, w, h, big: Format.bytes(s.memFree), sub: "free  \u{b7}  \(Format.bytes(s.memUsed)) of \(Format.bytes(s.memTotal)) in use",
-                   color: Mock.ram, pct: s.memPercent, limit: data.memLimit, label: "Memory use: alert above \(data.memLimit)%", values: mem, max: 100)
+            let alert = data.memOn ? "  \u{b7}  alert above \(data.memLimit)%" : ""
+            number(w, big: Format.bytes(s.memFree), sub: "free  \u{b7}  \(Format.bytes(s.memUsed)) of \(Format.bytes(s.memTotal)) in use\(alert)",
+                   color: Mock.ram, pct: s.memPercent, limit: data.memLimit)
         case .cpu:
-            metric(s, w, h, big: Format.percent(s.cpuPercent), sub: "all processor cores together", color: Mock.cpu,
-                   pct: s.cpuPercent, limit: data.cpuLimit, label: "CPU use: alert above \(data.cpuLimit)% for 1 minute", values: cpu, max: 100)
+            let alert = data.cpuOn ? "  \u{b7}  alert above \(data.cpuLimit)% for 1 minute" : ""
+            number(w, big: Format.percent(s.cpuPercent), sub: "all processor cores together\(alert)", color: Mock.cpu,
+                   pct: s.cpuPercent, limit: data.cpuLimit)
         case .network:
-            metric(s, w, h, big: "\u{2193} \(Format.mbps(s.netDownBps))", sub: "down  \u{b7}  \u{2191} \(Format.mbps(s.netUpBps)) up", color: Mock.net,
-                   pct: nil, limit: 0, label: "Download and upload. There are no network alerts.", values: down, max: nil, second: up)
+            number(w, big: "\u{2193} \(Format.mbps(s.netDownBps))", sub: "down  \u{b7}  \u{2191} \(Format.mbps(s.netUpBps)) up", color: Mock.net,
+                   pct: nil, limit: 0)
         case .gpu:
             let g = s.gpuPercent
-            metric(s, w, h, big: g.map(Format.percent) ?? "-", sub: g == nil ? "Reading the GPU..." : "graphics processor busy",
-                   color: Mock.gpu, pct: g, limit: 101, label: "GPU use", values: data.hist.compactMap(\.gpu), max: 100)
+            number(w, big: g.map(Format.percent) ?? "-", sub: g == nil ? "Reading the GPU..." : "graphics processor busy",
+                   color: Mock.gpu, pct: g, limit: 101)
+            graph(NSRect(x: 0, y: 136, width: w, height: Swift.max(h - 136, 140)), "GPU use", data.hist.compactMap(\.gpu), max: 100, Mock.gpu)
         default: break
         }
     }
@@ -205,28 +202,19 @@ final class MetricsView: NSView {
         }
     }
 
-    private func metric(_ s: Snapshot, _ w: CGFloat, _ h: CGFloat, big: String, sub: String, color: NSColor, pct: Double?, limit: Int,
-                        label: String, values: [Double], max top: Double?, second: [Double]? = nil) {
-        let head = NSRect(x: 0, y: 0, width: w, height: 120)
-        card(head)
+    /// The number card: the number, a line under it, and a bar.
+    private func number(_ w: CGFloat, big: String, sub: String, color: NSColor, pct: Double?, limit: Int) {
+        card(NSRect(x: 0, y: 0, width: w, height: pct == nil && page != .gpu ? 96 : 120))
         text(big, NSRect(x: 20, y: 18, width: w - 40, height: 40), size: 30, weight: .semibold, color: color)
         text(sub, NSRect(x: 20, y: 62, width: w - 40, height: 18), color: Mock.muted)
         if let p = pct { bar(20, 92, w - 40, p, limit, color) }
-        guard graphShown || page != .memory else { return }
-        let g = NSRect(x: 0, y: MetricsView.graphTop, width: w, height: Swift.max(h - MetricsView.graphTop, 140))
+    }
+
+    /// The graph card: a title, how many readings, and the graph.
+    private func graph(_ g: NSRect, _ label: String, _ values: [Double], max top: Double?, _ color: NSColor) {
         card(g)
-        // Room on the right (left in right-to-left languages) for the X.
-        let lx: CGFloat = NSApp.userInterfaceLayoutDirection == .rightToLeft ? 44 : 20
-        text(label, NSRect(x: lx, y: g.minY + 14, width: w - 64, height: 18), weight: .semibold)
-        text("The last \(values.count) readings", NSRect(x: lx, y: g.minY + 34, width: w - 64, height: 16), size: 13, color: Mock.muted)
-        let inner = NSRect(x: 20, y: g.minY + 60, width: w - 40, height: g.height - 80)
-        if let second {
-            let half = inner.height / 2
-            area(NSRect(x: inner.minX, y: inner.minY, width: inner.width, height: half - 10), values, max: top, color)
-            text("Upload speed", NSRect(x: inner.minX, y: inner.minY + half, width: inner.width, height: 16), size: 13, color: Mock.muted)
-            area(NSRect(x: inner.minX, y: inner.minY + half + 20, width: inner.width, height: half - 20), second, max: nil, Mock.cpu)
-        } else {
-            area(inner, values, max: top, color)
-        }
+        text(label, NSRect(x: 20, y: g.minY + 14, width: g.width - 40, height: 18), weight: .semibold)
+        text("The last \(values.count) readings", NSRect(x: 20, y: g.minY + 34, width: g.width - 40, height: 16), size: 13, color: Mock.muted)
+        area(NSRect(x: 20, y: g.minY + 60, width: g.width - 40, height: g.height - 80), values, max: top, color)
     }
 }

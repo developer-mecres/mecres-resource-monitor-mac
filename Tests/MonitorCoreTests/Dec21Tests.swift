@@ -14,20 +14,19 @@ final class Dec21SettingsTests: XCTestCase {
         XCTAssertFalse(s.showTemp)
         XCTAssertFalse(s.cpuShowAll)
         XCTAssertTrue(s.killWarning)
-        XCTAssertTrue(s.memGraphShown)
         XCTAssertEqual(s.schemaVersion, 3)
         XCTAssertFalse(s.widgetMetrics.contains(.gpu))
         XCTAssertFalse(s.taskbarMetrics.contains(.temp))
     }
 
     func testOldFilesGetTheNewDefaults() {
-        let v2 = Settings.fromJSON(Data(#"{"schema_version":2,"display_chosen":true,"widget_metrics":["cpu","net"],"tray_shows":"ram"}"#.utf8))
+        let v2 = Settings.fromJSON(Data(#"{"schema_version":2,"display_chosen":true,"widget_metrics":["cpu","net"],"tray_shows":"ram","mem_graph_shown":false}"#.utf8))
         XCTAssertEqual(v2.schemaVersion, 3)
         XCTAssertTrue(v2.displayChosen) // Not asked again for version 2 files.
         XCTAssertEqual(v2.widgetMetrics, [.cpu, .net])
         XCTAssertEqual(v2.trayShows, .ram)
         XCTAssertFalse(v2.showGPU); XCTAssertFalse(v2.showTemp); XCTAssertFalse(v2.cpuShowAll)
-        XCTAssertTrue(v2.killWarning); XCTAssertTrue(v2.memGraphShown)
+        XCTAssertTrue(v2.killWarning)
         let none = Settings.fromJSON(Data("{}".utf8))
         XCTAssertEqual(none.schemaVersion, 3)
         XCTAssertTrue(none.killWarning)
@@ -39,12 +38,11 @@ final class Dec21SettingsTests: XCTestCase {
         s.setShowTemp(true)
         s.cpuShowAll = true
         s.killWarning = false
-        s.memGraphShown = false
         s.trayShows = .temp
         let back = Settings.fromJSON(s.toJSON())
         XCTAssertEqual(back, s)
         let json = String(decoding: s.toJSON(), as: UTF8.self)
-        for k in ["show_gpu", "show_temp", "cpu_show_all", "kill_warning", "mem_graph_shown"] { XCTAssertTrue(json.contains(k), k) }
+        for k in ["show_gpu", "show_temp", "cpu_show_all", "kill_warning"] { XCTAssertTrue(json.contains(k), k) }
     }
 
     func testGPUAndTempMetricsDecode() {

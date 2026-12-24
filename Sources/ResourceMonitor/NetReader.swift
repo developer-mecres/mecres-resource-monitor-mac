@@ -1,6 +1,7 @@
-// Runs macOS's `nettop` once for each reading of who uses the network, only
-// while the Network screen or its hover card shows, and looks up host names
-// for the addresses. Needs no admin rights. Nothing is logged or sent.
+// Runs macOS's `nettop` once for each reading of who uses the network: while
+// the Network screen or its hover card shows, and once a minute for the
+// Activity graph. Looks up host names for the addresses on
+// screen. Needs no admin rights. Nothing is logged or sent.
 
 import Darwin
 import Foundation
@@ -18,6 +19,7 @@ final class NetReader {
     /// Host names by address, for those that have one.
     private(set) var names: [String: String] = [:]
     private var asked: Set<String> = []
+    private var wantNames = false
     /// A few at a time: each lookup holds a thread until macOS gives up on it.
     private let lookups: OperationQueue = {
         let q = OperationQueue()
@@ -26,10 +28,41 @@ final class NetReader {
         return q
     }()
     private var waiting: [@MainActor () -> Void] = []
+    /// Bytes each app moved since `takeMoved` was last called, by name.
+    private var moved: [String: Double] = [:]
+    private var measured = Date.distantPast
+    /// How often the Activity graph needs a reading of its own.
+    private static let measureSecs: TimeInterval = 60
 
-    /// Takes a new reading off the main thread, then calls `done`.
-    func refresh(_ done: @escaping @MainActor () -> Void) {
+    /// What each app moved since the last call, for the Activity graph. Takes
+    /// a new reading in the background when nothing else did for a minute;
+    /// its result comes with a later call.
+    func takeMoved() -> [String: Double] {
+        // A clock set back counts too, or it would wait until that time.
+        if abs(Date().timeIntervalSince(measured)) >= NetReader.measureSecs {
+            measured = Date()
+            refresh(names: false) {}
+        }
+        defer { moved = [:] }
+        return moved
+    }
+
+    /// Adds up what moved between two readings, by app name.
+    private func addMoved(_ before: [NetSample], _ now: [NetSample]) {
+        let bytes = NetProcs.moved(before: before, now: now)
+        guard !bytes.isEmpty else { return }
+        // nettop cuts long names; the process list has the whole ones.
+        let names = Dictionary(ProcReader.read(paths: false).procs.map { ($0.pid, $0.name) }, uniquingKeysWith: { a, _ in a })
+        for s in now {
+            if let b = bytes[s.pid] { moved[names[s.pid] ?? s.name, default: 0] += b }
+        }
+    }
+
+    /// Takes a new reading off the main thread, then calls `done`. `names`:
+    /// also look up who the addresses are (only for what is on screen).
+    func refresh(names: Bool = true, _ done: @escaping @MainActor () -> Void) {
         waiting.append(done)
+        if names { wantNames = true }
         guard !busy else { return }
         busy = true
         work.replace = { [weak self] in self?.received(nil) }
@@ -50,14 +83,18 @@ final class NetReader {
         busy = false
         if let samples {
             let now = Date()
+            measured = now
+            // The Mac slept, or this is the first: nobody saw what happened.
+            if let b = before, (0...Double(UsageHistory.gapSecs)).contains(now.timeIntervalSince(b.0)) { addMoved(b.1, samples) }
             // An old reading would average over the time nobody was looking.
             let prev = before.flatMap { now.timeIntervalSince($0.0) < 60 ? $0 : nil }
             latest = NetProcs.uses(before: prev?.1, now: samples, elapsed: prev.map { now.timeIntervalSince($0.0) } ?? 0)
             before = (now, samples)
-            for a in (latest ?? []).compactMap(\.remotes.first) { resolve(a) }
+            if wantNames { for a in (latest ?? []).compactMap(\.remotes.first) { resolve(a) } }
         } else {
             latest = []
         }
+        wantNames = false
         let calls = waiting
         waiting = []
         for c in calls { c() }
