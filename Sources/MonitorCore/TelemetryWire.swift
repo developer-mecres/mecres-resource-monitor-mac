@@ -190,7 +190,7 @@ public struct CrashReport: Codable, Equatable, Sendable {
     /// A crash file is a few KB; anything bigger isn't one and is deleted unread.
     public static let maxFileBytes = 64 * 1024
 
-    /// "signal", "objc_exception" (Mac); "panic", "exception" (Windows).
+    /// "signal", "objc_exception", "hang" (Mac); "panic", "exception" (Windows).
     public var kind: String
     public var message: String
     /// Source file and line (Windows panics only), relative to the repo.
@@ -313,6 +313,30 @@ public enum CrashRetention {
     }
 }
 
+/// Who this copy's data comes from. Only `production` is a real user; the
+/// others are kept off the main dashboards by their name.
+public enum Origin: String, CaseIterable, Sendable {
+    case production
+    /// One of Mecres' own devices, marked with `Origin.markKey`.
+    case `internal`
+    /// A copy not built by the release workflow.
+    case development
+    /// Sent by a test.
+    case test
+
+    /// Set on Mecres' own Macs: defaults write -g MecresInternal -bool true
+    public static let markKey = "MecresInternal"
+
+    public static func of(releaseBuild: Bool, marked: Bool) -> Origin {
+        marked ? .internal : releaseBuild ? .production : .development
+    }
+
+    /// The two PostHog properties that say so.
+    var postHog: [(String, JSONOut)] {
+        [("environment", .str(rawValue)), ("$internal_or_test_user", .bool(self != .production))]
+    }
+}
+
 // MARK: Wire formats
 
 /// Fixed facts about this build, sent with every event and report.
@@ -323,15 +347,17 @@ public struct AppInfo: Equatable, Sendable {
     public var sentryOS: String
     public var osVersion: String
     public var releasePrefix: String
+    public var origin: Origin
 
-    public init(lib: String, version: String, postHogOS: String, sentryOS: String, osVersion: String, releasePrefix: String) {
+    public init(lib: String, version: String, postHogOS: String, sentryOS: String, osVersion: String, releasePrefix: String, origin: Origin) {
+        self.origin = origin
         self.lib = lib; self.version = version; self.postHogOS = postHogOS; self.sentryOS = sentryOS
         self.osVersion = osVersion; self.releasePrefix = releasePrefix
     }
 
-    public static func mac(version: String?, osVersion: String) -> AppInfo {
+    public static func mac(version: String?, osVersion: String, origin: Origin) -> AppInfo {
         AppInfo(lib: "mecres-rm-mac", version: Scrub.ident(version) ?? "dev", postHogOS: "Mac OS X", sentryOS: "macOS",
-                osVersion: Scrub.ident(osVersion) ?? "unknown", releasePrefix: "mecres-resource-monitor-mac")
+                osVersion: Scrub.ident(osVersion) ?? "unknown", releasePrefix: "mecres-resource-monitor-mac", origin: origin)
     }
 }
 
@@ -361,7 +387,7 @@ public enum SentryEnvelope {
             ("platform", .str("native")),
             ("level", .str("fatal")),
             ("release", .str("\(app.releasePrefix)@\(r.release)")),
-            ("environment", .str("production")),
+            ("environment", .str(app.origin.rawValue)),
             ("contexts", .obj([("os", .obj([("name", .str(app.sentryOS)), ("version", .str(r.osVersion))]))])),
             ("exception", .obj([("values", .arr([exception]))])),
             ("tags", .obj(tags)),
@@ -405,7 +431,7 @@ public enum SentryLogs {
                 ("body", .str($0.message)),
                 ("attributes", .obj([
                     ("sentry.release", attr("\(app.releasePrefix)@\(app.version)")),
-                    ("sentry.environment", attr("production")),
+                    ("sentry.environment", attr(app.origin.rawValue)),
                     ("os.name", attr(app.sentryOS)),
                 ])),
             ])
@@ -445,6 +471,7 @@ public enum PostHogBatch {
                 ("$os", .str(app.postHogOS)), ("$os_version", .str(app.osVersion)),
                 ("$process_person_profile", .bool(false)), ("$geoip_disable", .bool(true)),
             ]
+            props += app.origin.postHog
             batch.append(.obj([("event", .str(ev.name)), ("timestamp", .str(ISOTime.utc(q.at))), ("properties", .obj(props))]))
         }
         return JSONOut.obj([("api_key", .str(apiKey)), ("batch", .arr(batch))]).text()

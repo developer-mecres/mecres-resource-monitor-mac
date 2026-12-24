@@ -5,7 +5,7 @@ private func json(_ s: String) -> [String: Any]? {
     (try? JSONSerialization.jsonObject(with: Data(s.utf8))) as? [String: Any]
 }
 
-private let mac = AppInfo.mac(version: "2026.12.19", osVersion: "14.5.0")
+private let mac = AppInfo.mac(version: "2026.12.19", osVersion: "14.5.0", origin: .production)
 
 final class KeyTests: XCTestCase {
     func testSentryDSN() {
@@ -297,10 +297,44 @@ final class WireTests: XCTestCase {
         for s in [200, 202, 204, 400, 401, 403, 413] { XCTAssertFalse(SendResult.shouldRetry(status: s), "\(s)") }
     }
 
+    func testOnlyAReleaseOnSomeoneElsesMacIsARealUser() {
+        XCTAssertEqual(Origin.of(releaseBuild: true, marked: false), .production)
+        XCTAssertEqual(Origin.of(releaseBuild: false, marked: false), .development)
+        XCTAssertEqual(Origin.of(releaseBuild: true, marked: true), .internal)
+        XCTAssertEqual(Origin.of(releaseBuild: false, marked: true), .internal)
+    }
+
+    /// Our own Macs, builds and tests are named as such in every format.
+    func testEverythingSentSaysWhereItComesFrom() throws {
+        func last(_ s: String) throws -> [String: Any] {
+            let line = Data((s.split(separator: "\n").last ?? "").utf8)
+            return try XCTUnwrap(try JSONSerialization.jsonObject(with: line) as? [String: Any])
+        }
+        let report = CrashReport(kind: "hang", message: "The window stopped responding", release: "1", osVersion: "14", at: 1)
+        let line = try XCTUnwrap(SentryLogs.clean(level: "info", message: "app opened", at: 1))
+        for o in Origin.allCases {
+            let app = AppInfo.mac(version: "2026.12.24", osVersion: "14.5.0", origin: o)
+            XCTAssertEqual(try last(SentryEnvelope.build(report: report, eventID: "0", sentAt: 1, app: app))["environment"] as? String, o.rawValue)
+            let logs = try last(SentryLogs.envelope([line], traceID: "0", sentAt: 1, app: app))["items"] as? [[String: Any]]
+            let attributes = logs?.first?["attributes"] as? [String: [String: String]]
+            XCTAssertEqual(attributes?["sentry.environment"]?["value"], o.rawValue)
+            let q = QueuedEvent(event: TelemetryEvent(name: "app_opened", props: [:]), at: 1)
+            let batch = try last(PostHogBatch.build(apiKey: "phc_x", distinctID: "id", events: [q], app: app))["batch"] as? [[String: Any]]
+            let props = batch?.first?["properties"] as? [String: Any]
+            XCTAssertEqual(props?["environment"] as? String, o.rawValue)
+            XCTAssertEqual(props?["$internal_or_test_user"] as? Bool, o != .production)
+        }
+    }
+
+    func testAHangReportIsACrashFile() throws {
+        let r = CrashReport(kind: "hang", message: "The window stopped responding", release: "1", osVersion: "14", at: 1)
+        XCTAssertEqual(CrashReport.parse(r.toJSON()), r)
+    }
+
     func testAppInfo() {
-        XCTAssertEqual(AppInfo.mac(version: nil, osVersion: "14.5.0").version, "dev")
-        XCTAssertEqual(AppInfo.mac(version: "2026.12.19 (dev build)", osVersion: "").version, "dev")
-        XCTAssertEqual(AppInfo.mac(version: "2026.12.19", osVersion: "").osVersion, "unknown")
+        XCTAssertEqual(AppInfo.mac(version: nil, osVersion: "14.5.0", origin: .production).version, "dev")
+        XCTAssertEqual(AppInfo.mac(version: "2026.12.19 (dev build)", osVersion: "", origin: .production).version, "dev")
+        XCTAssertEqual(AppInfo.mac(version: "2026.12.19", osVersion: "", origin: .production).osVersion, "unknown")
     }
 }
 
@@ -496,7 +530,7 @@ final class FixedWriterTests: XCTestCase {
     }
 
     func testLogEnvelopeHasNoPersonalFields() {
-        let app = AppInfo.mac(version: "2026.12.19", osVersion: "14.5.0")
+        let app = AppInfo.mac(version: "2026.12.19", osVersion: "14.5.0", origin: .production)
         let line = SentryLogs.clean(level: "error", message: "disk query failed", at: 1_797_757_200)!
         let env = SentryLogs.envelope([line], traceID: "0123456789abcdef0123456789abcdef", sentAt: 1_797_757_260, app: app)
         XCTAssertEqual(env.split(separator: "\n").count, 3)

@@ -25,6 +25,28 @@ new id, so the two periods can't be linked.
 
 EU/UK detection reads only the OS region and time zone. No network call.
 
+## Real users only
+
+Everything sent says where it comes from, in Sentry's `environment` and in
+PostHog's `environment` and `$internal_or_test_user`:
+
+| Name | What |
+|---|---|
+| `production` | A released copy on someone's computer |
+| `internal` | One of our own devices, marked as below |
+| `development` | A copy not built by the release workflow (or the Store build) |
+| `test` | Sent by a test |
+
+Mark a Windows PC: set the user environment variable `MECRES_INTERNAL` to `1`
+and start the app again. Mark a Mac: `defaults write -g MecresInternal -bool true`.
+Dashboards should show only `environment = production`.
+
+## What failed
+
+Failures the app can go on without (a file that can't be saved, a request
+that's refused) are Sentry log lines, each kind once per run, with fixed words
+and Windows' or the server's error number.
+
 ## What is never sent
 
 File, folder, drive and app names; window titles; anything typed; user name,
@@ -66,7 +88,7 @@ On the Mac the next try after a failure waits 1, 2, 4, 8, then 15 minutes
 Wire format: `POST {host}/batch/`, `Content-Type: application/json`:
 
 ```json
-{"api_key":"phc_...","batch":[{"event":"app_opened","timestamp":"2026-12-20T09:00:00Z","properties":{"distinct_id":"...","mode":"widget","$lib":"mecres-rm-windows","$lib_version":"2026.12.19","$os":"Windows","$os_version":"10.0.22631","$process_person_profile":false,"$geoip_disable":true}}]}
+{"api_key":"phc_...","batch":[{"event":"app_opened","timestamp":"2026-12-20T09:00:00Z","properties":{"distinct_id":"...","mode":"widget","$lib":"mecres-rm-windows","$lib_version":"2026.12.19","$os":"Windows","$os_version":"10.0.22631","$process_person_profile":false,"$geoip_disable":true,"environment":"production","$internal_or_test_user":false}}]}
 ```
 
 ## Crash reports
@@ -188,7 +210,8 @@ In PostHog, also turn on "Discard client IP data" in the project settings.
   variables. A malformed value turns that half off; the app runs normally.
   A PostHog key that doesn't start with `phc_` is refused, so a personal
   key can't be built in by mistake.
-- Crash file kinds: `objc_exception` (message is `name: reason`, scrubbed)
+- Crash file kinds: `hang` (the window stopped answering, docs/WATCHDOG.md),
+  `objc_exception` (message is `name: reason`, scrubbed)
   and `signal` (message is the signal name, `code` its number). File names:
   `crash-<unix time>-<signal number or "exception">.json`. Frames outside
   the app binary are written as `other`.
@@ -201,7 +224,11 @@ In PostHog, also turn on "Discard client IP data" in the project settings.
 - A send that gets no answer, a timeout, 408, 429 or a 5xx is tried again.
   Any other 4xx is a refusal for good, so that batch or crash file is
   dropped instead of being retried forever.
-- Limits: AppKit catches exceptions thrown on the main thread while handling
-  events and logs them instead of crashing, so those aren't reported. A
+- AppKit catches exceptions thrown while it handles a click or a key. The app
+  goes on; the first one of each run is reported at the next start.
+- Tests: `--self-test` runs the whole sender with a server of its own, so
+  nothing leaves the Mac. In CI (`MRM_LIVE_TEST=1`) it also sends one event,
+  one log line and one report to the real servers, marked `test`.
+- Limits: a
   crash from running out of stack can't run the signal handler, so it isn't
-  reported either. macOS still writes its own crash report in both cases.
+  reported. macOS still writes its own crash report in both cases.

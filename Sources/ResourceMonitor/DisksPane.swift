@@ -45,7 +45,8 @@ enum DiskLister {
         return UInt64(bitPattern: Int64(st.st_dev))
     }
 
-    static func list(_ path: String, _ isRoot: Bool) throws -> [FSNode] {
+    /// `beat` is called now and then, for the watchdog.
+    static func list(_ path: String, _ isRoot: Bool, beat: () -> Void = {}) throws -> [FSNode] {
         guard let dir = opendir(path) else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
         defer { closedir(dir) }
         let fd = dirfd(dir)
@@ -53,7 +54,11 @@ enum DiskLister {
         // Files are added into one entry; only folders are kept one by one.
         var fileBytes: UInt64 = 0
         var files = 0
+        var read = 0
+        beat()
         while let ent = readdir(dir) {
+            read += 1
+            if read % 256 == 0 { beat() }
             let len = Int(ent.pointee.d_namlen)
             let name = withUnsafeBytes(of: ent.pointee.d_name) { String(decoding: $0.prefix(len), as: UTF8.self) }
             if name == "." || name == ".." || name.isEmpty { continue }
@@ -81,13 +86,17 @@ enum DiskLister {
     }
 }
 
-/// Runs one folder-size scan at a time on a background queue.
+/// Runs one folder-size scan at a time on a background queue. One that hangs
+/// (a drive that stopped answering) ends with what it had counted.
 @MainActor
 final class DiskScanner {
     private var flag: CancelFlag?
     private var generation = 0
+    private let work = Worker("folder size", limit: 60)
+    private var last: FolderScan?
 
     func cancel() {
+        work.pulse.retire()
         flag?.cancel()
         flag = nil
         generation += 1
@@ -102,12 +111,24 @@ final class DiskScanner {
         let f = CancelFlag()
         flag = f
         let gen = generation
+        last = FolderScan(path: folder)
+        work.replace = { [weak self] in
+            guard let self, self.generation == gen, var s = self.last else { return }
+            self.cancel()
+            s.done = true
+            s.current = nil
+            s.rootError = s.rows.isEmpty
+            update(s)
+        }
+        let pulse = work.renew()
+        pulse.begin()
         // Holds the scanner (a main-actor object, so safe to hand over)
         // only until the scan ends.
         let deliver: @Sendable (FolderScan) -> Void = { scan in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     guard self.generation == gen, !f.isCancelled else { return }
+                    self.last = scan
                     update(scan)
                 }
             }
@@ -125,14 +146,17 @@ final class DiskScanner {
             let list: (String, Bool) throws -> [FSNode] = { path, isRoot in
                 if let gate {
                     // The time since `mark` was work: rest in proportion.
-                    gate.pause(duty.worked(Date().timeIntervalSince(mark)), cancelled: { f.isCancelled })
+                    gate.pause(duty.worked(Date().timeIntervalSince(mark)), cancelled: {
+                        pulse.beat() // Resting on purpose isn't stuck.
+                        return f.isCancelled
+                    })
                     if gate.isLimited != background {
                         background = gate.isLimited
                         _ = pthread_set_qos_class_self_np(background ? QOS_CLASS_BACKGROUND : QOS_CLASS_UTILITY, 0)
                     }
                     mark = Date()
                 }
-                return try DiskLister.list(path, isRoot)
+                return try DiskLister.list(path, isRoot, beat: pulse.beat)
             }
             let result = sizer.run(list: list, cancelled: { f.isCancelled }, progress: { scan in
                 let now = Date()
@@ -140,6 +164,7 @@ final class DiskScanner {
                 last = now
                 deliver(scan)
             })
+            pulse.rest()
             deliver(result)
         }
     }
@@ -406,7 +431,9 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
 
     private func keep(_ s: FolderScan) {
         cache.store(s, at: Date().timeIntervalSince1970)
-        if let u = DisksPane.cacheURL, let data = try? JSONEncoder().encode(cache) { try? data.write(to: u, options: .atomic) }
+        if let u = DisksPane.cacheURL, let data = try? JSONEncoder().encode(cache) {
+            _ = Report.attempt("The folder sizes couldn't be saved") { try data.write(to: u, options: .atomic) }
+        }
     }
 
     /// "Up 1.2 GB since 3 Jan at 10:12", when the folder changed.

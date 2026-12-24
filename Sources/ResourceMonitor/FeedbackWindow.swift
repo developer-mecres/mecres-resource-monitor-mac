@@ -219,7 +219,7 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
             show(p.text, ok: false)
         case .success(let fb):
             let body = FeedbackForm.body(fb, distinctID: FeedbackWindow.randomID("fb-"), version: FeedbackWindow.version,
-                                         os: FeedbackWindow.osName)
+                                         os: FeedbackWindow.osName, origin: TelemetrySender.origin)
             setBusy(true)
             show("Sending...", ok: true)
             post(body, fb)
@@ -231,14 +231,17 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
         guard let liked = rating else { return }
         rating = nil
         let body = FeedbackForm.ratingBody(liked: liked, feedback: fb, distinctID: FeedbackWindow.randomID("rt-"),
-                                           version: FeedbackWindow.version, os: FeedbackWindow.osName)
-        Net.post(FeedbackWindow.session, FeedbackForm.captureURL, body: Data(body.utf8), contentType: "application/json") { _ in }
+                                           version: FeedbackWindow.version, os: FeedbackWindow.osName, origin: TelemetrySender.origin)
+        Net.post(FeedbackWindow.session, FeedbackForm.captureURL, body: Data(body.utf8), contentType: "application/json") { code in
+            if !SendResult.isSuccess(status: code) { Report.failed("A rating couldn't be sent", code: code) }
+        }
     }
 
     private func post(_ body: String, _ fb: Feedback) {
         // A captive portal's redirect, or a reply from another host, is not
         // "sent": only a 2xx from PostHog's own host is (Net.post).
         Net.post(FeedbackWindow.session, FeedbackForm.captureURL, body: Data(body.utf8), contentType: "application/json") { [weak self] code in
+            if !SendResult.isSuccess(status: code) { Report.failed("Feedback couldn't be sent", code: code) }
             Task { @MainActor in self?.finished(fb, ok: SendResult.isSuccess(status: code)) }
         }
     }

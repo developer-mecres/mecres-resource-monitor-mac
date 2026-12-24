@@ -285,6 +285,9 @@ enum SelfTest {
         if samples == nil { print((text ?? "no output").prefix(300)) }
 
         telemetryOfflineTest()
+        telemetrySendTest()
+        telemetryLiveTest()
+        guardTest()
     }
 
     /// The real sender with keys that point at a closed local port: crash
@@ -330,5 +333,133 @@ enum SelfTest {
                 && !fm.fileExists(atPath: dir.appendingPathComponent("telemetry_id").path)
         }
         check(cleared && t.state().queued == 0, "turning sharing off deletes waiting reports, events and the install id")
+    }
+
+    /// What a stand-in server was sent.
+    private final class Sent: @unchecked Sendable {
+        private let lock = NSLock()
+        private var list: [(url: String, body: String, status: Int)] = []
+        func add(_ u: String, _ b: Data, _ s: Int) { lock.lock(); list.append((u, String(decoding: b, as: UTF8.self), s)); lock.unlock() }
+        var all: [(url: String, body: String, status: Int)] { lock.lock(); defer { lock.unlock() }; return list }
+    }
+
+    /// A folder with one waiting hang report.
+    private static func crashFolder() -> URL? {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("mrm-selftest-send-\(UUID().uuidString)", isDirectory: true)
+        guard let crashes = CrashCapture.crashDir(dir) else { return nil }
+        let r = CrashReport(kind: "hang", message: "The window stopped responding", release: "2026.12.24", osVersion: "14.0",
+                            at: Int64(Date().timeIntervalSince1970))
+        do {
+            try FileManager.default.createDirectory(at: crashes, withIntermediateDirectories: true)
+            try r.toJSON().write(to: crashes.appendingPathComponent("one.json"))
+        } catch { return nil }
+        return dir
+    }
+
+    /// The whole sender with a server of our own: what is sent, where to, and
+    /// that nothing is sent when sharing is off or another sender took over.
+    private static func telemetrySendTest() {
+        guard let dir = crashFolder() else { return check(false, "make the sending test folder") }
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let keys = TelemetryKeys(sentryDSN: "https://abc123@o1.ingest.sentry.io/42", postHogKey: "phc_selftest123", postHogHost: nil)
+        let sent = Sent()
+        let post: TelemetrySender.Post = { url, body, _, _, done in
+            sent.add(url, body, 200)
+            done(200)
+        }
+        func sender() -> TelemetrySender { TelemetrySender(dataDir: dir, keys: keys, app: TelemetrySender.appInfo(origin: .test), post: post) }
+
+        let off = sender()
+        off.track("app_opened")
+        off.log("warn", "never sent")
+        off.flush(timeout: 1)
+        let old = sender()
+        old.retire()
+        old.setEnabled(true)
+        old.track("app_opened")
+        old.flush(timeout: 1)
+        _ = (off.state(), old.state())
+        check(sent.all.isEmpty, "nothing is sent while sharing is off, or by a sender that was replaced")
+
+        let t = sender()
+        t.setEnabled(true)
+        t.track("app_opened", ["mode": .text("widget")])
+        t.log("warn", "The usage history can't be saved")
+        t.flush(timeout: 2)
+        let all = sent.all
+        check(all.count == 3 && all.allSatisfy { $0.body.contains("\"test\"") && !$0.body.contains("production") },
+              "an event, a log line and a hang report are sent, marked as a test (\(all.count))")
+        check(all.contains { $0.url.hasSuffix("/batch/") && $0.body.contains("app_opened") }, "the event goes to PostHog")
+        check(all.filter { $0.url.hasPrefix("https://o1.ingest.sentry.io/api/42/") }.count == 2, "the log line and the report go to Sentry")
+        t.setEnabled(false)
+    }
+
+    /// The same with the real servers, when CI asks for it and the build has
+    /// the keys. Marked "test", so it stays off the dashboards. No answer
+    /// (offline) isn't a failure; a refusal is.
+    private static func telemetryLiveTest() {
+        guard ProcessInfo.processInfo.environment["MRM_LIVE_TEST"] == "1" else { return }
+        let keys = TelemetrySender.fromBundle(dataDir: nil).keys
+        guard keys.sentry != nil, keys.posthog != nil else { return print("skip  live sending: this build has no keys") }
+        guard let dir = crashFolder() else { return check(false, "make the live test folder") }
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let sent = Sent()
+        let session = Net.session()
+        let t = TelemetrySender(dataDir: dir, keys: keys, app: TelemetrySender.appInfo(origin: .test), post: { url, body, type, headers, done in
+            Net.post(session, url, body: body, contentType: type, headers: headers) { status in
+                sent.add(url, Data(), status)
+                done(status)
+            }
+        })
+        t.setEnabled(true)
+        t.track("app_opened", ["mode": .text("widget")])
+        t.log("info", "self-test")
+        t.flush(timeout: 15)
+        _ = eventually(16) { sent.all.count == 3 }
+        let codes = sent.all.map(\.status)
+        check(codes.count == 3 && codes.allSatisfy { $0 == 200 || $0 == 0 || $0 >= 500 }, "Sentry and PostHog accept what is sent \(codes)")
+    }
+
+    /// A module that really hangs is replaced, and the main thread's sign of
+    /// life comes only while it runs.
+    private static func guardTest() {
+        let hold = DispatchSemaphore(value: 0), back = DispatchSemaphore(value: 0)
+        let w = Worker("self-test", limit: 5)
+        var again = 0
+        w.replace = { again += 1 }
+        let stuck = w.renew()
+        stuck.begin()
+        let late = Sent()
+        DispatchQueue.global().async {
+            hold.wait()
+            if !stuck.retired { late.add("", Data(), 0) }
+            stuck.rest()
+            back.signal()
+        }
+        for _ in 0..<20 { w.check(passed: 1) }
+        check(again == 1 && stuck.retired && !w.pulse.retired, "a stuck module is given up and started again once")
+        hold.signal()
+        let came = back.wait(timeout: .now() + 5) == .success
+        check(came && late.all.isEmpty, "the old one changes nothing when it comes back")
+
+        let ping = MainPing()
+        _ = ping.answered()
+        usleep(50_000)
+        check(!ping.answered(), "a main thread that is held gives no sign of life")
+        let end = Date().addingTimeInterval(2)
+        var alive = false
+        while !alive, Date() < end {
+            RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.05))
+            alive = ping.answered()
+        }
+        check(alive, "one that runs does")
+        check(!Away.now && Away.during({ Away.now }) && !Away.now, "waiting for the user is noted")
+
+        let f = FolderWatcher { _ in }
+        f.watch([NSTemporaryDirectory()])
+        let start = Date()
+        f.retire()
+        f.stop()
+        check(Date().timeIntervalSince(start) < 1.5, "a replaced folder watcher stops")
     }
 }

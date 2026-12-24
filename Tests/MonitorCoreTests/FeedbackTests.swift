@@ -44,7 +44,7 @@ final class FeedbackTests: XCTestCase {
 
     func testBody() throws {
         let fb = Feedback(message: "Quote \" and\nnewline", email: "a@b.com", category: .feature)
-        let p = try properties(FeedbackForm.body(fb, distinctID: "id-1", version: "2026.12.22", os: "macOS 15.1"))
+        let p = try properties(FeedbackForm.body(fb, distinctID: "id-1", version: "2026.12.22", os: "macOS 15.1", origin: .production))
         XCTAssertEqual(p["$survey_id"] as? String, "01a29e6f-566f-0000-2a2b-39638945f77d")
         XCTAssertEqual(p[category] as? String, "Feature request")
         XCTAssertEqual(p[message] as? String, "Quote \" and\nnewline")
@@ -60,7 +60,7 @@ final class FeedbackTests: XCTestCase {
 
     func testRatingWithSubmittedTextHasNoEmail() throws {
         let fb = Feedback(message: "slow", email: "a@b.com", category: .speed)
-        let body = FeedbackForm.ratingBody(liked: false, feedback: fb, distinctID: "id-1", version: "1", os: "macOS 14.0")
+        let body = FeedbackForm.ratingBody(liked: false, feedback: fb, distinctID: "id-1", version: "1", os: "macOS 14.0", origin: .production)
         XCTAssertFalse(body.contains("a@b.com"))
         let p = try properties(body)
         XCTAssertEqual(p["$survey_id"] as? String, "01a29e6f-58dd-0000-a353-6bc91eee69fe")
@@ -71,7 +71,7 @@ final class FeedbackTests: XCTestCase {
     }
 
     func testRatingAloneHasNoText() throws {
-        let p = try properties(FeedbackForm.ratingBody(liked: true, feedback: nil, distinctID: "id-1", version: "1", os: "macOS 14.0"))
+        let p = try properties(FeedbackForm.ratingBody(liked: true, feedback: nil, distinctID: "id-1", version: "1", os: "macOS 14.0", origin: .production))
         XCTAssertEqual(p[ratingAnswer] as? String, "Happy")
         XCTAssertNil(p[category])
         XCTAssertNil(p[message])
@@ -79,7 +79,7 @@ final class FeedbackTests: XCTestCase {
     }
 
     func testBodyOmitsEmptyEmailAndCategory() throws {
-        let p = try properties(FeedbackForm.body(Feedback(message: "hi", email: ""), distinctID: "id-1", version: "1", os: "macOS 14.0"))
+        let p = try properties(FeedbackForm.body(Feedback(message: "hi", email: ""), distinctID: "id-1", version: "1", os: "macOS 14.0", origin: .production))
         XCTAssertNil(p["email"])
         XCTAssertNil(p[emailAnswer])
         XCTAssertNil(p[category])

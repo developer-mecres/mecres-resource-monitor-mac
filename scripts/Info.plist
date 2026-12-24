@@ -26,5 +26,7 @@
   <key>MecresSentryDSN</key><string></string>
   <key>MecresPostHogKey</key><string></string>
   <key>MecresPostHogHost</key><string></string>
+  <!-- True only when the release workflow built it: other copies are never counted as users. -->
+  <key>MecresRelease</key><false/>
 </dict>
 </plist>

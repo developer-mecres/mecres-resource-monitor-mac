@@ -1,6 +1,9 @@
 // Where the support email and tickets are kept: one Keychain generic
 // password (this Mac only, not synced to iCloud). If macOS refuses access or
 // the data can't be read, the app starts empty.
+//
+// macOS may ask the user first, so every call runs inside `Away`: waiting for
+// that answer isn't a hang.
 
 import Foundation
 import MonitorCore
@@ -18,23 +21,33 @@ enum SupportKeychain {
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
         var out: CFTypeRef?
-        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess else { return nil }
+        let status = Away.during { SecItemCopyMatching(q as CFDictionary, &out) }
+        guard status == errSecSuccess else {
+            if status != errSecItemNotFound { Report.failed("The support tickets couldn't be read", code: Int(status)) }
+            return nil
+        }
         return out as? Data
     }
 
     @discardableResult
     static func write(_ data: Data) -> Bool {
         let change: [String: Any] = [kSecValueData as String: data]
-        let status = SecItemUpdate(item as CFDictionary, change as CFDictionary)
-        if status != errSecItemNotFound { return status == errSecSuccess }
+        var status = Away.during { SecItemUpdate(item as CFDictionary, change as CFDictionary) }
+        if status != errSecItemNotFound { return written(status) }
         var add = item
         add[kSecValueData as String] = data
         add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        return SecItemAdd(add as CFDictionary, nil) == errSecSuccess
+        status = Away.during { SecItemAdd(add as CFDictionary, nil) }
+        return written(status)
+    }
+
+    private static func written(_ status: OSStatus) -> Bool {
+        if status != errSecSuccess { Report.failed("The support tickets couldn't be saved", code: Int(status)) }
+        return status == errSecSuccess
     }
 
     static func delete() {
-        SecItemDelete(item as CFDictionary)
+        _ = Away.during { SecItemDelete(item as CFDictionary) }
     }
 }
 

@@ -23,7 +23,12 @@ final class TelemetrySender: @unchecked Sendable {
     let app: AppInfo
     private let dataDir: URL?
     private let q = DispatchQueue(label: "com.mecres.ResourceMonitor.telemetry", qos: .utility)
-    private let session: URLSession
+    /// How a body is posted. Tests put in their own, so nothing leaves the Mac.
+    typealias Post = @Sendable (_ url: String, _ body: Data, _ contentType: String, _ headers: [String: String],
+                                _ done: @escaping @Sendable (Int) -> Void) -> Void
+    private let post: Post
+    /// Work on `q`, for the watchdog. Only disk access there can hang.
+    let pulse: Pulse
 
     // Only on q.
     private var enabled = false
@@ -47,27 +52,45 @@ final class TelemetrySender: @unchecked Sendable {
     private var crashDir: URL? { CrashCapture.crashDir(dataDir) }
     private var idURL: URL? { dataDir?.appendingPathComponent("telemetry_id") }
 
-    init(dataDir: URL?, keys: TelemetryKeys, app: AppInfo) {
+    init(dataDir: URL?, keys: TelemetryKeys, app: AppInfo, pulse: Pulse = Pulse(), post: Post? = nil) {
         self.dataDir = dataDir
         self.keys = keys
         self.app = app
-        session = Net.session(requestTimeout: 15, resourceTimeout: 15)
+        self.pulse = pulse
+        let session = Net.session(requestTimeout: 15, resourceTimeout: 15)
+        self.post = post ?? { url, body, type, headers, done in
+            Net.post(session, url, body: body, contentType: type, headers: headers, done: done)
+        }
+    }
+
+    /// Runs `work` on `q`. Once another sender took over, nothing runs.
+    private func on(_ work: @escaping @Sendable () -> Void) {
+        q.async { [pulse] in
+            guard !pulse.retired else { return }
+            pulse.begin()
+            work()
+            pulse.rest()
+        }
     }
 
     /// Keys come from the app's Info.plist, filled in at build time by
     /// scripts/make-app.sh. Empty or malformed keys mean nothing is sent.
-    static func fromBundle(dataDir: URL?) -> TelemetrySender {
+    static func fromBundle(dataDir: URL?, pulse: Pulse = Pulse()) -> TelemetrySender {
         let info = Bundle.main.infoDictionary ?? [:]
         let keys = TelemetryKeys(sentryDSN: info["MecresSentryDSN"] as? String,
                                  postHogKey: info["MecresPostHogKey"] as? String,
                                  postHogHost: info["MecresPostHogHost"] as? String)
-        return TelemetrySender(dataDir: dataDir, keys: keys, app: appInfo())
+        return TelemetrySender(dataDir: dataDir, keys: keys, app: appInfo(), pulse: pulse)
     }
 
-    static func appInfo() -> AppInfo {
+    /// A real user, one of our own Macs, or a copy built by hand or by CI.
+    static let origin = Origin.of(releaseBuild: Bundle.main.infoDictionary?["MecresRelease"] as? Bool == true,
+                                  marked: UserDefaults.standard.bool(forKey: Origin.markKey))
+
+    static func appInfo(origin: Origin = TelemetrySender.origin) -> AppInfo {
         let v = ProcessInfo.processInfo.operatingSystemVersion
         return AppInfo.mac(version: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
-                           osVersion: "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)")
+                           osVersion: "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)", origin: origin)
     }
 
     static func now() -> UInt64 { UInt64(max(Date().timeIntervalSince1970, 0)) }
@@ -75,7 +98,7 @@ final class TelemetrySender: @unchecked Sendable {
     /// Called at startup and whenever settings change. Off drops every
     /// queued event, deletes waiting crash files and the install id.
     func setEnabled(_ on: Bool) {
-        q.async { [self] in
+        on { [self] in
             if on { turnOn() } else { turnOff() }
         }
     }
@@ -84,7 +107,7 @@ final class TelemetrySender: @unchecked Sendable {
     /// again when the batch is built.
     func track(_ name: String, _ props: [String: TelemetryValue] = [:]) {
         let at = TelemetrySender.now()
-        q.async { [self] in
+        on { [self] in
             guard enabled, keys.posthog != nil,
                   let ev = Telemetry.filter(TelemetryEvent(name: name, props: props)) else { return }
             events.push(QueuedEvent(event: ev, at: at))
@@ -93,13 +116,13 @@ final class TelemetrySender: @unchecked Sendable {
 
     /// The network may be back (woke from sleep): try what waits now.
     func networkMayBeBack() {
-        q.async { [self] in networkBack() }
+        on { [self] in networkBack() }
     }
 
     /// Queues a log line if sharing is on. Text is scrubbed before it is kept.
     func log(_ level: String, _ message: String) {
         let at = TelemetrySender.now()
-        q.async { [self] in
+        on { [self] in
             guard enabled, keys.sentry != nil,
                   let line = SentryLogs.clean(level: level, message: message, at: at) else { return }
             if logs.count >= SentryLogs.queueCap { logs.removeFirst() }
@@ -112,20 +135,25 @@ final class TelemetrySender: @unchecked Sendable {
     /// so quitting is never held up; those events are dropped (they are
     /// kept in memory only).
     func flush(timeout: TimeInterval) {
+        guard !pulse.retired else { return }
         let group = DispatchGroup()
-        q.sync { [self] in
-            guard enabled, events.failures == 0, let ph = keys.posthog, let id = distinctID else { return }
-            while events.count > 0 {
-                let batch = events.takeBatch()
-                group.enter()
-                Net.post(session, ph.batchURL, body: Data(PostHogBatch.build(apiKey: ph.key, distinctID: id, events: batch, app: app).utf8),
-                         contentType: "application/json") { _ in group.leave() }
+        group.enter()
+        // Not q.sync: a queue stuck on the disk must not hold up quitting.
+        on { [self] in
+            defer { group.leave() }
+            guard enabled else { return }
+            if events.failures == 0, let ph = keys.posthog, let id = distinctID {
+                while events.count > 0 {
+                    let batch = events.takeBatch()
+                    group.enter()
+                    post(ph.batchURL, Data(PostHogBatch.build(apiKey: ph.key, distinctID: id, events: batch, app: app).utf8),
+                         "application/json", [:]) { _ in group.leave() }
+                }
             }
-        }
-        q.sync { [self] in
-            guard enabled, logsRetry.failures == 0, !sendingLogs, let dsn = keys.sentry, !logs.isEmpty else { return }
-            group.enter()
-            postLogs(dsn) { group.leave() }
+            if logsRetry.failures == 0, !sendingLogs, let dsn = keys.sentry, !logs.isEmpty {
+                group.enter()
+                postLogs(dsn) { group.leave() }
+            }
         }
         _ = group.wait(timeout: .now() + timeout)
     }
@@ -138,11 +166,10 @@ final class TelemetrySender: @unchecked Sendable {
         let gen = generation
         let body = SentryLogs.envelope(batch, traceID: traceID, sentAt: TelemetrySender.now(), app: app)
         let auth = SentryEnvelope.authHeader(key: dsn.publicKey, version: app.version)
-        Net.post(session, dsn.envelopeURL, body: Data(body.utf8), contentType: "application/x-sentry-envelope",
-                 headers: ["X-Sentry-Auth": auth]) { [weak self] status in
+        post(dsn.envelopeURL, Data(body.utf8), "application/x-sentry-envelope", ["X-Sentry-Auth": auth]) { [weak self] status in
             guard let self else { done(); return }
-            self.q.async {
-                defer { done() }
+            defer { done() }
+            self.on {
                 guard gen == self.generation else { return } // Turned off meanwhile: dropped.
                 self.sendingLogs = false
                 if SendResult.shouldRetry(status: status) {
@@ -201,7 +228,12 @@ final class TelemetrySender: @unchecked Sendable {
         let t = DispatchSource.makeTimerSource(queue: q)
         // Checks every 15 s; the queue decides when 60 s have passed.
         t.schedule(deadline: .now() + 15, repeating: 15, leeway: .seconds(5))
-        t.setEventHandler { [weak self] in self?.tick() }
+        t.setEventHandler { [weak self] in
+            guard let self, !self.pulse.retired else { return }
+            self.pulse.begin()
+            self.tick()
+            self.pulse.rest()
+        }
         t.resume()
         timer = t
     }
@@ -213,7 +245,8 @@ final class TelemetrySender: @unchecked Sendable {
         let m = NWPathMonitor()
         m.pathUpdateHandler = { [weak self] p in
             guard p.status == .satisfied else { return }
-            self?.networkBack()
+            guard let self, !self.pulse.retired else { return }
+            self.networkBack()
         }
         m.start(queue: q)
         path = m
@@ -241,10 +274,9 @@ final class TelemetrySender: @unchecked Sendable {
         guard !batch.isEmpty else { return }
         sending = true
         let gen = generation
-        Net.post(session, ph.batchURL, body: Data(PostHogBatch.build(apiKey: ph.key, distinctID: id, events: batch, app: app).utf8),
-                 contentType: "application/json") { [weak self] status in
+        post(ph.batchURL, Data(PostHogBatch.build(apiKey: ph.key, distinctID: id, events: batch, app: app).utf8), "application/json", [:]) { [weak self] status in
             guard let self else { return }
-            self.q.async {
+            self.on {
                 guard gen == self.generation else { return } // Turned off meanwhile: dropped.
                 self.sending = false
                 if SendResult.shouldRetry(status: status) {
@@ -293,7 +325,8 @@ final class TelemetrySender: @unchecked Sendable {
         for n in plan.delete { try? fm.removeItem(at: dir.appendingPathComponent(n)) }
         let auth = SentryEnvelope.authHeader(key: dsn.publicKey, version: app.version)
         crashPassFailed = false
-        for n in plan.keep {
+        for n in plan.keep where !pulse.retired {
+            pulse.beat()
             let u = dir.appendingPathComponent(n)
             guard let d = try? Data(contentsOf: u), let report = CrashReport.parse(d),
                   let eventID = InstallID.eventID(TelemetrySender.randomBytes(16)) else {
@@ -303,10 +336,9 @@ final class TelemetrySender: @unchecked Sendable {
             let body = SentryEnvelope.build(report: report, eventID: eventID, sentAt: now, app: app)
             let gen = generation
             crashPending += 1
-            Net.post(session, dsn.envelopeURL, body: Data(body.utf8), contentType: "application/x-sentry-envelope",
-                     headers: ["X-Sentry-Auth": auth]) { [weak self] status in
+            post(dsn.envelopeURL, Data(body.utf8), "application/x-sentry-envelope", ["X-Sentry-Auth": auth]) { [weak self] status in
                 guard let self else { return }
-                self.q.async {
+                self.on {
                     guard gen == self.generation else { return } // Turned off meanwhile.
                     if SendResult.shouldRetry(status: status) {
                         self.crashPassFailed = true // The file stays.
@@ -340,10 +372,23 @@ final class TelemetrySender: @unchecked Sendable {
     /// For the self-test: send what's queued now, as the timer would once
     /// its wait is over.
     func sendNowForTest() {
-        q.async { [self] in
+        on { [self] in
             forceDue = true
             tick()
             forceDue = false
+        }
+    }
+
+    /// Another sender has taken over: this one stops, once its queue answers.
+    /// Its files stay for the new one.
+    func retire() {
+        pulse.retire()
+        q.async { [self] in
+            timer?.cancel()
+            timer = nil
+            path?.cancel()
+            path = nil
+            enabled = false
         }
     }
 

@@ -9,12 +9,20 @@ enum Store {
     /// Worked out once per run (Swift runs this initializer exactly once,
     /// thread-safely); the folder is created on first use.
     static let dir: URL? = {
-        guard let base = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
-                                                      appropriateFor: nil, create: true) else { return nil }
+        guard let base = Report.attempt("The Application Support folder couldn't be found", {
+            try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        }) else { return nil }
         let d = base.appendingPathComponent("Mecres/ResourceMonitor", isDirectory: true)
-        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        _ = Report.attempt("The app's folder couldn't be made") { try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true) }
         return d
     }()
+
+    /// Written whole or not at all. False when it failed, which is reported.
+    private static func write(_ d: Data, to u: URL, _ what: String) -> Bool {
+        Report.attempt(what) { try d.write(to: u, options: .atomic) } != nil
+    }
+
+    private static let logUnsaved = "The activity log couldn't be saved"
 
     static var settingsURL: URL? { dir?.appendingPathComponent("settings.json") }
     static var activityURL: URL? { dir?.appendingPathComponent("activity.jsonl") }
@@ -34,18 +42,18 @@ enum Store {
 
     static func save(_ h: inout UsageHistory) -> Bool {
         guard let u = usageURL, let d = h.save() else { return false }
-        return (try? d.write(to: u, options: .atomic)) != nil
+        return write(d, to: u, "The usage history couldn't be saved")
     }
 
     static func loadSettings() -> Settings {
-        guard let u = settingsURL, let d = try? Data(contentsOf: u) else { return Settings() }
+        guard let u = settingsURL, let d = Report.read(u, "The settings couldn't be read") else { return Settings() }
         return Settings.fromJSON(d)
     }
 
     @discardableResult
     static func save(_ s: Settings) -> Bool {
         guard let u = settingsURL else { return false }
-        return (try? s.toJSON().write(to: u, options: .atomic)) != nil
+        return write(s.toJSON(), to: u, "The settings couldn't be saved")
     }
 
     static func settingsModified() -> Date? {
@@ -55,13 +63,13 @@ enum Store {
 
     /// Load, apply retention, and rewrite the file if anything was dropped.
     static func loadActivity(now: UInt64) -> [Entry] {
-        guard let u = activityURL, let d = try? Data(contentsOf: u) else { return [] }
+        guard let u = activityURL, let d = Report.read(u, "The activity log couldn't be read") else { return [] }
         let text = String(decoding: d, as: UTF8.self)
         let parsed = ActivityLog.parse(text)
         let kept = ActivityLog.trim(parsed, now: now)
         let lines = text.split(whereSeparator: \.isNewline).count
         if kept.count != parsed.count || lines != parsed.count {
-            try? Data(ActivityLog.serialize(kept).utf8).write(to: u, options: .atomic)
+            _ = write(Data(ActivityLog.serialize(kept).utf8), to: u, logUnsaved)
         }
         return kept
     }
@@ -71,7 +79,7 @@ enum Store {
     @discardableResult
     static func rewriteActivity(_ entries: [Entry]) -> Bool {
         guard let u = activityURL else { return false }
-        return (try? Data(ActivityLog.serialize(entries).utf8).write(to: u, options: .atomic)) != nil
+        return write(Data(ActivityLog.serialize(entries).utf8), to: u, logUnsaved)
     }
 
     @discardableResult
@@ -79,15 +87,16 @@ enum Store {
         guard let u = activityURL else { return false }
         let data = Data(e.line().utf8)
         if !FileManager.default.fileExists(atPath: u.path) {
-            return (try? data.write(to: u, options: .atomic)) != nil
+            return write(data, to: u, logUnsaved)
         }
-        guard let h = try? FileHandle(forWritingTo: u) else { return false }
+        guard let h = Report.attempt(logUnsaved, { try FileHandle(forWritingTo: u) }) else { return false }
         defer { try? h.close() }
         do {
             try h.seekToEnd()
             try h.write(contentsOf: data)
             return true
         } catch {
+            Report.failed(logUnsaved, error)
             return false
         }
     }

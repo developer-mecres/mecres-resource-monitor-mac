@@ -25,9 +25,14 @@ final class CodeReader: @unchecked Sendable {
     }
 
     private let lock = NSLock()
-    private let queue = DispatchQueue(label: "com.mecres.monitor.signatures", qos: .utility)
+    private var queue = CodeReader.makeQueue()
+    private var pulse = Pulse()
+    /// The program being read now.
+    private var doing: String?
     private var seen: [String: Seen] = [:]
     private var waiting: Set<String> = []
+
+    private static func makeQueue() -> DispatchQueue { DispatchQueue(label: "com.mecres.monitor.signatures", qos: .utility) }
 
     // From Security's CSCommon.h.
     private static var signingInformation: SecCSFlags { SecCSFlags(rawValue: 1 << 1) }
@@ -40,12 +45,47 @@ final class CodeReader: @unchecked Sendable {
         defer { lock.unlock() }
         let known = seen[path]
         if known == nil || (known?.at ?? 0) < start, waiting.insert(path).inserted {
-            queue.async { [weak self] in self?.check(path) }
+            ask(path)
         }
         return known?.facts
     }
 
-    private func check(_ path: String) {
+    /// With the lock held.
+    private func ask(_ path: String) {
+        let p = pulse
+        queue.async { [weak self] in self?.check(path, p) }
+    }
+
+    /// The pulse to watch from now on.
+    func watched(by p: Pulse) {
+        lock.lock()
+        pulse = p
+        lock.unlock()
+    }
+
+    /// The queue hangs: the program it was at counts as unknown and isn't
+    /// waited for again; a new queue goes on with the rest.
+    func startAgain(_ p: Pulse) {
+        lock.lock()
+        defer { lock.unlock() }
+        pulse = p
+        queue = CodeReader.makeQueue()
+        if let path = doing {
+            waiting.remove(path)
+            seen[path] = Seen(size: -1, modified: .distantPast, at: .max, facts: CodeFacts(apple: nil, team: nil))
+        }
+        doing = nil
+        for path in waiting { ask(path) }
+    }
+
+    private func check(_ path: String, _ p: Pulse) {
+        lock.lock()
+        let given = p.retired
+        if !given { doing = path }
+        lock.unlock()
+        guard !given else { return }
+        p.begin()
+        defer { p.rest() }
         let at = UInt64(max(Date().timeIntervalSince1970, 0) * 1_000_000)
         let attributes = try? FileManager.default.attributesOfItem(atPath: path)
         let size = (attributes?[.size] as? NSNumber)?.intValue ?? -1
@@ -60,11 +100,13 @@ final class CodeReader: @unchecked Sendable {
             facts = Self.read(path)
         }
         lock.lock()
+        defer { lock.unlock() }
+        guard !p.retired else { return } // Another queue does this now.
+        doing = nil
         // Bounded: far more programs than any Mac runs in one session.
         if seen.count > 4000 { seen.removeAll() }
         seen[path] = Seen(size: size, modified: modified, at: at, facts: facts)
         waiting.remove(path)
-        lock.unlock()
     }
 
     private static func read(_ path: String) -> CodeFacts {

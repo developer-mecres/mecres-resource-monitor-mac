@@ -100,6 +100,32 @@ enum CrashCapture {
         }
     }
 
+    /// The main thread hangs. Written for the next start to send. Runs on the
+    /// guard's thread, whose own calls say nothing, so there are no frames.
+    static func writeHang() {
+        write(kind: "hang", message: "The window stopped responding", frames: [], name: "hang")
+    }
+
+    /// An exception AppKit caught: the app goes on, and it is reported at the
+    /// next start like one it didn't survive. Main thread only.
+    static func writeCaught(_ e: NSException) {
+        write(kind: "objc_exception", message: Scrub.text("\(e.name.rawValue): \(e.reason ?? "")"),
+              frames: frameStrings(e.callStackReturnAddresses.map { $0.uintValue }), name: "caught")
+    }
+
+    /// Writes one crash file with ordinary code. True when it was written.
+    @discardableResult
+    static func write(kind: String, message: String, frames: [String], name: String) -> Bool {
+        let s = CrashState.shared
+        guard s.enabled.pointee != 0, s.dirLen.pointee > 0 else { return false }
+        func text(_ p: UnsafeMutablePointer<UInt8>, _ n: Int) -> String { String(decoding: UnsafeBufferPointer(start: p, count: n), as: UTF8.self) }
+        let at = Int64(max(Date().timeIntervalSince1970, 0))
+        let report = CrashReport(kind: kind, message: message, frames: frames, release: text(s.release, s.releaseLen.pointee),
+                                 osVersion: text(s.osVersion, s.osVersionLen.pointee), at: at)
+        let url = URL(fileURLWithPath: text(s.dir, s.dirLen.pointee) + "crash-\(at)-\(name).json")
+        return (try? report.toJSON().write(to: url, options: .atomic)) != nil
+    }
+
     static func setEnabled(_ on: Bool) {
         CrashState.shared.enabled.pointee = on ? 1 : 0
     }
@@ -144,16 +170,9 @@ enum CrashCapture {
 
 private func mrmUncaughtException(_ e: NSException) {
     let s = CrashState.shared
-    guard s.enabled.pointee != 0, s.busy.pointee == 0, s.dirLen.pointee > 0 else { return }
-    let dir = String(decoding: UnsafeBufferPointer(start: s.dir, count: s.dirLen.pointee), as: UTF8.self)
-    let release = String(decoding: UnsafeBufferPointer(start: s.release, count: s.releaseLen.pointee), as: UTF8.self)
-    let os = String(decoding: UnsafeBufferPointer(start: s.osVersion, count: s.osVersionLen.pointee), as: UTF8.self)
-    let at = Int64(max(Date().timeIntervalSince1970, 0))
+    guard s.busy.pointee == 0 else { return }
     let frames = CrashCapture.frameStrings(e.callStackReturnAddresses.map { $0.uintValue })
-    let report = CrashReport(kind: "objc_exception", message: Scrub.text("\(e.name.rawValue): \(e.reason ?? "")"),
-                             frames: frames, release: release, osVersion: os, at: at)
-    let url = URL(fileURLWithPath: dir + "crash-\(at)-exception.json")
-    if (try? report.toJSON().write(to: url, options: .atomic)) != nil {
+    if CrashCapture.write(kind: "objc_exception", message: Scrub.text("\(e.name.rawValue): \(e.reason ?? "")"), frames: frames, name: "exception") {
         // The abort() that follows must not write a second file.
         s.busy.pointee = 2
     }

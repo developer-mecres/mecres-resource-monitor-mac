@@ -11,12 +11,20 @@ final class NetReader {
     static let shared = NetReader()
 
     private var busy = false
+    private let work = Worker("network list", limit: 30) // nettop is stopped after 5 seconds.
     private var before: (Date, [NetSample])?
     /// The latest reading, busiest first. Nil until the first one.
     private(set) var latest: [NetUse]?
     /// Host names by address, for those that have one.
     private(set) var names: [String: String] = [:]
     private var asked: Set<String> = []
+    /// A few at a time: each lookup holds a thread until macOS gives up on it.
+    private let lookups: OperationQueue = {
+        let q = OperationQueue()
+        q.maxConcurrentOperationCount = 4
+        q.qualityOfService = .utility
+        return q
+    }()
     private var waiting: [@MainActor () -> Void] = []
 
     /// Takes a new reading off the main thread, then calls `done`.
@@ -24,10 +32,16 @@ final class NetReader {
         waiting.append(done)
         guard !busy else { return }
         busy = true
+        work.replace = { [weak self] in self?.received(nil) }
+        let pulse = work.renew()
+        pulse.begin()
         DispatchQueue.global(qos: .utility).async {
             let samples = NetReader.run().flatMap(NetProcs.parse)
             DispatchQueue.main.async {
-                MainActor.assumeIsolated { NetReader.shared.received(samples) }
+                MainActor.assumeIsolated {
+                    pulse.rest()
+                    if !pulse.retired { NetReader.shared.received(samples) }
+                }
             }
         }
     }
@@ -56,7 +70,7 @@ final class NetReader {
             names = [:]
         }
         asked.insert(address)
-        DispatchQueue.global(qos: .utility).async {
+        lookups.addOperation {
             guard let name = NetReader.hostName(address) else { return }
             DispatchQueue.main.async {
                 MainActor.assumeIsolated { NetReader.shared.names[address] = name }
@@ -73,7 +87,10 @@ final class NetReader {
         p.standardOutput = out
         p.standardError = FileHandle.nullDevice
         p.standardInput = FileHandle.nullDevice
-        do { try p.run() } catch { return nil }
+        do { try p.run() } catch {
+            Report.failed("nettop couldn't start", error)
+            return nil
+        }
         let pid = p.processIdentifier
         // Never left running: stopped if it hangs.
         let stop = DispatchWorkItem { _ = kill(pid, SIGKILL) }
@@ -112,14 +129,24 @@ final class StorageSizes {
     private(set) var sizes: Sizes?
     private var at = Date.distantPast
     private var running = false
+    private let work = Worker("app size", limit: 60)
 
     func refreshIfOld(fullAccess: Bool) {
         guard !running, Date().timeIntervalSince(at) > 3600 else { return }
         running = true
+        // Stuck on a folder: what was known stays, and it's tried in an hour.
+        work.replace = { [weak self] in
+            self?.at = Date()
+            self?.running = false
+        }
+        let pulse = work.renew()
+        pulse.begin()
         DispatchQueue.global(qos: .utility).async {
-            let result = StorageSizes.scan(fullAccess: fullAccess)
+            let result = StorageSizes.scan(fullAccess: fullAccess, pulse)
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
+                    pulse.rest()
+                    guard !pulse.retired else { return }
                     let s = StorageSizes.shared
                     s.sizes = result
                     s.at = Date()
@@ -129,21 +156,21 @@ final class StorageSizes {
         }
     }
 
-    nonisolated private static func walk(_ folder: String) -> FolderScan {
+    nonisolated private static func walk(_ folder: String, _ pulse: Pulse) -> FolderScan {
         let devices = Set([DiskLister.device(folder)].compactMap { $0 })
-        return FolderSizer(root: folder, devices: devices).run(list: { try DiskLister.list($0, $1) }, cancelled: { false }, progress: { _ in })
+        return FolderSizer(root: folder, devices: devices).run(list: { try DiskLister.list($0, $1, beat: pulse.beat) }, cancelled: { pulse.retired }, progress: { _ in })
     }
 
-    nonisolated private static func scan(fullAccess: Bool) -> Sizes {
+    nonisolated private static func scan(fullAccess: Bool, _ pulse: Pulse) -> Sizes {
         let home = NSHomeDirectory()
         var apps: [(String, UInt64)] = []
         for folder in ["/Applications", home + "/Applications"] {
-            for r in walk(folder).rows where r.kind != .files {
+            for r in walk(folder, pulse).rows where r.kind != .files {
                 apps.append((r.name.hasSuffix(".app") ? String(r.name.dropLast(4)) : r.name, r.bytes))
             }
         }
         apps.sort { $0.1 > $1.1 }
-        let folders = fullAccess ? ["Downloads", "Documents"].map { ($0, walk(home + "/" + $0).total) } : []
+        let folders = fullAccess ? ["Downloads", "Documents"].map { ($0, walk(home + "/" + $0, pulse).total) } : []
         return Sizes(apps: Array(apps.prefix(5)), folders: folders)
     }
 }

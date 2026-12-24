@@ -73,7 +73,7 @@ public enum FeedbackForm {
     private static let messageQuestion = "What would you like to tell us?"
 
     /// One "survey sent" event.
-    private static func event(survey: String, distinctID: String, version: String, os: String,
+    private static func event(survey: String, distinctID: String, version: String, os: String, origin: Origin,
                               questions: [JSONOut], answers: [(String, JSONOut)]) -> String {
         var props: [(String, JSONOut)] = [
             ("$survey_id", .str(survey)),
@@ -89,7 +89,7 @@ public enum FeedbackForm {
             ("$process_person_profile", .bool(false)),
             ("$geoip_disable", .bool(true)),
         ]
-        props += common
+        props += common + origin.postHog
         return JSONOut.obj([
             ("api_key", .str(token)),
             ("event", .str("survey sent")),
@@ -100,13 +100,13 @@ public enum FeedbackForm {
 
     /// The Happy or Angry answer for the rating survey. `feedback` is what
     /// was submitted with it (nil: the form was closed). Never the email.
-    public static func ratingBody(liked: Bool, feedback: Feedback?, distinctID: String, version: String, os: String) -> String {
+    public static func ratingBody(liked: Bool, feedback: Feedback?, distinctID: String, version: String, os: String, origin: Origin) -> String {
         var answers: [(String, JSONOut)] = [("$survey_response_" + qRating, .str(liked ? "Happy" : "Angry"))]
         if let c = feedback?.category { answers.append(("$survey_response_" + qCategory, .str(c.rawValue))) }
         if let m = feedback?.message { answers.append(("$survey_response_" + qMessage, .str(m))) }
         let questions = [question(qRating, "How is Mecres Resource Monitor working for you?"),
                          question(qCategory, categoryQuestion), question(qMessage, messageQuestion)]
-        return event(survey: ratingSurveyID, distinctID: distinctID, version: version, os: os,
+        return event(survey: ratingSurveyID, distinctID: distinctID, version: version, os: os, origin: origin,
                      questions: questions, answers: answers)
     }
 
@@ -131,7 +131,7 @@ public enum FeedbackForm {
 
     /// The body of POST {captureURL}. The distinct id is random per send and
     /// not tied to the install id, so feedback can't be linked to usage data.
-    public static func body(_ fb: Feedback, distinctID: String, version: String, os: String) -> String {
+    public static func body(_ fb: Feedback, distinctID: String, version: String, os: String, origin: Origin) -> String {
         var answers: [(String, JSONOut)] = []
         if let c = fb.category { answers.append(("$survey_response_" + qCategory, .str(c.rawValue))) }
         answers.append(("$survey_response_" + qMessage, .str(fb.message)))
@@ -142,7 +142,7 @@ public enum FeedbackForm {
         }
         let questions = [question(qCategory, categoryQuestion), question(qMessage, messageQuestion),
                          question(qEmail, "Your email (optional, only if you want a reply)")]
-        return event(survey: feedbackSurveyID, distinctID: distinctID, version: version, os: os,
+        return event(survey: feedbackSurveyID, distinctID: distinctID, version: version, os: os, origin: origin,
                      questions: questions, answers: answers)
     }
 }

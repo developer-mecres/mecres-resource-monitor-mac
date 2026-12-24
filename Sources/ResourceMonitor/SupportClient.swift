@@ -11,6 +11,7 @@ enum SupportClient {
 
     static func post(_ path: String, _ body: String, done: @escaping @MainActor @Sendable (Int, Data) -> Void) {
         Net.postReply(session, Support.relayBase + path, body: Data(body.utf8), contentType: "application/json") { code, data in
+            if !SendResult.isSuccess(status: code) { Report.failed("The support service couldn't be reached", code: code) }
             Task { @MainActor in done(code, data) }
         }
     }

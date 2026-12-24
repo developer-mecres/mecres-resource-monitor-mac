@@ -10,6 +10,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Only the release workflow gives a version. Any other build is marked as ours.
+RELEASE=$([[ -n "${VERSION:-}" ]] && echo true || echo false)
 VERSION="${VERSION:-2026.12.19}"
 BUILD_NUMBER="${BUILD_NUMBER:-0}"
 if ! [[ "$VERSION" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}$ ]]; then
@@ -45,6 +47,7 @@ sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUNDLE_VERSION/" \
 plutil -replace MecresSentryDSN -string "${SENTRY_DSN:-}" "$APP/Contents/Info.plist"
 plutil -replace MecresPostHogKey -string "${POSTHOG_KEY:-}" "$APP/Contents/Info.plist"
 plutil -replace MecresPostHogHost -string "${POSTHOG_HOST:-}" "$APP/Contents/Info.plist"
+plutil -replace MecresRelease -bool "$RELEASE" "$APP/Contents/Info.plist"
 for k in SENTRY_DSN POSTHOG_KEY; do
   if [[ -n "${!k:-}" ]]; then echo "$k: built in"; else echo "$k: not set (that part sends nothing)"; fi
 done

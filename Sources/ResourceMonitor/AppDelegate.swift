@@ -64,13 +64,53 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     private var appended = 0
     private let updater = Updater()
     /// Crash reports and usage data; sends only while maySendData allows.
-    private let telemetry = TelemetrySender.fromBundle(dataDir: Store.dir)
+    private var telemetry: TelemetrySender
+    private let telemetryWork = Worker("report", limit: 120)
+    private let watcherWork = Worker("folder watcher", limit: 60)
+    private let codeWork = Worker("signature", limit: 120)
     private var telemetryOn: Bool?
     private var selfUsage = SelfUsage()
     private var usageTimer: Timer?
     private var supportTimer: Timer?
 
+    override init() {
+        telemetry = TelemetrySender.fromBundle(dataDir: Store.dir, pulse: telemetryWork.pulse)
+        super.init()
+    }
+
+    /// Says how each background module starts again when it hangs, and
+    /// starts looking after the main thread (docs/WATCHDOG.md).
+    private func startGuards() {
+        telemetryWork.replace = { [weak self] in
+            guard let self else { return }
+            self.telemetry.retire()
+            self.telemetry = TelemetrySender.fromBundle(dataDir: Store.dir, pulse: self.telemetryWork.pulse)
+            Report.use(self.telemetry)
+            self.telemetry.setEnabled(self.telemetryOn ?? false)
+            Report.log("error", "The report work was stuck and was started again")
+        }
+        watcherWork.replace = { [weak self] in
+            guard let self else { return }
+            self.watcher.retire()
+            self.watcher = self.makeWatcher() // Gets its drives at the next reading.
+        }
+        CodeReader.shared.watched(by: codeWork.pulse)
+        codeWork.replace = { [weak self] in
+            if let self { CodeReader.shared.startAgain(self.codeWork.pulse) }
+        }
+        MainGuard.start()
+    }
+
+    private func makeWatcher() -> FolderWatcher {
+        FolderWatcher(pulse: watcherWork.pulse) { [weak self] list in
+            Task { @MainActor in
+                for g in list { self?.spikes.record(g) }
+            }
+        }
+    }
+
     func applicationDidFinishLaunching(_ note: Notification) {
+        Report.use(telemetry)
         CrashCapture.install(dataDir: Store.dir, app: telemetry.app) // Writes nothing until allowed.
         installEditMenu()
         cfg = Store.loadSettings()
@@ -94,6 +134,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         let event = NSAppleEventManager.shared().currentAppleEvent
         let atLogin = event?.eventID == AEEventID(kAEOpenApplication)
             && event?.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue == OSType(keyAELaunchedAsLogInItem)
+        let quiet = atLogin || CommandLine.arguments.contains(MainGuard.quietFlag)
         let saved = Store.save(cfg)
         toldSaveFailed = !saved
         settingsDate = Store.settingsModified()
@@ -126,11 +167,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         statusItem.menu = menu
 
         notifier = Notifier { [weak self] id in self?.alertClicked(id) }
-        watcher = FolderWatcher { [weak self] list in
-            Task { @MainActor in
-                for g in list { self?.spikes.record(g) }
-            }
-        }
+        watcher = makeWatcher()
+        startGuards()
         hotKey = HotKey { [weak self] in self?.toggleClickThrough() }
         readout.view.menuProvider = { [weak self] in self?.buildMenu() ?? NSMenu() }
         // Rest the pointer on the menu bar icon, widget or sidebar to see
@@ -166,7 +204,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         }
         updateStatusItem()
         updateReadout()
-        if !atLogin { openMain(.overview) }
+        if !quiet { openMain(.overview) }
         startSupport()
     }
 
@@ -244,6 +282,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     }
 
     private func tick() {
+        WorkGuard.shared.check()
         reloadIfEdited()
         var s = sampler.sample()
         // Volumes the user turned off leave everything: screens, readouts,
@@ -870,6 +909,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
             }
         } catch {
             NSLog("Open at login could not be changed: \(error.localizedDescription)")
+            Report.failed("Open at login couldn't be changed", error)
         }
     }
 

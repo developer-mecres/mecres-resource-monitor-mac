@@ -6,6 +6,9 @@
 // private serial queue. FSEvents calls back on that same queue. The main
 // actor talks to it only through `queue.async`. That is why the class can be
 // marked @unchecked Sendable.
+//
+// `pulse` lets the watchdog see a queue that hangs on a file (docs/WATCHDOG.md).
+// The app then retires this watcher and makes a new one.
 
 import CoreServices
 import Foundation
@@ -14,6 +17,7 @@ import MonitorCore
 final class FolderWatcher: @unchecked Sendable {
     private let queue = DispatchQueue(label: "com.mecres.ResourceMonitor.watcher")
     private let onGrowth: @Sendable ([Growth]) -> Void
+    let pulse: Pulse
     // queue-only state
     private var stream: FSEventStreamRef?
     private var mounts: [String] = []
@@ -21,7 +25,8 @@ final class FolderWatcher: @unchecked Sendable {
     private var sizes: [String: UInt64] = [:]
     private static let maxTracked = 200_000
 
-    init(onGrowth: @escaping @Sendable ([Growth]) -> Void) {
+    init(pulse: Pulse = Pulse(), onGrowth: @escaping @Sendable ([Growth]) -> Void) {
+        self.pulse = pulse
         self.onGrowth = onGrowth
     }
 
@@ -30,7 +35,9 @@ final class FolderWatcher: @unchecked Sendable {
     func watch(_ volumes: [String]) {
         let wanted = volumes.sorted()
         queue.async { [self] in
-            guard wanted != mounts else { return }
+            guard !pulse.retired, wanted != mounts else { return }
+            pulse.begin()
+            defer { pulse.rest() }
             stopOnQueue()
             mounts = wanted
             mountsLower = wanted.map { $0.lowercased() }
@@ -60,8 +67,21 @@ final class FolderWatcher: @unchecked Sendable {
         }
     }
 
+    /// Ends the stream. Waits at most a second: a queue that hangs on a file
+    /// must not hold up quitting.
     func stop() {
-        queue.sync { stopOnQueue() }
+        let done = DispatchSemaphore(value: 0)
+        queue.async { [self] in // Holds the watcher until its stream is gone.
+            stopOnQueue()
+            done.signal()
+        }
+        _ = done.wait(timeout: .now() + 1)
+    }
+
+    /// A new watcher has taken over. The stream ends when the queue answers.
+    func retire() {
+        pulse.retire()
+        queue.async { [self] in stopOnQueue() }
     }
 
     private func stopOnQueue() {
@@ -80,7 +100,11 @@ final class FolderWatcher: @unchecked Sendable {
     private func handle(_ paths: [String], _ flags: [FSEventStreamEventFlags]) {
         let now = UInt64(max(Date().timeIntervalSince1970, 0))
         var out: [Growth] = []
+        pulse.begin()
+        defer { pulse.rest() }
         for (i, path) in paths.enumerated() where i < flags.count {
+            pulse.beat()
+            if pulse.retired { return }
             let f = flags[i]
             if has(f, kFSEventStreamEventFlagMustScanSubDirs) || has(f, kFSEventStreamEventFlagUserDropped)
                 || has(f, kFSEventStreamEventFlagKernelDropped) {
@@ -113,7 +137,7 @@ final class FolderWatcher: @unchecked Sendable {
             }
         }
         if sizes.count > FolderWatcher.maxTracked { sizes.removeAll() }
-        if !out.isEmpty { onGrowth(out) }
+        if !out.isEmpty, !pulse.retired { onGrowth(out) }
     }
 
     /// The mount point that holds this path (longest match).

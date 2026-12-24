@@ -14,7 +14,19 @@ if let id = Bundle.main.bundleIdentifier,
     exit(0)
 }
 
-let app = NSApplication.shared
+/// AppKit catches exceptions thrown while it handles a click or a key and
+/// only logs them. They are bugs, so they are reported too, once per run.
+final class MonitorApplication: NSApplication {
+    private var told = false
+
+    override func reportException(_ exception: NSException) {
+        if !told { CrashCapture.writeCaught(exception) }
+        told = true
+        super.reportException(exception)
+    }
+}
+
+let app = MonitorApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate
 app.setActivationPolicy(.accessory) // Menu bar app: no Dock icon.
