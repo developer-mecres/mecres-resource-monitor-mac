@@ -284,7 +284,7 @@ final class WireTests: XCTestCase {
         XCTAssertEqual(batch.count, 1)
         let p = batch.first?["properties"] as? [String: Any] ?? [:]
         XCTAssertEqual(Set(p.keys), ["screen", "distinct_id", "$lib", "$lib_version", "$os", "$os_version",
-                                     "$process_person_profile", "$geoip_disable"])
+                                     "$process_person_profile", "$geoip_disable", "environment", "$internal_or_test_user"])
         XCTAssertEqual(p["$os"] as? String, "Mac OS X")
         XCTAssertEqual(p["distinct_id"] as? String, "id-1")
         XCTAssertEqual(batch.first?["timestamp"] as? String, "1970-01-01T00:00:00Z")
