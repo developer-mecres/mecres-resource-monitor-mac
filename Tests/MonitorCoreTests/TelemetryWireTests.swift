@@ -299,7 +299,7 @@ final class WireTests: XCTestCase {
 
     func testOnlyAReleaseOnSomeoneElsesMacIsARealUser() {
         XCTAssertEqual(Origin.of(releaseBuild: true, marked: false), .production)
-        XCTAssertEqual(Origin.of(releaseBuild: false, marked: false), .development)
+        XCTAssertEqual(Origin.of(releaseBuild: false, marked: false), .internal, "a local build, on any Mac")
         XCTAssertEqual(Origin.of(releaseBuild: true, marked: true), .internal)
         XCTAssertEqual(Origin.of(releaseBuild: false, marked: true), .internal)
     }

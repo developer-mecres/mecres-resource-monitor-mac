@@ -171,7 +171,9 @@ install id. Details: `docs/TELEMETRY.md`.
 The keys are not in the code. Builds read them from the environment
 (`SENTRY_DSN`, `POSTHOG_KEY`, optional `POSTHOG_HOST`); CI reads them from
 GitHub Actions secrets of the same names (Settings > Secrets and variables >
-Actions). A build without them sends nothing and works normally. In PostHog,
+Actions). A local build can take them from a file in the home folder and is
+marked `internal` (docs/TELEMETRY.md, Local builds). A build without keys
+sends nothing and works normally. In PostHog,
 also turn on "Discard client IP data" in the project settings.
 
 ## Project layout

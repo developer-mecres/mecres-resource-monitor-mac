@@ -317,10 +317,9 @@ public enum CrashRetention {
 /// others are kept off the main dashboards by their name.
 public enum Origin: String, CaseIterable, Sendable {
     case production
-    /// One of Mecres' own devices, marked with `Origin.markKey`.
+    /// One of Mecres' own devices, marked with `Origin.markKey`, or any copy
+    /// that isn't a release.
     case `internal`
-    /// A copy not built by the release workflow.
-    case development
     /// Sent by a test.
     case test
 
@@ -328,7 +327,7 @@ public enum Origin: String, CaseIterable, Sendable {
     public static let markKey = "MecresInternal"
 
     public static func of(releaseBuild: Bool, marked: Bool) -> Origin {
-        marked ? .internal : releaseBuild ? .production : .development
+        releaseBuild && !marked ? .production : .internal
     }
 
     /// The two PostHog properties that say so.

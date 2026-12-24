@@ -6,13 +6,16 @@
 #           SPARKLE_PUBLIC_KEY=<base64 EdDSA public key> (without it the app
 #           runs but doesn't update itself)
 # Optional: SENTRY_DSN, POSTHOG_KEY, POSTHOG_HOST (crash reports and usage
-# data; see docs/TELEMETRY.md). Without them the app sends nothing.
+# data; see docs/TELEMETRY.md). A local build takes them from
+# ~/.mecres/resource-monitor-mac.env. Without them the app sends nothing.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # Only the release workflow gives a version. Any other build is marked as ours.
 RELEASE=$([[ -n "${VERSION:-}" ]] && echo true || echo false)
 VERSION="${VERSION:-2026.12.19}"
+source scripts/local-keys.sh
+load_local_keys "$RELEASE" "$HOME/.mecres/resource-monitor-mac.env"
 BUILD_NUMBER="${BUILD_NUMBER:-0}"
 if ! [[ "$VERSION" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}$ ]]; then
   echo "VERSION must look like 2026.12.19" >&2; exit 1

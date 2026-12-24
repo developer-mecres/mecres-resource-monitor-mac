@@ -33,8 +33,7 @@ PostHog's `environment` and `$internal_or_test_user`:
 | Name | What |
 |---|---|
 | `production` | A released copy on someone's computer |
-| `internal` | One of our own devices, marked as below |
-| `development` | A copy not built by the release workflow (or the Store build) |
+| `internal` | One of our own devices, marked as below, and every copy that isn't a release (or the Store build) |
 | `test` | Sent by a test |
 
 Mark a Windows PC: set the user environment variable `MECRES_INTERNAL` to `1`
@@ -192,6 +191,21 @@ without them sends nothing.
 For the Mac repo, `POSTHOG_KEY` must be the key of project 410479 (the one in
 `Sources/MonitorCore/Feedback.swift`) and `POSTHOG_HOST`
 `https://eu.i.posthog.com`. The older Mac project 410499 no longer exists.
+
+### Local builds
+
+A build on your own Mac reports too, always as `internal`.
+`scripts/make-app.sh` takes the keys from
+`~/.mecres/resource-monitor-mac.env`, outside the repository so they can't be
+committed:
+
+```
+SENTRY_DSN=https://...
+POSTHOG_KEY=phc_...
+POSTHOG_HOST=https://eu.i.posthog.com
+```
+
+A release never reads this file, and keys in the environment go before it.
 
 In PostHog, also turn on "Discard client IP data" in the project settings.
 
