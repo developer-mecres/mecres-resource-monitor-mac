@@ -64,7 +64,7 @@ final class TelemetrySender: @unchecked Sendable {
     }
 
     /// Runs `work` on `q`. Once another sender took over, nothing runs.
-    private func on(_ work: @escaping @Sendable () -> Void) {
+    private func run(_ work: @escaping @Sendable () -> Void) {
         q.async { [pulse] in
             guard !pulse.retired else { return }
             pulse.begin()
@@ -98,7 +98,7 @@ final class TelemetrySender: @unchecked Sendable {
     /// Called at startup and whenever settings change. Off drops every
     /// queued event, deletes waiting crash files and the install id.
     func setEnabled(_ on: Bool) {
-        on { [self] in
+        run { [self] in
             if on { turnOn() } else { turnOff() }
         }
     }
@@ -107,7 +107,7 @@ final class TelemetrySender: @unchecked Sendable {
     /// again when the batch is built.
     func track(_ name: String, _ props: [String: TelemetryValue] = [:]) {
         let at = TelemetrySender.now()
-        on { [self] in
+        run { [self] in
             guard enabled, keys.posthog != nil,
                   let ev = Telemetry.filter(TelemetryEvent(name: name, props: props)) else { return }
             events.push(QueuedEvent(event: ev, at: at))
@@ -116,13 +116,13 @@ final class TelemetrySender: @unchecked Sendable {
 
     /// The network may be back (woke from sleep): try what waits now.
     func networkMayBeBack() {
-        on { [self] in networkBack() }
+        run { [self] in networkBack() }
     }
 
     /// Queues a log line if sharing is on. Text is scrubbed before it is kept.
     func log(_ level: String, _ message: String) {
         let at = TelemetrySender.now()
-        on { [self] in
+        run { [self] in
             guard enabled, keys.sentry != nil,
                   let line = SentryLogs.clean(level: level, message: message, at: at) else { return }
             if logs.count >= SentryLogs.queueCap { logs.removeFirst() }
@@ -139,7 +139,7 @@ final class TelemetrySender: @unchecked Sendable {
         let group = DispatchGroup()
         group.enter()
         // Not q.sync: a queue stuck on the disk must not hold up quitting.
-        on { [self] in
+        run { [self] in
             defer { group.leave() }
             guard enabled else { return }
             if events.failures == 0, let ph = keys.posthog, let id = distinctID {
@@ -169,7 +169,7 @@ final class TelemetrySender: @unchecked Sendable {
         post(dsn.envelopeURL, Data(body.utf8), "application/x-sentry-envelope", ["X-Sentry-Auth": auth]) { [weak self] status in
             guard let self else { done(); return }
             defer { done() }
-            self.on {
+            self.run {
                 guard gen == self.generation else { return } // Turned off meanwhile: dropped.
                 self.sendingLogs = false
                 if SendResult.shouldRetry(status: status) {
@@ -276,7 +276,7 @@ final class TelemetrySender: @unchecked Sendable {
         let gen = generation
         post(ph.batchURL, Data(PostHogBatch.build(apiKey: ph.key, distinctID: id, events: batch, app: app).utf8), "application/json", [:]) { [weak self] status in
             guard let self else { return }
-            self.on {
+            self.run {
                 guard gen == self.generation else { return } // Turned off meanwhile: dropped.
                 self.sending = false
                 if SendResult.shouldRetry(status: status) {
@@ -338,7 +338,7 @@ final class TelemetrySender: @unchecked Sendable {
             crashPending += 1
             post(dsn.envelopeURL, Data(body.utf8), "application/x-sentry-envelope", ["X-Sentry-Auth": auth]) { [weak self] status in
                 guard let self else { return }
-                self.on {
+                self.run {
                     guard gen == self.generation else { return } // Turned off meanwhile.
                     if SendResult.shouldRetry(status: status) {
                         self.crashPassFailed = true // The file stays.
@@ -372,7 +372,7 @@ final class TelemetrySender: @unchecked Sendable {
     /// For the self-test: send what's queued now, as the timer would once
     /// its wait is over.
     func sendNowForTest() {
-        on { [self] in
+        run { [self] in
             forceDue = true
             tick()
             forceDue = false

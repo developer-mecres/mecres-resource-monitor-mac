@@ -233,7 +233,7 @@ enum SelfTest {
         }
         let path = dir.resolvingSymlinksInPath().path
         let devices = Set([DiskLister.device(path)].compactMap { $0 })
-        let s = FolderSizer(root: path, devices: devices).run(list: DiskLister.list, cancelled: { false }, progress: { _ in })
+        let s = FolderSizer(root: path, devices: devices).run(list: { try DiskLister.list($0, $1) }, cancelled: { false }, progress: { _ in })
         let names = s.rows.map(\.name)
         check(s.done && !s.rootError, "folder sizes finish")
         check(names.first == "big" && (s.rows.first?.bytes ?? 0) >= 400_000, "the biggest folder comes first")
@@ -243,7 +243,7 @@ enum SelfTest {
         // Root can read a folder with no permissions, so only check as a user.
         if getuid() != 0 { check(s.rows.first { $0.name == "locked" }?.unreadable == 1, "a folder that can't be read is marked") }
         var calls = 0
-        let c = FolderSizer(root: path, devices: devices).run(list: DiskLister.list, cancelled: { calls += 1; return calls > 1 }, progress: { _ in })
+        let c = FolderSizer(root: path, devices: devices).run(list: { try DiskLister.list($0, $1) }, cancelled: { calls += 1; return calls > 1 }, progress: { _ in })
         check(c.cancelled && !c.done, "a scan can be cancelled")
     }
 
