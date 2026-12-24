@@ -77,8 +77,64 @@ enum ProcReader {
         return n
     }
 
-    /// Every process now. `paths` also reads each executable's path and its
-    /// app's bundle id (the Memory screen groups by them). The second value
+    // MARK: Who started what
+
+    /// Who started each program, kept after the starter closes.
+    private(set) static var starters = Starters()
+    /// What each java, node or python runs.
+    private static var runs: [ProcID: String?] = [:]
+
+    /// Remembers who started what: one macOS call per process, about a
+    /// millisecond in all. `windows` also notes which programs have one.
+    static func noteStarters(windows: Bool) {
+        let at = UInt64(max(Date().timeIntervalSince1970, 0) * 1e6)
+        starters.note(at: at, pids().compactMap { seen($0) })
+        if windows { starters.windows(windowed()) }
+    }
+
+    private static func seen(_ pid: pid_t) -> SeenProc? {
+        var info = proc_bsdinfo()
+        let size = Int32(MemoryLayout<proc_bsdinfo>.size)
+        guard pid > 0, proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, size) == size else { return nil }
+        let start = info.pbi_start_tvsec &* 1_000_000 &+ info.pbi_start_tvusec
+        func text<T>(_ field: T) -> String {
+            withUnsafeBytes(of: field) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        }
+        let long = text(info.pbi_name)
+        return SeenProc(pid: pid, ppid: Int32(bitPattern: info.pbi_ppid), pgid: Int32(bitPattern: info.pbi_pgid), start: start,
+                        name: long.isEmpty ? text(info.pbi_comm) : long)
+    }
+
+    /// The programs with a window someone can see or an icon in the Dock.
+    /// This app always counts, so it's never listed under what started it.
+    static func windowed() -> Set<Int32> {
+        var out: Set<Int32> = [getpid()]
+        for a in NSWorkspace.shared.runningApplications where a.activationPolicy == .regular { out.insert(a.processIdentifier) }
+        let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+        for w in list {
+            // Layer 0 is ordinary windows; the menu bar and the like are higher.
+            guard (w[kCGWindowLayer as String] as? NSNumber)?.intValue == 0,
+                  let pid = (w[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value else { continue }
+            out.insert(pid)
+        }
+        return out
+    }
+
+    /// A process's arguments; none for other users' processes.
+    static func arguments(_ pid: pid_t) -> [String] {
+        var limit: Int32 = 0
+        var size = MemoryLayout<Int32>.size
+        guard sysctlbyname("kern.argmax", &limit, &size, nil, 0) == 0, limit > 0, limit <= 4 << 20 else { return [] }
+        var mib: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
+        var buf = [UInt8](repeating: 0, count: Int(limit))
+        size = buf.count
+        guard sysctl(&mib, 3, &buf, &size, nil, 0) == 0 else { return [] }
+        return ProgramName.arguments(Array(buf.prefix(min(size, buf.count))))
+    }
+
+    /// Every process now. `paths` also reads each executable's path, its
+    /// app's bundle id and who started it (the Memory screen groups by
+    /// them). The second value
     /// counts processes macOS gives no numbers for.
     static func read(paths: Bool) -> (procs: [ProcInfo], hidden: Int) {
         var out: [ProcInfo] = []
@@ -102,8 +158,20 @@ enum ProcReader {
                 p.path = path(pid)
                 p.bundleID = p.path.flatMap(bundleID)
                 p.code = p.path.flatMap { ProcessOrigin.needsCheck($0) ? CodeReader.shared.facts($0, start: p.start) : nil }
+                if ProgramName.isRuntime(n) {
+                    let id = ProcID(pid: pid, start: p.start)
+                    let known = runs[id] ?? ProgramName.of(n, arguments: arguments(pid))
+                    runs[id] = .some(known)
+                    p.runs = known
+                }
             }
             out.append(p)
+        }
+        if paths {
+            let live = Set(out.map { ProcID(pid: $0.pid, start: $0.start) })
+            runs = runs.filter { live.contains($0.key) }
+            noteStarters(windows: true)
+            starters.fill(&out)
         }
         return (out, hidden)
     }

@@ -449,13 +449,16 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
     /// Where a program is and who signed it, for the pointer resting on it.
     private func tip(_ pid: Int32) -> String? {
         guard let path = ProcReader.path(pid) else { return nil }
+        let start = ProcReader.bsd(pid)?.start ?? 0
         var by: String?
         if path.hasPrefix("/System/") || (path.hasPrefix("/usr/") && !path.hasPrefix("/usr/local/")) {
             by = "Part of macOS"
-        } else if let facts = CodeReader.shared.facts(path, start: ProcReader.bsd(pid)?.start ?? 0) {
+        } else if let facts = CodeReader.shared.facts(path, start: start) {
             if facts.apple == true { by = "Signed by Apple" } else if let team = facts.team { by = "Signed by developer team \(team)" }
         }
-        return by.map { "\($0)\n\(path)" } ?? path
+        var lines = [by, path].compactMap { $0 }
+        if let s = ProcReader.starters.startedBy(ProcID(pid: pid, start: start)) { lines.append("Started by: \(s)") }
+        return lines.joined(separator: "\n")
     }
 
     func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
@@ -478,7 +481,7 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
             switch col {
             case "name":
                 return cell(outlineView, col, g.count > 1 ? "\(g.name) (\(g.count))" : g.name, bold: g.count > 1,
-                            tip: g.count == 1 ? tip(g.members[0].pid) : nil)
+                            tip: g.count == 1 ? tip(g.members[0].pid) : nil, note: g.start?.text)
             case "user":
                 let users = Set(g.members.compactMap(\.uid))
                 return cell(outlineView, col, users.count > 1 ? "Several" : ProcReader.userName(users.first), muted: true)
@@ -490,7 +493,7 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
         }
         guard let p = i.proc else { return nil }
         switch col {
-        case "name": return cell(outlineView, col, p.name, tip: tip(p.pid))
+        case "name": return cell(outlineView, col, p.title, tip: tip(p.pid))
         case "user": return cell(outlineView, col, ProcReader.userName(p.uid), muted: true)
         case "pid": return cell(outlineView, col, String(p.pid), right: true, muted: true)
         default: return cell(outlineView, col, p.mem.map(Format.bytes) ?? "No number", right: true, muted: p.mem == nil)
@@ -508,7 +511,8 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
     func tableViewSelectionDidChange(_ notification: Notification) { updateButtons() }
     func outlineViewSelectionDidChange(_ notification: Notification) { updateButtons() }
 
-    private func cell(_ tv: NSTableView, _ id: String, _ text: String, right: Bool = false, muted: Bool = false, bold: Bool = false, tip: String? = nil) -> NSView {
+    private func cell(_ tv: NSTableView, _ id: String, _ text: String, right: Bool = false, muted: Bool = false, bold: Bool = false, tip: String? = nil,
+                      note: String? = nil) -> NSView {
         let ident = NSUserInterfaceItemIdentifier("cell." + id)
         let c: NSTableCellView
         if let reused = tv.makeView(withIdentifier: ident, owner: nil) as? NSTableCellView {
@@ -533,6 +537,17 @@ final class ProcessPane: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
         c.textField?.textColor = muted ? Mock.muted : Mock.text
         c.textField?.font = right ? .monospacedDigitSystemFont(ofSize: 13, weight: bold ? .semibold : .regular)
             : .systemFont(ofSize: 13, weight: bold ? .semibold : .regular)
+        if let note, let f = c.textField?.font {
+            // Who started it, small and grey after the name.
+            let s = NSMutableAttributedString(string: text, attributes: [.font: f, .foregroundColor: Mock.text])
+            s.append(NSAttributedString(string: "   " + note, attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: Mock.muted]))
+            let style = NSMutableParagraphStyle()
+            style.lineBreakMode = .byTruncatingTail
+            s.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: s.length))
+            c.textField?.attributedStringValue = s
+            // A tip with the full path already says what started it.
+            c.toolTip = tip ?? note
+        }
         return c
     }
 

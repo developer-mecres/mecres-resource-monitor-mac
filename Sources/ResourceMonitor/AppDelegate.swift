@@ -303,6 +303,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         usage.cpu(s.cpuPercent)
         usage.net(down: s.netDownBps, up: s.netUpBps)
         let due = usage.due(s.at)
+        ProcReader.noteStarters(windows: due)
         let samples = cfg.storageSpike || due ? io.read() : []
         let swap = IoReader.swapBytes()
         if cfg.storageSpike {

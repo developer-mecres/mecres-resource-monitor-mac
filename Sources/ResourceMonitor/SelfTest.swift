@@ -63,6 +63,8 @@ enum SelfTest {
         _ = ProcReader.windows(of: [me])
         check(true, "window list read")
 
+        starterTest()
+
         // The same process, as the Activity graphs read it.
         let io = IoReader().read().first { $0.pid == me }
         let cpuNow = ProcReader.read(paths: false).procs.first { $0.pid == me }?.cpuSecs ?? -10
@@ -158,6 +160,28 @@ enum SelfTest {
         p.arguments = args
         do { try p.run() } catch { return nil }
         return p
+    }
+
+    /// A shell starts a program in the background and ends: the program is
+    /// still known as ours.
+    private static func starterTest() {
+        let me = getpid()
+        check(ProcReader.arguments(me).first?.contains("ResourceMonitor") == true, "own arguments read")
+        check(ProcReader.windowed().contains(me), "this app always has a row of its own")
+        guard let sh = spawn(["-c", "/bin/sleep 31 & /bin/sleep 1"]) else { return check(false, "start a test shell") }
+        _ = eventually(1) { ProcReader.read(paths: false).procs.contains { $0.ppid == sh.processIdentifier } }
+        ProcReader.noteStarters(windows: false)
+        sh.waitUntilExit()
+        let t = Date()
+        let left = ProcReader.read(paths: true).procs.filter { $0.name == "sleep" && ProcReader.arguments($0.pid).last == "31" }
+        let took = Date().timeIntervalSince(t)
+        check(left.count == 1 && left[0].ppid == 1, "the shell's program goes on without it")
+        check(left.first?.starter?.pid == me && left.first?.closedStarter != nil, "its starter is remembered after it closed")
+        check(took < 3, "a full reading takes \(Int(took * 1000)) ms")
+        let n = Date()
+        for _ in 0..<20 { ProcReader.noteStarters(windows: false) }
+        check(Date().timeIntervalSince(n) < 1, "noting starters takes \(String(format: "%.1f", Date().timeIntervalSince(n) * 50)) ms")
+        for p in left { kill(p.pid, SIGKILL) }
     }
 
     private static func killTest() {

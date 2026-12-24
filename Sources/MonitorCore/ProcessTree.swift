@@ -6,7 +6,9 @@
 // browser's dozens of helpers are one "Google Chrome" row; everything macOS
 // runs itself is one "Mac operating system" row; a vendor's background
 // service (TeamViewer, LogMeIn and the like keep one running as root) joins
-// that vendor's app. What counts as macOS is in ProcessOrigin.swift. CPU
+// that vendor's app. A background program (one with no window) goes under
+// the app that started it, even when what started it has closed since
+// (Starters.swift). What counts as macOS is in ProcessOrigin.swift. CPU
 // screen: every process on its own row.
 //
 // Process names and paths stay on screen. They are never logged or sent.
@@ -31,6 +33,22 @@ public struct ProcInfo: Equatable, Sendable {
     public var code: CodeFacts?
     /// The user the process runs as.
     public var uid: UInt32?
+    /// It has, or had, a window of its own: an app someone uses, not a
+    /// background program.
+    public var windowed = false
+    /// The nearest program it comes from that still runs, when `Starters`
+    /// remembers it.
+    public var starter: ProcID?
+    /// The name of what started it, when that has closed.
+    public var closedStarter: String?
+    /// launchd was its parent when it was first seen: macOS started it, or
+    /// what did had closed already.
+    public var starterUnknown = false
+    /// What a java, node or python runs: "Gradle".
+    public var runs: String?
+
+    /// "java (Gradle)".
+    public var title: String { runs.map { "\(name) (\($0))" } ?? name }
 
     public init(pid: Int32, ppid: Int32, name: String, path: String? = nil, bundleID: String? = nil, start: UInt64 = 0,
                 cpuSecs: Double? = nil, mem: UInt64? = nil, code: CodeFacts? = nil,
@@ -60,6 +78,24 @@ public struct ProcIdentity: Hashable, Sendable {
     public init(pid: Int32, name: String, start: UInt64) { self.pid = pid; self.name = name; self.start = start }
 }
 
+/// Where an app came from, when that's worth telling.
+public enum ProcStart: Equatable, Sendable {
+    /// Another app, by its row's name.
+    case by(String)
+    /// Something that has closed.
+    case closed(String)
+    /// macOS doesn't tell these two apart.
+    case unknown
+
+    public var text: String {
+        switch self {
+        case .by(let app): return "started by \(app)"
+        case .closed(let name): return "started by \(name), now closed"
+        case .unknown: return "started by macOS or a program that has closed"
+        }
+    }
+}
+
 public enum GroupKind: String, Sendable { case app, system, vendor, web, other }
 
 public struct ProcGroup: Equatable, Sendable {
@@ -72,6 +108,10 @@ public struct ProcGroup: Equatable, Sendable {
     public var mem: UInt64
     /// Members with no memory number (other users' processes).
     public var unreadable: Int
+    /// Other programs that this app started.
+    public var joined: Set<Int32> = []
+    /// Where the app came from. Nil when macOS or the user started it.
+    public var start: ProcStart?
     public var count: Int { members.count }
     public var pids: [Int32] { members.map(\.pid) }
 }
@@ -222,6 +262,29 @@ public enum ProcessGroups {
         let system = Target(key: "system", name: systemName, kind: .system)
         var memo: [Int32: Target] = [:]
 
+        var byID: [ProcID: ProcInfo] = [:]
+        for p in byPid.values where p.start > 0 { byID[ProcID(pid: p.pid, start: p.start)] = p }
+        /// What started a process; where that has closed, the nearest
+        /// program before it that still runs. Never launchd.
+        func up(_ p: ProcInfo) -> ProcInfo? {
+            if p.ppid > 1, p.ppid != p.pid, let q = byPid[p.ppid] { return q }
+            guard let s = p.starter, s.pid > 1, s.pid != p.pid else { return nil }
+            return byID[s]
+        }
+        /// The app a process is part of by its own file.
+        func appKey(_ p: ProcInfo) -> String? {
+            if case let .group(key, _, .app, _, _)? = direct[p.pid] { return key }
+            return nil
+        }
+        // An app with a window keeps the parts of it that lead to that window.
+        var stays = Set(byPid.values.filter(\.windowed).map(\.pid))
+        for p in byPid.values where p.windowed {
+            guard let key = appKey(p) else { continue }
+            var cur = p
+            while let q = up(cur), appKey(q) == key, stays.insert(q.pid).inserted { cur = q }
+        }
+        var joined = Set<Int32>()
+
         func own(_ p: ProcInfo) -> Target? {
             switch direct[p.pid] ?? .unknown {
             case let .group(key, name, kind, tokens, prefix):
@@ -240,20 +303,33 @@ public enum ProcessGroups {
         // A process with no readable path, one outside any app (node,
         // python) or a macOS command line tool (zsh) joins the nearest
         // ancestor that is in an app, so a program started from Terminal or
-        // VS Code counts as theirs.
+        // VS Code counts as theirs. So does an app's own process, when
+        // neither it nor the rest of its app around it has a window. With a
+        // window a program keeps its row.
         func resolve(_ p: ProcInfo, depth: Int) -> Target {
             if let t = memo[p.pid] { return t }
-            if let t = own(p) {
+            let mine = own(p)
+            if let t = mine, t.kind != .app || appKey(p) == nil || stays.contains(p.pid) {
                 memo[p.pid] = t
                 return t
             }
+            let alone = direct[p.pid] == .other && p.windowed
             var cur = p
             var seen: Set<Int32> = [p.pid]
             var found: Target?
-            while depth < 64, cur.ppid > 1, let parent = byPid[cur.ppid], seen.insert(parent.pid).inserted {
+            while !alone, depth < 64, let parent = up(cur), seen.insert(parent.pid).inserted {
+                // Still inside the same app: go on to what started that.
+                if let key = appKey(p), appKey(parent) == key {
+                    if stays.contains(parent.pid) { break }
+                    cur = parent
+                    continue
+                }
+                // What macOS runs for itself starts no app's helpers.
+                if mine != nil, direct[parent.pid] == .system { break }
                 switch direct[parent.pid] ?? .unknown {
                 case .group:
-                    if let t = own(parent), t.kind != .system { found = t }
+                    let t = appKey(parent) == nil ? own(parent) : resolve(parent, depth: depth + 1)
+                    if let t, t.kind != .system { found = t }
                 case .other:
                     found = resolve(parent, depth: depth + 1)
                 case .system, .unknown, .tool:
@@ -265,6 +341,9 @@ public enum ProcessGroups {
             let t: Target
             if let f = found, f.kind != .system {
                 t = f
+                if mine.map({ $0.key != f.key }) ?? (direct[p.pid] == .other) { joined.insert(p.pid) }
+            } else if let m = mine {
+                t = m
             } else if direct[p.pid] == .other, let app = appOf(team: p.code?.team) {
                 t = Target(key: app, name: appNames[app] ?? p.name, kind: .app)
             } else if direct[p.pid] == .other, let v = p.code?.team.flatMap({ teamVendors[$0] }) {
@@ -285,7 +364,39 @@ public enum ProcessGroups {
             var g = groups[t.key] ?? ProcGroup(key: t.key, name: t.name, kind: t.kind, members: [], mem: 0, unreadable: 0)
             g.members.append(p)
             if let m = p.mem { g.mem &+= m } else { g.unreadable += 1 }
+            if joined.contains(p.pid) { g.joined.insert(p.pid) }
             groups[t.key] = g
+        }
+
+        /// Where a process in an app's row came from. `inside`: the app
+        /// started it itself, so it says nothing about the app.
+        func startOf(_ p: ProcInfo, _ key: String) -> (inside: Bool, start: ProcStart?) {
+            var cur = p
+            var seen: Set<Int32> = [p.pid]
+            while true {
+                let next = up(cur).flatMap { seen.insert($0.pid).inserted ? $0 : nil }
+                guard let q = next, direct[q.pid] != .system else {
+                    // Starting itself again is nothing to tell.
+                    if let n = cur.closedStarter { return (false, n == p.name ? nil : ProcStart.closed(n)) }
+                    // An app is macOS's to start; a loose program may not be.
+                    let loose = next == nil && cur.starterUnknown && direct[p.pid] == .other
+                    return (false, loose ? ProcStart.unknown : nil)
+                }
+                let t = resolve(q, depth: 0)
+                if t.key == key { return (true, nil) }
+                if t.kind != .system { return (false, ProcStart.by(t.name)) }
+                cur = q
+            }
+        }
+        for (key, g) in groups where g.kind == .app || g.kind == .other {
+            let from = g.members.map { startOf($0, key) }.filter { !$0.inside }.map(\.start)
+            // Told only when it's true of the whole row.
+            if let first = from.first, from.allSatisfy({ $0 == first }) { groups[key]?.start = first }
+            // Loose programs with one name share a row.
+            if g.kind == .other, let runs = g.members.first?.runs,
+               g.members.allSatisfy({ $0.runs == runs || g.joined.contains($0.pid) }), let one = g.members.first(where: { !g.joined.contains($0.pid) }) {
+                groups[key]?.name = one.title
+            }
         }
         func memOrder(_ a: ProcInfo, _ b: ProcInfo) -> Bool {
             switch (a.mem, b.mem) {
@@ -390,7 +501,13 @@ public struct KillPlan: Equatable, Sendable {
     public var action: KillAction
     /// Children before their parents, so a parent can't restart them.
     public var targets: [ProcIdentity]
-    public init(action: KillAction, targets: [ProcIdentity]) { self.action = action; self.targets = targets }
+    /// Of those, the other programs that the picked app started.
+    public var background: [String] = []
+    public init(action: KillAction, targets: [ProcIdentity], background: [String] = []) {
+        self.action = action
+        self.targets = targets
+        self.background = background
+    }
 }
 
 public struct WindowInfo: Equatable, Sendable {
@@ -461,12 +578,20 @@ public enum KillPlanner {
     /// own helpers and can still offer to save.
     public static func plan(_ action: KillAction, group: ProcGroup, procs: [ProcInfo], selfPID: Int32) -> Result<KillPlan, KillRefusal> {
         if group.kind == .system { return .failure(.system) }
+        func named(_ r: Result<KillPlan, KillRefusal>) -> Result<KillPlan, KillRefusal> {
+            r.map { plan in
+                var plan = plan
+                let ending = Set(plan.targets.map(\.pid)).intersection(group.joined)
+                plan.background = group.members.filter { ending.contains($0.pid) }.map(\.title)
+                return plan
+            }
+        }
         if action == .endTask {
             let inGroup = Set(group.pids)
             let tops = group.members.filter { !inGroup.contains($0.ppid) || $0.ppid == $0.pid }.map(\.pid)
-            return plan(.endTask, pids: tops.isEmpty ? group.pids : tops, procs: procs, selfPID: selfPID)
+            return named(plan(.endTask, pids: tops.isEmpty ? group.pids : tops, procs: procs, selfPID: selfPID))
         }
-        return plan(.killTree, pids: group.pids, procs: procs, selfPID: selfPID)
+        return named(plan(.killTree, pids: group.pids, procs: procs, selfPID: selfPID))
     }
 
     public static func message(_ r: KillRefusal) -> String {
@@ -518,6 +643,16 @@ public enum KillPlanner {
         let n = plan.targets.count
         let title = plan.action == .endTask ? (n == 1 ? "End this task?" : "End these \(n) tasks?")
             : (n == 1 ? "Kill this process?" : "Kill these \(n) processes?")
-        return (title, lead + "\n\n" + shown.joined(separator: "\n"))
+        var body = lead + "\n\n" + shown.joined(separator: "\n")
+        var also: [(name: String, count: Int)] = []
+        for n in plan.background {
+            if let i = also.firstIndex(where: { $0.name == n }) { also[i].count += 1 } else { also.append((n, 1)) }
+        }
+        if !also.isEmpty {
+            var more = also.prefix(maxLines).map { $0.count > 1 ? "\($0.name), \($0.count) processes" : $0.name }
+            if also.count > maxLines { more.append("and \(also.count - maxLines) more") }
+            body += "\n\nThis also ends the programs it started:\n" + more.joined(separator: "\n")
+        }
+        return (title, body)
     }
 }
