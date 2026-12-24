@@ -49,5 +49,6 @@ Quitting waits at most a second for the folder watcher and two for the sender.
 
 ## No deadlocks
 
-No code holds two locks at once or calls out while holding one, and nothing
-waits on the main thread.
+No code calls out while holding a lock, and nothing waits on the main thread.
+The only lock taken while holding another is a pulse's own, which never leads to
+a third.

@@ -105,6 +105,7 @@ See "Edge cases not verified" at the end.
 | 66 | Stuck work | A drive that stopped answering held a queue forever: no more spike causes, folder sizes or signatures until the app was started again. A window that hung stayed hung, and quitting could wait forever for the folder watcher or the sender. | **Fixed**: every module has a pulse and is replaced when it hangs; the main thread is watched by a thread of its own; quitting has a limit (docs/WATCHDOG.md). |
 | 67 | Reports | Every copy counted as a real user: our own Macs, and each run of GitHub's CI, which builds with the real keys and starts the app. Files that couldn't be saved, keychain errors and exceptions AppKit catches were not reported. | **Fixed**: `environment` and `$internal_or_test_user` on everything sent; `Report.failed` for what was ignored, once per kind and run. The sender is tested whole, and in CI against the real servers with events marked `test`. |
 | 68 | Efficiency | Each new address in the network list held a thread of its own while its name was looked up. | **Fixed**: four at a time. |
+| 69 | Modularity | Four files held several parts each. | **Fixed**: the menu rows, the drawn screens, the folder scanner and ending processes have files of their own. `AppDelegate.swift` is still about 1,000 lines. |
 
 ## 21 Dec changes: how they were checked
 
