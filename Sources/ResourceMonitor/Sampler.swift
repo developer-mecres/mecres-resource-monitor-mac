@@ -140,4 +140,21 @@ final class Sampler {
         }
         return out
     }
+
+    /// Whether the volume is on a disk (see `Volume.isOnDisk`). Reads what
+    /// the system already knows, without waiting for the volume.
+    static func hasDisk(_ path: String) -> Bool {
+        var mounts: UnsafeMutablePointer<statfs>?
+        let n = getmntinfo(&mounts, MNT_NOWAIT) // The list belongs to the system.
+        guard n > 0, let mounts else { return true }
+        for i in 0..<Int(n) {
+            var m = mounts[i]
+            let on = withUnsafeBytes(of: &m.f_mntonname) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+            if on == path {
+                let from = withUnsafeBytes(of: &m.f_mntfromname) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+                return Volume.isOnDisk(device: from)
+            }
+        }
+        return true
+    }
 }
