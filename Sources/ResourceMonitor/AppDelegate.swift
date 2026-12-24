@@ -20,7 +20,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     private var alerts = AlertEngine()
     private var spikes = SpikeDetector()
     private let io = IoReader()
+    /// Recent storage spikes by alert, so later findings and further spikes
+    /// go into the alert they belong to.
+    private var episodes: [Episode] = []
+    private static let maxEpisodes = 16
+    /// A storage spike's notification, waiting a moment for its cause: the
+    /// alert, how many others came with it and when to stop waiting.
+    private var spikeNote: (entry: UInt64, more: Int, until: UInt64)?
     private var last: Snapshot?
+    /// What each app used over the last week, for the Activity graphs.
+    private var usage = UsageHistory()
+    private var usageSaved: UInt64 = 0
+    /// Saving it failed; said once per run.
+    private var usageUnsaved = false
+    /// Which app has which colour in those graphs.
+    private var colors = LayerColors()
+    /// It is written to disk this often, and when the app quits.
+    private static let usageSaveSecs: UInt64 = 3600
     /// Every volume found, turned-off ones included, for the Settings list.
     private(set) var allVolumes: [Volume] = []
     private let hoverCard = HoverCard()
@@ -96,6 +112,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
 
         entries = Store.loadActivity(now: nowSecs())
         nextID = ActivityLog.nextID(entries)
+        let (history, damaged) = Store.loadUsage(now: nowSecs())
+        usage = history
+        usageSaved = nowSecs()
+        if damaged { telemetry.log("warn", "The usage history was damaged and starts again") }
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusItem.button?.font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
@@ -205,6 +225,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
 
     func applicationWillTerminate(_ note: Notification) {
         watcher?.stop()
+        saveUsage()
         FeedbackWindow.closeForQuit() // An unsent rating still goes.
         telemetry.track("session_ended")
         telemetry.flush(timeout: 2) // Waits at most 2 seconds.
@@ -234,21 +255,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         if listChanged { main?.sync() }
         readSensors(&s)
         var fired = alerts.evaluate(s, cfg)
+        // Every process's totals: on each tick while spike alerts are on (to
+        // name the app that most likely caused one), else every ten seconds.
+        usage.cpu(s.cpuPercent)
+        let due = usage.due(s.at)
+        let samples = cfg.storageSpike || due ? io.read() : []
+        let swap = IoReader.swapBytes()
         if cfg.storageSpike {
-            // Write totals, to name the app that most likely caused a spike.
-            // Skipped while spike alerts are off, so they cost nothing then.
-            spikes.recordWrites(at: s.at, io.read(), cfg)
+            spikes.recordWrites(at: s.at, samples, cfg)
+            spikes.recordSwap(at: s.at, ["/": swap], cfg)
         }
-        let spikeHits = spikes.check(s, cfg)
-        let appLine = spikeHits.last?.1.appLine
-        fired += spikeHits.map { $0.0 }
+        let newMinute = due && recordUsage(s, samples, swap: swap)
+        var infos: [SpikeInfo] = []
+        for (alert, info) in spikes.check(s, cfg) {
+            // It goes on from an alert already in the list: no new one.
+            if info.continues, spikeGoesOn(info, now: s.at) { continue }
+            fired.append(alert)
+            infos.append(info)
+        }
         // A disk that stays full alerts once a day, not at every login.
         fired.removeAll { ActivityLog.isRepeat(entries, $0) }
         if !fired.isEmpty {
             var lastID: UInt64?
+            var why: String?
             for a in fired {
-                let e = Entry(id: nextID, alert: a)
+                var e = Entry(id: nextID, alert: a)
+                why = nil
+                // Memory and CPU alerts name the app behind them.
+                let memory = a.kind.filter == ChartMetric.memory.filter
+                if memory || a.kind.filter == ChartMetric.cpu.filter, let c = usage.cause(memory: memory, cores: AppDelegate.cores) {
+                    e.details.insert(c, at: 0)
+                    why = "\(c.label): \(c.value)."
+                }
                 nextID += 1
+                if a.kind == .storageSpike, let i = infos.firstIndex(where: { $0.label == a.drive }) {
+                    episodes.append(Episode(entry: e.id, infos.remove(at: i)))
+                    if episodes.count > AppDelegate.maxEpisodes { episodes.removeFirst() }
+                }
                 telemetry.track("alert_shown", ["kind": .text(a.kind.rawValue)])
                 Store.append(e)
                 appended += 1
@@ -263,12 +306,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
             }
             if shouldNotify(cfg, now: s.at, pausedUntil: pausedUntil), let newest = fired.last {
                 let more = fired.count - 1
-                // The newest alert is a storage spike: say which app did it.
-                let who = newest.kind == .storageSpike ? (appLine.map { "\($0) " } ?? "") : ""
-                notifier.post(title: newest.title, body: more > 0 ? "\(who)And \(more) more. Click to see details." : "\(who)Click to see details.", entryID: lastID)
+                if newest.kind == .storageSpike, let id = lastID {
+                    noteSpike(id, more: more, now: s.at) // Its cause is known within seconds.
+                } else {
+                    notifier.post(title: newest.title, body: AppDelegate.noteText(why, more: more), entryID: lastID)
+                }
             }
             main?.activity.show(entries)
         }
+        settleSpikes()
+        if newMinute, let w = main, w.window.isVisible { w.activity.refreshGraph() }
+        if let n = spikeNote, s.at >= n.until { showSpikeNote(n.entry) }
         hist.append(HistPoint(cpu: s.cpuPercent, mem: s.memPercent, down: s.netDownBps, up: s.netUpBps, gpu: s.gpuPercent, temp: s.tempC))
         if hist.count > AppDelegate.historyLength { hist.removeFirst(hist.count - AppDelegate.historyLength) }
         last = s
@@ -277,6 +325,122 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         updateReadout()
         main?.tick() // The Memory and CPU lists, only while showing.
         DiskPreloader.shared.tick(cpu: s.cpuPercent, volumes: s.volumes) { hasFullDiskAccess }
+    }
+
+    // MARK: What each app used
+
+    private static var cores: Int { ProcessInfo.processInfo.activeProcessorCount }
+
+    /// Adds what each app used to the history. True when the graphs have
+    /// something new to show.
+    private func recordUsage(_ s: Snapshot, _ samples: [IoSample], swap: UInt64) -> Bool {
+        let drives = s.volumes.map { DriveNow(id: $0.id, free: $0.free, swap: $0.id == "/" ? swap : 0) }
+        let procs = samples.map {
+            UsageReading(pid: $0.pid, start: $0.start, name: $0.name, cpuSecs: $0.cpuSecs, mem: $0.memory, written: $0.written)
+        }
+        let new = usage.record(at: s.at, memUsed: s.memUsed, cores: AppDelegate.cores, drives: drives, procs: procs)
+        // A clock set back counts too, or it would wait until that time.
+        if s.at < usageSaved || s.at - usageSaved >= AppDelegate.usageSaveSecs {
+            usageSaved = s.at
+            saveUsage()
+        }
+        return new
+    }
+
+    private func saveUsage() {
+        guard !Store.save(&usage), !usageUnsaved else { return }
+        usageUnsaved = true
+        telemetry.log("warn", "The usage history can't be saved")
+    }
+
+    /// The Activity graph for a tab and range. `label` is the picked drive's
+    /// name; nil shows the drive that lost the most space.
+    private func activityGraph(_ metric: ChartMetric, _ range: ChartRange, _ label: String?) -> ActivityGraph {
+        let now = nowSecs()
+        let id: String
+        if let label {
+            id = allVolumes.first { $0.label == label }?.id ?? ""
+        } else {
+            id = UsageChart.busiestDrive(usage, range, now: now) ?? "/"
+        }
+        let name = allVolumes.first { $0.id == id }?.label ?? label ?? id
+        var c = UsageChart.make(usage, colors: &colors, metric, range, drive: id, label: name, now: now)
+        c?.mark(ActivityLog.filter(entries, metric.filter, drive: name))
+        return ActivityGraph(chart: c, memTotal: last?.memTotal ?? 0, cpuLimit: cfg.cpuAlert ? cfg.cpuLimit : nil)
+    }
+
+    // MARK: Storage spikes
+
+    /// The text under a notification's title.
+    private static func noteText(_ why: String?, more: Int) -> String {
+        let why = why.map { "\($0) " } ?? ""
+        return more > 0 ? "\(why)And \(more) more. Click to see details." : "\(why)Click to see details."
+    }
+
+    /// Adds a spike to the alert it goes on from. False when that alert is
+    /// gone from the list.
+    private func spikeGoesOn(_ info: SpikeInfo, now: UInt64) -> Bool {
+        guard let i = episodes.lastIndex(where: { $0.volume == info.volume }) else { return false }
+        let id = episodes[i].entry
+        guard entries.contains(where: { $0.id == id }) else { return false }
+        let again = episodes[i].add(info)
+        saveEpisode(i)
+        if again, shouldNotify(cfg, now: now, pausedUntil: pausedUntil) { noteSpike(id, more: 0, now: now) }
+        return true
+    }
+
+    /// Writes what is known now into the alert's entry.
+    private func saveEpisode(_ i: Int) {
+        let text = episodes[i].text()
+        let id = episodes[i].entry
+        guard let e = entries.firstIndex(where: { $0.id == id }),
+              entries[e].title != text.title || entries[e].details != text.details else { return }
+        entries[e].title = text.title
+        entries[e].details = text.details
+        entriesChanged()
+    }
+
+    private func entriesChanged() {
+        Store.rewriteActivity(entries)
+        appended = 0
+        main?.activity.show(entries)
+    }
+
+    /// Storage spikes whose late evidence is in: correct their alerts.
+    private func settleSpikes() {
+        for info in spikes.takeSettled() {
+            guard let i = episodes.firstIndex(where: { $0.has(info.id) }) else { continue }
+            let id = episodes[i].entry
+            if info.ignored, episodes[i].remove(info.id) {
+                episodes.remove(at: i)
+                entries.removeAll { $0.id == id }
+                if spikeNote?.entry == id { spikeNote = nil }
+                entriesChanged()
+                continue
+            }
+            if !info.ignored { episodes[i].settle(info) }
+            saveEpisode(i)
+            showSpikeNote(id)
+        }
+    }
+
+    /// Notifies about a storage spike once its cause is known, or after
+    /// waiting long enough. One already waiting for another alert goes first.
+    private func noteSpike(_ id: UInt64, more: Int, now: UInt64) {
+        if let n = spikeNote {
+            if n.entry == id { return }
+            showSpikeNote(n.entry)
+        }
+        spikeNote = (entry: id, more: more, until: now + WriterLimits.settleSecs * 2)
+    }
+
+    /// Shows the notification waiting for this alert, if there is one.
+    private func showSpikeNote(_ id: UInt64) {
+        guard let n = spikeNote, n.entry == id else { return }
+        spikeNote = nil
+        guard let e = entries.first(where: { $0.id == id }) else { return }
+        let why = episodes.first { $0.entry == id }?.line
+        notifier.post(title: e.title, body: AppDelegate.noteText(why, more: n.more), entryID: id)
     }
 
     // MARK: GPU and temperature
@@ -515,7 +679,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
 
     func openMain(_ page: Page, select: UInt64? = nil) {
         if page == .activity { telemetry.track("activity_opened") }
-        if main == nil { main = MainWindow(host: self) }
+        if main == nil {
+            let w = MainWindow(host: self)
+            w.activity.graph = { [weak self] m, r, d in self?.activityGraph(m, r, d) ?? ActivityGraph() }
+            w.activity.tabViewed = { [weak self] m in
+                self?.telemetry.track("screen_viewed", ["screen": .text("activity_\(m)")])
+            }
+            main = w
+        }
         guard let w = main else { return }
         w.sync()
         w.activity.show(entries, select: select)

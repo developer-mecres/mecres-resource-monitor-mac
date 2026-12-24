@@ -5,6 +5,16 @@
 // keep each process's running write total (see Writers.swift) and name the
 // app that wrote the most during the window as "likely". If no app wrote
 // enough, the alert names the folder only.
+//
+// macOS makes swap files on its own when memory runs short. No app writes
+// them, so their size is watched too (`recordSwap`), and the app whose memory
+// grew most in that time is named as the likely reason.
+//
+// The alert goes out at once with what is known, but the evidence can come in
+// later than the drop. So each spike stays open for `settleSecs`, takes in
+// what the volume loses meanwhile, and is then looked at again: see
+// `takeSettled`. Spikes that follow each other are marked `continues` and
+// share one alert (see Episode.swift).
 
 public struct Growth: Equatable, Sendable {
     public var at: UInt64
@@ -23,8 +33,27 @@ public struct Growth: Equatable, Sendable {
     }
 }
 
+/// How much the swap files grew, and the app behind it.
+public struct SwapGrowth: Equatable, Sendable {
+    public var bytes: UInt64
+    /// The app whose memory grew most meanwhile.
+    public var by: MemoryGrowth?
+}
+
 public struct SpikeInfo: Equatable, Sendable {
+    /// Tells spikes apart; the settled answer has the same one.
+    public var id: UInt64
     public var volume: String
+    /// "Macintosh HD"
+    public var label: String
+    /// The time looked at.
+    public var from: UInt64
+    public var at: UInt64
+    /// It goes on from the last spike on this volume.
+    public var continues = false
+    /// Settled only: it was in a folder the user ignores.
+    public var ignored = false
+    public var swap: SwapGrowth?
     public var folder: String?
     public var grew: UInt64
     public var windowSecs: Int
@@ -49,15 +78,37 @@ public enum SpikeLimits {
     /// alert. Cloud drives fill and empty their cache in waves, and each
     /// wave looked like a new spike (found on Arif's Windows laptop, 20 Dec).
     public static let repeatSecs: UInt64 = 10 * 60
+    /// A spike this soon after the last one on the same volume belongs to
+    /// it, unless the space had come back in between.
+    public static let mergeSecs: UInt64 = 30 * 60
+    /// A volume that never stops losing space gets a new alert after this.
+    public static let episodeSecs: UInt64 = 2 * 3600
+    /// The swap files are mentioned from this share of the lost space.
+    public static let swapShare = 0.10
 }
 
 public struct SpikeDetector {
     private var free: [String: [(at: UInt64, free: UInt64)]] = [:]
     private var growth: [Growth] = []
     private(set) var writes = WriteTracker()
+    /// Swap file bytes per volume, oldest first; only changes are kept.
+    private var swaps: [(at: UInt64, bytes: [String: UInt64])] = []
     private var lastAt: UInt64?
-    /// Per volume: when it last alerted and its free space then.
-    private var alerted: [String: (at: UInt64, free: UInt64)] = [:]
+    /// Per volume: when it last alerted, its free space then, and when the
+    /// first spike of that alert was.
+    private var alerted: [String: (at: UInt64, free: UInt64, first: UInt64)] = [:]
+    /// Spikes waiting for late evidence, per volume.
+    private var pending: [String: Pending] = [:]
+    private var settled: [SpikeInfo] = []
+    private var nextID: UInt64 = 0
+
+    private struct Pending {
+        var info: SpikeInfo
+        /// Free space before the drop, and the least seen since.
+        var start: UInt64
+        var low: UInt64
+        var due: UInt64
+    }
 
     public init() {}
 
@@ -74,6 +125,41 @@ public struct SpikeDetector {
         writes.record(at: at, samples, windowSecs: UInt64(max(cfg.spikeWindowSecs, 1)))
     }
 
+    /// The size of the swap files on each volume. Call it like `recordWrites`.
+    public mutating func recordSwap(at: UInt64, _ bytes: [String: UInt64], _ cfg: Settings) {
+        if let last = swaps.last, at < last.at { swaps.removeAll() } // Clock went backwards.
+        if swaps.last?.bytes != bytes { swaps.append((at: at, bytes: bytes)) }
+        let from = sub(at, UInt64(max(cfg.spikeWindowSecs, 1)) + WriterLimits.settleSecs)
+        while swaps.count >= 2, swaps[1].at <= from { swaps.removeFirst() }
+    }
+
+    /// How much a volume's swap files grew since `from`, if that is a fair
+    /// share of `drop`.
+    private func swapGrew(_ volume: String, from: UInt64, drop: UInt64) -> SwapGrowth? {
+        guard let now = swaps.last?.bytes[volume] else { return nil }
+        let base = swaps[swaps.lastIndex { $0.at <= from } ?? 0].bytes[volume] ?? 0
+        let bytes = min(sub(now, base), drop)
+        guard Double(bytes) >= max(Double(drop) * SpikeLimits.swapShare, 1) else { return nil }
+        return SwapGrowth(bytes: bytes, by: writes.memoryGrew(from: from, swap: bytes))
+    }
+
+    /// Fills in what is known now about a spike.
+    private func explain(_ info: inout SpikeInfo) {
+        let volume = info.volume, from = info.from
+        let (folder, app) = attribute(growth.filter { $0.volume == volume && $0.at >= from }, info.grew)
+        info.folder = folder
+        info.app = app
+        info.likely = app == nil ? writes.likely(from: from, drop: info.grew) : nil
+        info.swap = swapGrew(volume, from: from, drop: info.grew)
+    }
+
+    /// Spikes whose late evidence is in, looked at again. Call after `check`.
+    public mutating func takeSettled() -> [SpikeInfo] {
+        defer { settled.removeAll() }
+        return settled
+    }
+
+    /// Feed a snapshot; returns the spikes that fire now.
     public mutating func check(_ s: Snapshot, _ cfg: Settings) -> [(Alert, SpikeInfo)] {
         let now = s.at
         let window = UInt64(max(cfg.spikeWindowSecs, 1))
@@ -82,17 +168,45 @@ public struct SpikeDetector {
             growth.removeAll()
             alerted.removeAll()
             writes.clear()
+            swaps.removeAll()
+            pending.removeAll()
         }
         lastAt = now
         let keepFrom = sub(now, window)
-        growth.removeAll { $0.at < keepFrom }
+        let needed = pending.values.reduce(keepFrom) { min($0, $1.info.from) }
+        growth.removeAll { $0.at < needed }
         let live = Set(s.volumes.map(\.id))
         free = free.filter { live.contains($0.key) }
-        alerted = alerted.filter { live.contains($0.key) && $0.value.at <= now && now - $0.value.at < SpikeLimits.repeatSecs }
+        alerted = alerted.filter { live.contains($0.key) && $0.value.at <= now && now - $0.value.at < SpikeLimits.mergeSecs }
+        pending = pending.filter { live.contains($0.key) && cfg.storageSpike }
 
         var out: [(Alert, SpikeInfo)] = []
         let limit = UInt64(cfg.spikeGB * 1024 * 1024 * 1024)
+        func ignored(_ folder: String?) -> Bool {
+            guard let f = folder else { return false }
+            return cfg.ignoredFolders.contains { PathUtil.isWithin(f, $0) }
+        }
         for v in s.volumes {
+            if var p = pending[v.id] {
+                // What it loses meanwhile is the same spike.
+                p.low = min(p.low, v.free)
+                if now < p.due {
+                    pending[v.id] = p
+                    continue
+                }
+                pending[v.id] = nil
+                p.info.grew = sub(p.start, p.low)
+                p.info.at = now
+                p.info.freeNow = v.free
+                explain(&p.info)
+                p.info.ignored = ignored(p.info.folder)
+                settled.append(p.info)
+                if let l = alerted[v.id] { alerted[v.id] = (at: now, free: p.low, first: l.first) }
+                // Fresh baseline so the same drop doesn't fire again.
+                free[v.id] = [(at: now, free: v.free)]
+                growth.removeAll { $0.volume == v.id }
+                continue
+            }
             var hist = free[v.id] ?? []
             hist.append((now, v.free))
             hist.removeAll { $0.at < keepFrom }
@@ -101,51 +215,40 @@ public struct SpikeDetector {
             let maxFree = hist.map(\.free).max() ?? v.free
             let drop = sub(maxFree, v.free)
             guard drop >= limit else { continue }
-            if let then = alerted[v.id], v.free &+ limit > then.free {
+            var last = alerted[v.id]
+            let soon = last.map { now - $0.at < SpikeLimits.repeatSecs } ?? false
+            if soon, let l = last, v.free &+ limit > l.free {
                 // A cache wave that comes back to where it was: not new.
-                hist = [(now, v.free)]
+                hist = [(at: now, free: v.free)]
                 continue
             }
-            let (folder, app) = attribute(growth.filter { $0.volume == v.id && $0.at >= keepFrom }, drop)
-            if let f = folder, cfg.ignoredFolders.contains(where: { PathUtil.isWithin(f, $0) }) {
-                hist = [(now, v.free)]
-                continue
-            }
-            let name = folder.map(PathUtil.lastSegment) ?? v.label
-            let likely = app == nil ? writes.likely(from: keepFrom, drop: drop) : nil
-            var details = [
-                Detail("Folder", folder ?? "Couldn't name the folder"),
-                Detail("Grew by", Format.bytes(drop)),
-                Detail("Window", Format.window(cfg.spikeWindowSecs)),
-            ]
-            details += SpikeDetector.writerDetails(app: app, likely: likely)
-            details.append(Detail("Volume", "\(v.label), \(Format.bytes(v.free)) free"))
-            if folder == nil {
-                details.append(Detail("Why", "The app can't see where this happened without Full Disk Access"))
-            }
-            let alert = Alert(kind: .storageSpike, at: now,
-                title: "\(name) grew by \(Format.bytes(drop)) in \(Format.window(cfg.spikeWindowSecs))", details: details,
-                drive: v.label)
-            out.append((alert, SpikeInfo(volume: v.id, folder: folder, grew: drop, windowSecs: cfg.spikeWindowSecs, app: app, likely: likely, freeNow: v.free)))
-            alerted[v.id] = (now, v.free)
-            // Fresh baseline so the same drop doesn't fire again.
-            hist = [(now, v.free)]
-            growth.removeAll { $0.volume == v.id }
+            // Space that came back since the last spike ends its alert.
+            if let l = last, sub(now, l.first) >= SpikeLimits.episodeSecs || !(soon || maxFree < l.free &+ limit) { last = nil }
+            let start = min(maxFree, last?.free ?? maxFree)
+            var info = SpikeInfo(id: nextID, volume: v.id, label: v.label,
+                                 // Nothing the last spike already claimed.
+                                 from: max(keepFrom, last?.at ?? 0), at: now, continues: last != nil,
+                                 grew: sub(start, v.free), windowSecs: cfg.spikeWindowSecs, freeNow: v.free)
+            hist = [(at: now, free: v.free)]
+            explain(&info)
+            if ignored(info.folder) { continue }
+            nextID += 1
+            let text = Episode(entry: 0, info).text()
+            out.append((Alert(kind: .storageSpike, at: now, title: text.title, details: text.details, drive: v.label), info))
+            alerted[v.id] = (at: now, free: v.free, first: last?.first ?? now)
+            pending[v.id] = Pending(info: info, start: start, low: v.free, due: now + WriterLimits.settleSecs)
         }
         // Two volumes can show the same folder: one alert for it.
         var seen = Set<String>()
-        return out.filter { seen.insert($0.0.title).inserted }
-    }
-
-    /// Detail rows naming the app: the exact one, the likely one, or neither.
-    static func writerDetails(app: String?, likely: LikelyWriter?) -> [Detail] {
-        if let a = app { return [Detail("Written by", a)] }
-        guard let l = likely else { return [Detail("Written by", "Unknown app")] }
-        let who = l.count > 1 ? "\(l.name) (\(l.count) processes)" : l.name
-        var v = [Detail("Likely written by", "\(who), wrote \(Format.bytes(l.written)) in this time")]
-        if let a = l.also { v.append(Detail("Also writing", "\(a.name), \(Format.bytes(a.written))")) }
-        v.append(Detail("How we know", "From how much each app wrote during this time. Naming the exact app needs Endpoint Security permission"))
-        return v
+        var unique: [(Alert, SpikeInfo)] = []
+        for hit in out {
+            if seen.insert(hit.0.title).inserted {
+                unique.append(hit)
+            } else {
+                pending[hit.1.volume] = nil
+            }
+        }
+        return unique
     }
 
     private func attribute(_ events: [Growth], _ drop: UInt64) -> (String?, String?) {

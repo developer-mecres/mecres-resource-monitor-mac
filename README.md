@@ -11,7 +11,9 @@ and warns you when a folder suddenly grows (for example 1 GB in 30 seconds).
 - Alerts for memory above 80%, CPU above 90% and storage above 90% (all on by
   default and adjustable), plus storage spike alerts (on), memory and CPU
   spike alerts (off by default). There are no network alerts.
-- An Activity window lists every alert; clicking a notification opens it.
+- An Activity screen shows, for disk, memory and CPU, which app took how
+  much over the last hour, day or week, with every alert under the graph;
+  clicking a notification opens it.
 
 License: GNU Affero General Public License v3.0 (AGPL-3.0). See LICENSE.
 
@@ -82,8 +84,10 @@ that needs full Xcode, not only the command line tools.
   the process is still the one you picked, and says "Mac needs admin rights
   to end this process" for other users' processes. It never asks for admin
   rights.
-- **Activity**: rows with a coloured tag per kind and alternating colours; a
-  drive drop-down when Storage is picked and alerts name two drives or more;
+- **Activity**: a tab each for Disk, Memory and CPU, with a graph of growing
+  layers, one colour per app (see `docs/ACTIVITY-GRAPH.md`), over the last
+  hour, 24 hours or 7 days; a drive drop-down on Disk when alerts name two
+  drives or more;
   a suggestion under each alert's details (for a storage spike that couldn't
   name the folder or app: how to turn on Full Disk Access, with a button).
 - **GPU and temperature** (Settings > More to show, both off by default):
@@ -109,6 +113,8 @@ it the alert still fires and says it couldn't name the folder.
   Display screens). **Open the settings file** on the Settings screen opens it; the app picks up your changes within one refresh. A value it can't
   read is reset to its default; the rest are kept.
 - `activity.jsonl`: the alert history (newest 2,000 alerts, at most 90 days).
+- `usage.json`: what each app used over the last 7 days, for the Activity
+  graphs. App names in it never leave the Mac.
 
 To reset the app, quit it and delete that folder.
 

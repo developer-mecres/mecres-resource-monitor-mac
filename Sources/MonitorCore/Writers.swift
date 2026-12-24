@@ -23,13 +23,25 @@ public struct IoSample: Equatable, Sendable {
     public var name: String
     /// Bytes written since the process started.
     public var written: UInt64
+    /// Memory it uses, in RAM or in the swap files.
+    public var memory: UInt64
+    /// Processor time since it started, in seconds.
+    public var cpuSecs: Double
 
-    public init(pid: Int32, start: UInt64, name: String, written: UInt64) {
+    public init(pid: Int32, start: UInt64, name: String, written: UInt64, memory: UInt64 = 0, cpuSecs: Double = 0) {
         self.pid = pid
         self.start = start
         self.name = name
         self.written = written
+        self.memory = memory
+        self.cpuSecs = cpuSecs
     }
+}
+
+/// The app whose memory grew most, and by how much.
+public struct MemoryGrowth: Equatable, Sendable {
+    public var name: String
+    public var grew: UInt64
 }
 
 public struct LikelyWriter: Equatable, Sendable {
@@ -55,6 +67,13 @@ public enum WriterLimits {
     /// About this many readings are kept per window (plus the baseline and
     /// the newest), so the 5-minute window stays under 100 KB.
     public static let readingsPerWindow: UInt64 = 10
+    /// Late evidence: a spike's cause is settled this long after it fires.
+    /// Folder events come in gathered, and a big write can be counted after
+    /// the drop in free space was seen.
+    public static let settleSecs: UInt64 = 10
+    /// An app is named as the reason the swap files grew when its own memory
+    /// grew by at least this share of it.
+    public static let memoryShare = 0.25
 }
 
 private struct Key: Hashable, Comparable {
@@ -63,8 +82,13 @@ private struct Key: Hashable, Comparable {
     static func < (a: Key, b: Key) -> Bool { (a.pid, a.start) < (b.pid, b.start) }
 }
 
+private struct Numbers {
+    var written: UInt64
+    var memory: UInt64
+}
+
 public struct WriteTracker: Sendable {
-    private var readings: [(at: UInt64, row: [Key: UInt64])] = []
+    private var readings: [(at: UInt64, row: [Key: Numbers])] = []
     private var names: [Key: String] = [:]
 
     public init() {}
@@ -83,11 +107,11 @@ public struct WriteTracker: Sendable {
 
     public mutating func record(at: UInt64, _ samples: [IoSample], windowSecs: UInt64) {
         if let last = readings.last, at < last.at { clear() } // Clock went backwards.
-        var row: [Key: UInt64] = [:]
+        var row: [Key: Numbers] = [:]
         row.reserveCapacity(samples.count)
         for s in samples where !WriteTracker.isSystem(s.name) && !s.name.isEmpty {
             let k = Key(pid: s.pid, start: s.start)
-            row[k] = s.written
+            row[k] = Numbers(written: s.written, memory: s.memory)
             if names[k] == nil { names[k] = s.name }
         }
         let spacing = max(windowSecs / WriterLimits.readingsPerWindow, 1)
@@ -97,7 +121,7 @@ public struct WriteTracker: Sendable {
         } else {
             readings.append((at, row))
         }
-        let from = at >= windowSecs ? at - windowSecs : 0
+        let from = sub(at, windowSecs + WriterLimits.settleSecs)
         var drop = 0
         while readings.count - drop >= 2, readings[drop + 1].at <= from { drop += 1 }
         if drop > 0 { readings.removeFirst(drop) }
@@ -108,25 +132,52 @@ public struct WriteTracker: Sendable {
         }
     }
 
-    /// The app that wrote the most since `from`, if its writes cover at least
-    /// half of `drop` bytes. Nil until there are two readings.
-    public func likely(from: UInt64, drop: UInt64) -> LikelyWriter? {
+    /// The baseline for `from` (the newest reading at or before it, else the
+    /// oldest) and the newest numbers of each process seen after it, so one
+    /// that quit meanwhile still counts. Nil until there are two readings.
+    private func since(_ from: UInt64) -> (base: [Key: Numbers], last: [Key: Numbers])? {
         let baseIdx = readings.lastIndex { $0.at <= from } ?? 0
         guard readings.count >= baseIdx + 2 else { return nil }
-        let base = readings[baseIdx].row
-        // Newest total of each process seen after the baseline, so one that
-        // wrote and then quit still counts.
-        var last: [Key: UInt64] = [:]
+        var last: [Key: Numbers] = [:]
         for r in readings[(baseIdx + 1)...] {
             for (k, v) in r.row { last[k] = v }
         }
+        return (base: readings[baseIdx].row, last: last)
+    }
+
+    /// The app whose memory grew the most since `from`, if it explains swap
+    /// files that grew by `swap`.
+    public func memoryGrew(from: UInt64, swap: UInt64) -> MemoryGrowth? {
+        guard let (base, last) = since(from) else { return nil }
+        // Growth of all its processes, shown name, biggest single growth.
+        var byName: [String: (total: Double, name: String, top: Double)] = [:]
+        for (k, now) in last {
+            guard let name = names[k] else { continue }
+            let grew = Double(now.memory) - Double(base[k]?.memory ?? 0)
+            var e = byName[name.lowercased()] ?? (total: 0, name: name, top: -Double.infinity)
+            e.total += grew
+            if grew > e.top || (grew == e.top && name < e.name) {
+                e.name = name
+                e.top = grew
+            }
+            byName[name.lowercased()] = e
+        }
+        guard let top = byName.values.max(by: { $0.total != $1.total ? $0.total < $1.total : $0.name > $1.name }),
+              top.total >= max(Double(swap) * WriterLimits.memoryShare, 1) else { return nil }
+        return MemoryGrowth(name: top.name, grew: UInt64(top.total))
+    }
+
+    /// The app that wrote the most since `from`, if its writes cover at least
+    /// half of `drop` bytes. Nil until there are two readings.
+    public func likely(from: UInt64, drop: UInt64) -> LikelyWriter? {
+        guard let (base, last) = since(from) else { return nil }
         // (count, total, shown name, biggest single writer)
         var byName: [String: (count: Int, total: UInt64, name: String, top: UInt64)] = [:]
         for (k, now) in last {
             // Not in the baseline: it started since, so its total began at 0.
-            let was = base[k] ?? 0
-            guard now > was, let name = names[k] else { continue }
-            let wrote = now - was
+            let was = base[k]?.written ?? 0
+            guard now.written > was, let name = names[k] else { continue }
+            let wrote = now.written - was
             var e = byName[name.lowercased()] ?? (count: 0, total: 0, name: name, top: 0)
             e.count += 1
             e.total = e.total &+ wrote
