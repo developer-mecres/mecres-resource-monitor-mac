@@ -1,8 +1,10 @@
 // `ResourceMonitor --self-test`: runs the parts that talk to macOS (libproc,
 // signals, readdir, IOKit) without the windows, so CI checks them on a real
-// macOS machine. Prints counts and yes/no only: no process, window or
+// macOS machine. It also lays out the Activity screen off screen.
+// Prints counts and yes/no only: no process, window or
 // folder names. It starts and ends only its own /bin/sleep processes and
-// writes only inside a new temporary folder, which it deletes.
+// writes only inside a new temporary folder, which it deletes (and pictures
+// of that made-up Activity screen, when CI names a folder for them).
 
 import AppKit
 import Darwin
@@ -61,6 +63,12 @@ enum SelfTest {
         _ = ProcReader.windows(of: [me])
         check(true, "window list read")
 
+        // The same process, as the Activity graphs read it.
+        let io = IoReader().read().first { $0.pid == me }
+        let cpuNow = ProcReader.read(paths: false).procs.first { $0.pid == me }?.cpuSecs ?? -10
+        check((io?.memory ?? 0) > 0 && abs((io?.cpuSecs ?? -20) - cpuNow) < 1, "own process has the same CPU time for the graphs")
+        activityTest()
+
         // Ending processes: our own children only.
         killTest()
 
@@ -78,6 +86,64 @@ enum SelfTest {
 
         print(failures == 0 ? "All self-tests passed." : "\(failures) self-tests failed.")
         return failures == 0 ? 0 : 1
+    }
+
+    /// The Activity screen with made-up apps, at the smallest and the usual
+    /// size, never shown. With MRM_SHOT_DIR set (CI) it saves a picture of
+    /// each tab there.
+    private static func activityTest() {
+        _ = NSApplication.shared
+        let gb = UInt64(1) << 30, now = UInt64(Date().timeIntervalSince1970)
+        var h = UsageHistory()
+        var free = 14 * gb, swap = gb, used = 16 * gb
+        var procs = ["java", "ollama", "Installer"].enumerated().map {
+            UsageReading(pid: Int32($0.offset + 1), start: 1, name: $0.element, mem: gb / 10)
+        }
+        for m in 0...60 as ClosedRange<UInt64> {
+            procs[0].cpuSecs += (4...8).contains(m) ? 360 : 60
+            procs[1].cpuSecs += (9...32).contains(m) ? 240 : 0
+            if m == 9 { procs[1].mem = 9 * gb; used += 7 * gb; swap += 10 * gb; free -= 10 * gb }
+            if m == 57 { procs[2].written += gb; free -= gb }
+            _ = h.record(at: now - 3600 + m * 60, memUsed: used, cores: 8, drives: [DriveNow(id: "/", free: free, swap: swap)], procs: procs)
+        }
+        func entry(_ id: UInt64, _ kind: AlertKind, _ ago: UInt64, _ title: String, _ details: [Detail]) -> Entry {
+            Entry(id: id, kind: kind, at: now - ago * 60, title: title, details: details)
+        }
+        let entries = [
+            entry(4, .storageSpike, 3, "Macintosh HD grew by 1.0 GB in 5 minutes", [Detail("Likely written by", "Installer")]),
+            entry(3, .memorySpike, 51, "Free RAM fell by 7.0 GB in 1 minute", [Detail("Grew most", "ollama, +8.9 GB")]),
+            entry(2, .storageSpike, 51, "macOS swap files grew by 10.0 GB in 5 minutes",
+                  [Detail("Because of", "Likely ollama: its memory use grew by 8.9 GB")]),
+            entry(1, .cpu, 54, "CPU above 90% for 1 minute", [Detail("Used most", "java, 75%"), Detail("Now", "96%")]),
+        ]
+        var colors = LayerColors()
+        let pane = ActivityPane()
+        pane.graph = { m, r, _ in
+            var c = UsageChart.make(h, colors: &colors, m, r, drive: "/", label: "Macintosh HD", now: now)
+            c?.mark(ActivityLog.filter(entries, m.filter))
+            return ActivityGraph(chart: c, memTotal: 32 * gb, cpuLimit: 90)
+        }
+        let shots = ProcessInfo.processInfo.environment["MRM_SHOT_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) }
+        if let shots { try? FileManager.default.createDirectory(at: shots, withIntermediateDirectories: true) }
+        // What the pane gets in the smallest window and in the usual one.
+        for (name, size) in [("smallest", NSSize(width: 564, height: 480)), ("usual", NSSize(width: 884, height: 620))] {
+            let w = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled], backing: .buffered, defer: false)
+            w.isReleasedWhenClosed = false
+            w.appearance = NSAppearance(named: .aqua)
+            w.backgroundColor = .white
+            pane.view.frame = NSRect(origin: .zero, size: size)
+            pane.view.autoresizingMask = [.width, .height]
+            w.contentView?.addSubview(pane.view)
+            for id in [UInt64(2), 3, 1] {
+                pane.show(entries, select: id)
+                let problem = pane.layoutProblem
+                check(problem == nil, "Activity, \(pane.tab.label) tab, \(name) size: \(problem ?? "everything fits")")
+                guard let shots, let rep = pane.view.bitmapImageRepForCachingDisplay(in: pane.view.bounds) else { continue }
+                pane.view.cacheDisplay(in: pane.view.bounds, to: rep)
+                try? rep.representation(using: .png, properties: [:])?.write(to: shots.appendingPathComponent("\(name)-\(pane.tab.label).png"))
+            }
+            pane.view.removeFromSuperview()
+        }
     }
 
     private static func spawn(_ args: [String]) -> Process? {
