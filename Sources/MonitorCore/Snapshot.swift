@@ -18,6 +18,15 @@ public struct Volume: Equatable, Sendable {
         self.total = total
     }
 
+    /// False for a volume with no disk behind it, such as Google Drive's: its
+    /// free space is the startup disk's, so every spike there would be
+    /// reported again for it. `device` is what the system says is mounted:
+    /// "/dev/disk3s1" for a disk. No answer counts as a disk: a repeated
+    /// alert is better than a missed one.
+    public static func isOnDisk(device: String) -> Bool {
+        device.isEmpty || device.lowercased().contains("disk")
+    }
+
     public var usedPercent: Double {
         total == 0 ? 0 : Double(total &- min(free, total)) * 100 / Double(total)
     }

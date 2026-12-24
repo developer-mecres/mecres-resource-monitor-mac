@@ -67,6 +67,7 @@ enum SelfTest {
         let io = IoReader().read().first { $0.pid == me }
         let cpuNow = ProcReader.read(paths: false).procs.first { $0.pid == me }?.cpuSecs ?? -10
         check((io?.memory ?? 0) > 0 && abs((io?.cpuSecs ?? -20) - cpuNow) < 1, "own process has the same CPU time for the graphs")
+        check(Sampler.hasDisk("/"), "the startup volume is on a disk")
         activityTest()
 
         // Ending processes: our own children only.

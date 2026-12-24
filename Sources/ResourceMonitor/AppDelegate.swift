@@ -251,7 +251,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         let listChanged = s.volumes.map(\.id) != allVolumes.map(\.id)
         allVolumes = s.volumes
         s.volumes.removeAll { !cfg.monitorsVolume($0.id) }
-        watcher.watch(s.volumes.map(\.id))
+        // Spikes, folder watching and the graphs are for real disks only: a
+        // cloud drive repeats what happens on the startup disk.
+        var disks = s
+        disks.volumes.removeAll { !Sampler.hasDisk($0.id) }
+        watcher.watch(disks.volumes.map(\.id))
         if listChanged { main?.sync() }
         readSensors(&s)
         var fired = alerts.evaluate(s, cfg)
@@ -265,9 +269,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
             spikes.recordWrites(at: s.at, samples, cfg)
             spikes.recordSwap(at: s.at, ["/": swap], cfg)
         }
-        let newMinute = due && recordUsage(s, samples, swap: swap)
+        let newMinute = due && recordUsage(disks, samples, swap: swap)
         var infos: [SpikeInfo] = []
-        for (alert, info) in spikes.check(s, cfg) {
+        for (alert, info) in spikes.check(disks, cfg) {
             // It goes on from an alert already in the list: no new one.
             if info.continues, spikeGoesOn(info, now: s.at) { continue }
             fired.append(alert)
@@ -491,7 +495,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         if cfg.hiddenVolumes != old.hiddenVolumes {
             // A volume turned off leaves the readout now, not at the next reading.
             last?.volumes.removeAll { !cfg.monitorsVolume($0.id) }
-            watcher.watch(last?.volumes.map(\.id) ?? [])
+            watcher.watch((last?.volumes ?? []).map(\.id).filter { Sampler.hasDisk($0) })
         }
         syncTelemetry()
         trackChanges(from: old)
