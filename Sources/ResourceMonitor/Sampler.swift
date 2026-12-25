@@ -16,6 +16,8 @@ final class Sampler {
     private struct Drive {
         var volume: Volume
         var onDisk: Bool
+        /// The plain free space when the volume was read.
+        var plain: UInt64?
         var readAt: Double
     }
     private var drives: [Drive] = []
@@ -46,14 +48,20 @@ final class Sampler {
         let now = ProcessInfo.processInfo.systemUptime
         let mounted = Sampler.mountTable().map { "\($0.on)\n\($0.from)" }
         if mounted != mounts || DrivePace.listIsDue(since: listedAt.map { now - $0 }) {
-            drives = Sampler.volumes().map { Drive(volume: $0, onDisk: Sampler.hasDisk($0.id), readAt: now) }
+            drives = Sampler.volumes().map {
+                Drive(volume: $0, onDisk: Sampler.hasDisk($0.id), plain: Sampler.plainFree($0.id), readAt: now)
+            }
             mounts = mounted
             listedAt = now
         } else {
             for i in drives.indices {
                 let d = drives[i]
-                guard DrivePace.isDue(onDisk: d.onDisk, watched: watched(d.volume.id), since: now - d.readAt),
+                guard DrivePace.isDue(onDisk: d.onDisk, watched: watched(d.volume.id), since: now - d.readAt) else { continue }
+                // Before the full answer, so a change in between is seen next time.
+                let plain = Sampler.plainFree(d.volume.id)
+                guard DrivePace.fullIsDue(plain: plain, plainThen: d.plain, since: now - d.readAt),
                       let s = Sampler.space(d.volume.id) else { continue }
+                drives[i].plain = plain
                 drives[i].volume.free = s.free
                 drives[i].volume.total = s.total
                 drives[i].readAt = now
@@ -157,6 +165,14 @@ final class Sampler {
         .volumeTotalCapacityKey, .volumeAvailableCapacityKey, .volumeAvailableCapacityForImportantUsageKey,
     ]
     private static let volumeKeys: [URLResourceKey] = spaceKeys + [.volumeNameKey, .volumeIsLocalKey, .volumeIsReadOnlyKey]
+
+    /// Free space without what macOS can clear: quick, and only good for
+    /// noticing that something changed.
+    static func plainFree(_ path: String) -> UInt64? {
+        var fs = statfs()
+        guard statfs(path, &fs) == 0 else { return nil }
+        return UInt64(fs.f_bavail).multipliedReportingOverflow(by: UInt64(fs.f_bsize)).partialValue
+    }
 
     /// One volume's free and total space; nil when it can't be read.
     static func space(_ path: String) -> (free: UInt64, total: UInt64)? {

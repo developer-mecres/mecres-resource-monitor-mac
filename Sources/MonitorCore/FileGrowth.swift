@@ -71,4 +71,18 @@ public enum DrivePace {
     public static func isDue(onDisk: Bool, watched: Bool, since: Double) -> Bool {
         (onDisk && watched) || since < 0 || since >= slowSecs
     }
+
+    /// Free space moving less than this doesn't matter to any alert or graph.
+    public static let sameBytes: UInt64 = 16 << 20
+
+    /// Whether the full answer (with the space macOS can clear) is asked
+    /// again. It takes thousands of times longer than the plain free space, so
+    /// that is asked on every reading and the full one only when the plain one
+    /// has moved since the last full answer, or `slowSecs` later. Only full
+    /// answers are ever used, so space macOS clears can't look like growth.
+    /// `plain`, `plainThen`: now, and at the last full answer; nil: not known.
+    public static func fullIsDue(plain: UInt64?, plainThen: UInt64?, since: Double) -> Bool {
+        guard let a = plain, let b = plainThen, since >= 0, since < slowSecs else { return true }
+        return max(a, b) - min(a, b) >= sameBytes
+    }
 }

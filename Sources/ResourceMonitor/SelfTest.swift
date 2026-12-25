@@ -237,8 +237,9 @@ enum SelfTest {
         _ = ms("who started what") { ProcReader.noteStarters(windows: false, pids) }
         _ = ms("disk writes per process") { _ = io.read(pids) }
         _ = ms("space with purgeable") { _ = Sampler.space("/") }
-        var fs = statfs()
-        _ = ms("space without purgeable") { _ = statfs("/", &fs) }
+        check(Sampler.plainFree("/") ?? 0 > 0, "the plain free space is read")
+        _ = ms("space without purgeable") { _ = Sampler.plainFree("/") }
+        _ = sampler.sample() // Lists the volumes.
         let whole = ms("whole reading") {
             _ = sampler.sample()
             let now = ProcReader.pids()

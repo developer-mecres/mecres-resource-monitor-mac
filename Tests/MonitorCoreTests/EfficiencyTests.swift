@@ -102,6 +102,30 @@ final class EfficiencyTests: XCTestCase {
         XCTAssertTrue(DrivePace.listIsDue(since: 60))
     }
 
+    func testFullSpaceIsAskedOnlyWhenThePlainOneMoved() {
+        let gb: UInt64 = 1 << 30, step = DrivePace.sameBytes
+        XCTAssertFalse(DrivePace.fullIsDue(plain: gb, plainThen: gb, since: 2))
+        XCTAssertFalse(DrivePace.fullIsDue(plain: gb - step + 1, plainThen: gb, since: 2))
+        XCTAssertTrue(DrivePace.fullIsDue(plain: gb - step, plainThen: gb, since: 0), "filling up")
+        XCTAssertTrue(DrivePace.fullIsDue(plain: gb + step, plainThen: gb, since: 0), "cleared")
+        XCTAssertTrue(DrivePace.fullIsDue(plain: 0, plainThen: .max, since: 0))
+        XCTAssertTrue(DrivePace.fullIsDue(plain: gb, plainThen: gb, since: 30))
+        XCTAssertTrue(DrivePace.fullIsDue(plain: gb, plainThen: gb, since: -1), "the clock went back")
+        XCTAssertTrue(DrivePace.fullIsDue(plain: nil, plainThen: gb, since: 1))
+        XCTAssertTrue(DrivePace.fullIsDue(plain: gb, plainThen: nil, since: 1))
+    }
+
+    /// Small steps add up: they are compared with the last full answer.
+    func testSlowGrowthIsNotMissed() {
+        var then: UInt64 = 1 << 40, asked = 0
+        for i in 1...100 {
+            let now: UInt64 = (1 << 40) - (UInt64(i) << 20)
+            if DrivePace.fullIsDue(plain: now, plainThen: then, since: 1) { then = now; asked += 1 }
+            XCTAssertLessThan(then - now, DrivePace.sameBytes)
+        }
+        XCTAssertEqual(asked, 6)
+    }
+
     func testSystemWriters() {
         for n in ["kernel_task", "Launchd", "SYSTEM", "idle"] { XCTAssertTrue(WriteTracker.isSystem(n), n) }
         for n in ["", "java", "Safari", "Dropbox", "WindowServe", "launchd2"] { XCTAssertFalse(WriteTracker.isSystem(n), n) }
