@@ -36,7 +36,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     /// Which app has which colour in those graphs.
     private var colors = LayerColors()
     /// It is written to disk this often, and when the app quits.
-    private static let usageSaveSecs: UInt64 = 3600
+    private static let usageSaveSecs: UInt64 = 900
+    /// Another program asks the app to quit.
+    private var quitAsked: DispatchSourceSignal?
     /// Every volume found, turned-off ones included, for the Settings list.
     private(set) var allVolumes: [Volume] = []
     private let hoverCard = HoverCard()
@@ -161,6 +163,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         RunLoop.main.add(hourly, forMode: .common)
         usageTimer = hourly
 
+        quitWhenAsked()
         entries = Store.loadActivity(now: nowSecs())
         nextID = ActivityLog.nextID(entries)
         let (history, damaged) = Store.loadUsage(now: nowSecs())
@@ -285,6 +288,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         openMain(.overview)
         return false
+    }
+
+    /// `kill` and some installers send SIGTERM, which ends an app at once and
+    /// unsaved. This quits it the normal way instead. The handler does nothing
+    /// itself; unlike "ignore", it isn't passed on to the tools the app runs.
+    private func quitWhenAsked() {
+        signal(SIGTERM) { _ in }
+        let s = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
+        s.setEventHandler { MainActor.assumeIsolated { NSApp.terminate(nil) } }
+        s.resume()
+        quitAsked = s
     }
 
     func applicationWillTerminate(_ note: Notification) {
