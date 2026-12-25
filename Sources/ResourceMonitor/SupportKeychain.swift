@@ -71,7 +71,16 @@ enum SupportData {
         changed?()
     }
 
+    /// Keeps the ticket the relay made for a request.
+    static func add(_ c: SupportCreated, _ request: SupportRequest) {
+        var s = load()
+        s.email = request.email
+        s.add(c, message: request.message)
+        save(s)
+    }
+
     static func clear() {
+        Outbox.shared.clearSupport()
         cached = SupportStore()
         SupportKeychain.delete()
         changed?()

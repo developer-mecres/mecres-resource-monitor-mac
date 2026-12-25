@@ -34,9 +34,10 @@ public struct RetrySchedule: Equatable, Sendable {
     /// A try started: nothing more is due until it ends.
     public mutating func started() { nextAt = nil }
 
-    public mutating func failed(now: UInt64) {
+    /// `wait`: what the server asked for, in seconds; at most `maxDelay` of it.
+    public mutating func failed(now: UInt64, atLeast wait: UInt64 = 0) {
         failures += 1
-        nextAt = now &+ RetrySchedule.delay(afterFailures: failures)
+        nextAt = now &+ max(RetrySchedule.delay(afterFailures: failures), min(wait, RetrySchedule.maxDelay))
     }
 
     /// Done (sent, or refused for good): nothing is due.

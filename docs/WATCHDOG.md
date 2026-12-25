@@ -32,7 +32,7 @@ Each step is a Sentry log line with the module's name and nothing else.
 | Network list | 30 s | Shown as empty, read again at the next reading |
 | Sender for Sentry and PostHog | 120 s | Queued events are lost, crash files are kept |
 
-Requests (feedback, support, tickets) end by themselves after 15 seconds, and
+Requests (feedback, support, tickets) end by themselves after 15 to 20 seconds, and
 `nettop` is stopped after 5. Looking up a host name ends when macOS gives up;
 at most four run at once.
 
@@ -46,6 +46,14 @@ circles. Menus, message boxes and macOS' own question about the keychain don't
 count.
 
 Quitting waits at most a second for the folder watcher and two for the sender.
+
+## Damaged files
+
+`settings.json` that can't be read as a whole is put aside as
+`settings.damaged.json`, and the last good settings (`settings.backup.json`)
+are used. Without those the settings start again with sharing off. A mistake in
+a file edited by hand while the app runs changes nothing. An activity log that
+couldn't be written (a full disk) is written again each minute until it works.
 
 ## No deadlocks
 

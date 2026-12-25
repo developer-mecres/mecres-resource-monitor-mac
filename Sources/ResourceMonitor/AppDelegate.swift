@@ -235,6 +235,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
             self?.main?.syncSupport()
             TicketsWindow.reload()
         }
+        Outbox.shared.changed = { TicketsWindow.reload() }
+        Outbox.shared.answered = { [weak self] item, outcome in self?.supportAnswered(item, outcome) }
+        Outbox.shared.start()
         let t = Timer(timeInterval: 900, repeats: true) { _ in
             MainActor.assumeIsolated { SupportClient.refresh() }
         }
@@ -242,6 +245,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         RunLoop.main.add(t, forMode: .common)
         supportTimer = t
         SupportClient.refresh()
+    }
+
+    /// A support request that had waited was sent or refused. Its form is
+    /// long gone, so a notification says so; what was typed is never in it.
+    private func supportAnswered(_ item: OutboxItem, _ outcome: Outbox.Outcome) {
+        guard item.kind == .support else { return }
+        if case .sent(let code, let data) = outcome, case .created(let c) = Support.classifyCreate(status: code, data: data),
+           let request = Support.request(fromBody: item.body) {
+            SupportData.add(c, request)
+            notifier.post(title: OutboxText.sentTitle, body: Support.sentText(c.number), entryID: nil)
+        } else {
+            notifier.post(title: OutboxText.refusedTitle, body: OutboxText.refusedBody, entryID: nil)
+        }
     }
 
     /// A menu bar app shows no main menu, but macOS only runs Command-X, C,
@@ -916,6 +932,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
 
     @objc private func didWake() {
         sampler.reset() // Network and CPU rates start over: no average across the sleep.
+        Outbox.shared.networkBack()
         telemetry.networkMayBeBack() // Waiting sends try at the next check, not after the backoff.
     }
 

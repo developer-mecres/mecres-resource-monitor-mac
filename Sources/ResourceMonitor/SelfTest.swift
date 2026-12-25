@@ -357,10 +357,74 @@ enum SelfTest {
         check(samples != nil, "nettop is read (\(samples?.count ?? 0) processes, \(samples?.reduce(0) { $0 + $1.remotes.count } ?? 0) connections)")
         if samples == nil { print((text ?? "no output").prefix(300)) }
 
+        outboxTest()
         telemetryOfflineTest()
         telemetrySendTest()
         telemetryLiveTest()
         guardTest()
+    }
+
+    /// Messages that can't be sent wait on disk, survive a restart, and go
+    /// once there is an answer. The server is a stand-in: nothing leaves the Mac.
+    private static func outboxTest() {
+        let fm = FileManager.default
+        let dir = fm.temporaryDirectory.appendingPathComponent("mrm-selftest-outbox-\(UUID().uuidString)", isDirectory: true)
+        defer { try? fm.removeItem(at: dir) }
+        let folder = dir.appendingPathComponent("outbox", isDirectory: true)
+        func files() -> [String] { (try? fm.contentsOfDirectory(atPath: folder.path)) ?? [] }
+        func mode(_ u: URL) -> Int { ((try? fm.attributesOfItem(atPath: u.path))?[.posixPermissions] as? NSNumber)?.intValue ?? -1 }
+        var status = 0
+        var asked: [String] = []
+        func outbox() -> Outbox {
+            Outbox(folder: folder) { item, done in
+                asked.append(item.id)
+                done(status, Data())
+            }
+        }
+        func outcome(_ box: Outbox, _ item: OutboxItem) -> String {
+            let got = OSAllocatedUnfairLock(initialState: "none")
+            box.submit(item) { o in
+                let name: String
+                switch o {
+                case .sent: name = "sent"
+                case .refused: name = "refused"
+                case .kept: name = "kept"
+                case .failed: name = "failed"
+                }
+                got.withLock { $0 = name }
+            }
+            return got.withLock { $0 }
+        }
+
+        let first = outbox()
+        let item = Outbox.item(.support, "{\"message\":\"self-test\",\"email\":\"a@b.co\"}")
+        check(outcome(first, item) == "kept" && files() == [item.fileName] && first.waitingSupport == 1, "offline, a message is kept")
+        check(mode(folder) == 0o700 && mode(folder.appendingPathComponent(item.fileName)) == 0o600, "only this user can read it")
+        try? Data("junk".utf8).write(to: folder.appendingPathComponent("junk.json"))
+        let second = outbox()
+        second.start()
+        check(second.count == 1 && files() == [item.fileName], "it is there after a restart, and a damaged file is deleted")
+        status = 200
+        check(outcome(second, Outbox.item(.feedback, "{}")) == "sent" && files() == [item.fileName], "a message that is sent isn't kept")
+        status = 400
+        check(outcome(second, Outbox.item(.feedback, "{}")) == "refused" && files() == [item.fileName], "nor is one that is refused")
+        second.clearSupport()
+        check(second.count == 0 && files().isEmpty, "clearing support data deletes what waits")
+        status = 0
+        let full = outbox()
+        for _ in 0..<OutboxRules.maxItems { _ = outcome(full, Outbox.item(.rating, "{}")) }
+        check(outcome(full, Outbox.item(.rating, "{}")) == "failed" && files().count == OutboxRules.maxItems, "the outbox can't grow without end")
+        check(asked.count == OutboxRules.maxItems + 4, "each message is tried once at first")
+
+        // By itself, some seconds later: the timer, the answer, the file.
+        let third = outbox()
+        third.start()
+        status = 200
+        var answers = 0
+        third.answered = { _, _ in answers += 1 }
+        let end = Date().addingTimeInterval(20)
+        while answers == 0, Date() < end { RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.1)) }
+        check(answers == 1 && files().count == OutboxRules.maxItems - 1, "what waited is sent by itself after a restart")
     }
 
     /// The real sender with keys that point at a closed local port: crash
@@ -399,11 +463,18 @@ enum SelfTest {
         t.flush(timeout: 2)
         let took = Date().timeIntervalSince(start)
         check(took < 0.5, "quitting while offline doesn't wait (\(String(format: "%.2f", took)) s)")
+        let saved = dir.appendingPathComponent("telemetry_events.json")
+        check(fm.fileExists(atPath: saved.path), "events that couldn't be sent are kept when the app quits")
+        let next = TelemetrySender(dataDir: dir, keys: keys, app: TelemetrySender.appInfo(origin: .test))
+        next.setEnabled(true)
+        check(next.state().queued == 3 && !fm.fileExists(atPath: saved.path), "the next start takes them over")
+        next.retire()
+        t.flush(timeout: 1) // Written again, for the check below.
 
         t.setEnabled(false)
         let cleared = eventually(5) {
             ((try? fm.contentsOfDirectory(atPath: crashes.path)) ?? ["x"]).isEmpty
-                && !fm.fileExists(atPath: dir.appendingPathComponent("telemetry_id").path)
+                && !fm.fileExists(atPath: dir.appendingPathComponent("telemetry_id").path) && !fm.fileExists(atPath: saved.path)
         }
         check(cleared && t.state().queued == 0, "turning sharing off deletes waiting reports, events and the install id")
     }

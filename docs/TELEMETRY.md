@@ -19,8 +19,8 @@ which keeps the download tiny and memory low.
 | User turned the switch off in Settings or the menu | No, from that moment |
 | No key built in (see "What Arif supplies") | No, and the app runs normally |
 
-Turning the switch off at once drops every queued event, deletes waiting
-crash reports and deletes the random install id. Turning it back on makes a
+Turning the switch off at once drops every queued event (also those kept on
+disk), deletes waiting crash reports and deletes the random install id. Turning it back on makes a
 new id, so the two periods can't be linked.
 
 EU/UK detection reads only the OS region and time zone. No network call.
@@ -78,11 +78,15 @@ Every event also carries `$lib` (`mecres-rm-windows` / `mecres-rm-mac`),
 `$lib_version` (app version), `$os` (`Windows` / `Mac OS X`),
 `$os_version`, `$process_person_profile: false`, `$geoip_disable: true`.
 
-Queue: in memory only, at most 200 events (oldest dropped). Sent in batches
+Queue: in memory, at most 200 events (oldest dropped). Sent in batches
 of at most 50, every 60 seconds, and once more when the app quits (waits at
 most 2 seconds). A failed send keeps the batch for the next try.
 On the Mac the next try after a failure waits 1, 2, 4, 8, then 15 minutes
 (see "Offline" below), and quitting doesn't wait at all after a failed send.
+Events the Mac couldn't send by the time it quits are kept in
+`telemetry_events.json` in the data folder. The next start takes them back
+(at most 200, at most 7 days old), checks them against the allow-list again
+and deletes the file.
 
 Wire format: `POST {host}/batch/`, `Content-Type: application/json`:
 
@@ -126,7 +130,7 @@ symbolicated yet (release builds keep no debug symbols).
 
 ## Offline (Mac)
 
-All three senders (usage events, crash reports, the feedback form) use one
+Everything the app sends (usage events, crash reports, feedback, support) uses one
 send path, `Sources/ResourceMonitor/Net.swift`:
 
 - Ephemeral `URLSession`: no cookies, cache or saved credentials; 15 s per
@@ -147,6 +151,8 @@ send path, `Sources/ResourceMonitor/Net.swift`:
   report, is deleted unread.
 - Limits: at most 200 events in memory (oldest dropped), at most 5 crash
   files of a few KB on disk. A week offline can't grow either.
+- What the user wrote and sent (feedback, a rating, a support request) waits
+  in the outbox, see below.
 - Nothing on the main thread waits on the network. The one wait is at quit
   (at most 2 seconds, none after a failed send).
 
@@ -169,6 +175,28 @@ They are sent whatever the "Share usage data" setting says, because the person
 chose to send them. The distinct id is random per send and not the install
 id. The PostHog key (`phc_`, write-only) and the survey ids are in
 `Sources/MonitorCore/Feedback.swift`.
+
+### The outbox (Mac)
+
+A message is written to disk when Send is pressed (or a rating is given), and
+deleted once it arrived or was refused for good. So it survives being offline,
+a server that is down, and the app being closed in the middle. The form says
+that the message waits, and what it says about privacy covers it. Text that is
+typed but not sent is never written to disk.
+
+- `outbox/` in the data folder: one file per message, readable by this user
+  only, left out of Time Machine. At most 20, at most 256 KB each, at most 14
+  days old. A damaged file is deleted.
+- Tried again after 1, 2, 4, 8, then every 15 minutes, one message at a time,
+  and at least 15 seconds apart when the network comes back or the Mac wakes.
+  Nothing runs for it while nothing waits.
+- Each message keeps its own id (`request_id`, `$survey_submission_id`), so one
+  that arrives twice can be told apart.
+- A support request that had waited becomes a ticket, and a notification gives
+  its number. My tickets says how many still wait; "Clear my support data"
+  deletes those too.
+- Code: `Sources/MonitorCore/Outbox.swift` (rules, tested) and
+  `Sources/ResourceMonitor/Outbox.swift`.
 
 "Contact support" is not telemetry: it sends the message, email, app version
 and macOS version (`os`, at most 80 characters) to the Mecres support relay (`support-api.mecres.com`). The ticket
@@ -217,7 +245,7 @@ In PostHog, also turn on "Discard client IP data" in the project settings.
   serial queue, ephemeral `URLSession`, 15 s timeout, no cookies or cache) and
   `Sources/ResourceMonitor/CrashCapture.swift` (crash files).
 - Data folder: `~/Library/Application Support/Mecres/ResourceMonitor/`
-  (`telemetry_id`, `crashes/`).
+  (`telemetry_id`, `telemetry_events.json`, `crashes/`, `outbox/`).
 - Keys are read from the app's `Info.plist` (`MecresSentryDSN`,
   `MecresPostHogKey`, `MecresPostHogHost`), which `scripts/make-app.sh` fills
   from the `SENTRY_DSN`, `POSTHOG_KEY` and `POSTHOG_HOST` environment

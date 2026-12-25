@@ -1,6 +1,7 @@
 // The "Contact support" window: a message and an email (remembered). Send
 // posts to the Mecres support relay; the ticket is then kept on this Mac and
-// shown under My tickets. Nothing typed here is logged or reported.
+// shown under My tickets. When that can't be done now, the request waits on
+// this Mac (Outbox.swift). Nothing typed here is logged or reported.
 
 import AppKit
 import MonitorCore
@@ -86,7 +87,7 @@ final class SupportWindow: NSObject, NSWindowDelegate {
         email.setAccessibilityLabel("Your email")
 
         let reason = small(Support.emailReason)
-        let privacy = small(Support.privacyLine)
+        let privacy = small("\(Support.privacyLine) \(OutboxText.privacy)")
         status.font = .systemFont(ofSize: 12)
         status.preferredMaxLayoutWidth = 470
 
@@ -177,8 +178,13 @@ final class SupportWindow: NSObject, NSWindowDelegate {
             setBusy(true)
             show("Sending...", color: .secondaryLabelColor)
             // Holds the window object, so the ticket is saved whatever happens.
-            SupportClient.post("/v1/support", body) { code, data in
-                self.finished(request, Support.classifyCreate(status: code, data: data))
+            Outbox.shared.submit(Outbox.item(.support, body)) { outcome in
+                switch outcome {
+                case .sent(let code, let data), .refused(let code, let data):
+                    self.finished(request, Support.classifyCreate(status: code, data: data))
+                case .kept: self.waits()
+                case .failed: self.finished(request, .failed)
+                }
             }
         }
     }
@@ -187,17 +193,8 @@ final class SupportWindow: NSObject, NSWindowDelegate {
         setBusy(false)
         switch outcome {
         case .created(let c):
-            var store = SupportData.load()
-            store.email = request.email
-            store.add(c, message: request.message)
-            SupportData.save(store)
-            SupportWindow.waitUntil = SupportWindow.now() + Support.cooldownSecs
-            sent = true
-            message.string = ""
-            message.isEditable = false
-            email.isEnabled = false
-            cancelButton.isHidden = true
-            sendButton.title = "Close"
+            SupportData.add(c, request)
+            formDone()
             show(Support.sentText(c.number), color: .systemGreen)
         case .wait(let secs):
             SupportWindow.waitUntil = SupportWindow.now() + secs
@@ -208,6 +205,24 @@ final class SupportWindow: NSObject, NSWindowDelegate {
             // The typed text stays, so pressing Send tries again.
             show(Support.failed, color: .systemRed)
         }
+    }
+
+    /// It couldn't be sent now, and goes out by itself later.
+    private func waits() {
+        setBusy(false)
+        formDone()
+        show(OutboxText.kept, color: .secondaryLabelColor)
+    }
+
+    /// The form is finished: the one button left closes it.
+    private func formDone() {
+        SupportWindow.waitUntil = SupportWindow.now() + Support.cooldownSecs
+        sent = true
+        message.string = ""
+        message.isEditable = false
+        email.isEnabled = false
+        cancelButton.isHidden = true
+        sendButton.title = "Close"
     }
 
     private func setBusy(_ on: Bool) {

@@ -12,6 +12,8 @@
 // q, only while sharing is on) and waking from sleep move the next try
 // forward. Nothing here ever blocks the main thread, except flush() at
 // quit, which waits at most its timeout and not at all after a failed send.
+// Usage events that couldn't be sent by then are kept in a file and sent at the
+// next start.
 
 import Darwin
 import Foundation
@@ -51,6 +53,7 @@ final class TelemetrySender: @unchecked Sendable {
 
     private var crashDir: URL? { CrashCapture.crashDir(dataDir) }
     private var idURL: URL? { dataDir?.appendingPathComponent("telemetry_id") }
+    private var savedURL: URL? { dataDir?.appendingPathComponent("telemetry_events.json") }
 
     init(dataDir: URL?, keys: TelemetryKeys, app: AppInfo, pulse: Pulse = Pulse(), post: Post? = nil) {
         self.dataDir = dataDir
@@ -132,8 +135,8 @@ final class TelemetrySender: @unchecked Sendable {
 
     /// At quit: sends what is queued and waits at most `timeout` seconds.
     /// After a failed send (most likely offline) it doesn't wait at all,
-    /// so quitting is never held up; those events are dropped (they are
-    /// kept in memory only).
+    /// so quitting is never held up. Events that didn't go are written to a
+    /// file for the next start.
     func flush(timeout: TimeInterval) {
         guard !pulse.retired else { return }
         let group = DispatchGroup()
@@ -142,12 +145,21 @@ final class TelemetrySender: @unchecked Sendable {
         run { [self] in
             defer { group.leave() }
             guard enabled else { return }
+            if events.failures > 0 { saveEvents() }
             if events.failures == 0, let ph = keys.posthog, let id = distinctID {
                 while events.count > 0 {
                     let batch = events.takeBatch()
                     group.enter()
                     post(ph.batchURL, Data(PostHogBatch.build(apiKey: ph.key, distinctID: id, events: batch, app: app).utf8),
-                         "application/json", [:]) { _ in group.leave() }
+                         "application/json", [:]) { [self] status in
+                        guard SendResult.shouldRetry(status: status) else { return group.leave() }
+                        q.async { [self] in
+                            defer { group.leave() }
+                            guard enabled, !pulse.retired else { return }
+                            events.putBack(batch)
+                            saveEvents()
+                        }
+                    }
                 }
             }
             if logsRetry.failures == 0, !sendingLogs, let dsn = keys.sentry, !logs.isEmpty {
@@ -193,7 +205,10 @@ final class TelemetrySender: @unchecked Sendable {
         crashRetry = RetrySchedule(dueAt: nil)
         logsRetry = RetrySchedule(dueAt: nil)
         crashPending = 0
-        if keys.posthog != nil { distinctID = loadOrMakeID() }
+        if keys.posthog != nil {
+            distinctID = loadOrMakeID()
+            for e in savedEvents(now: now) { events.push(e) }
+        }
         if keys.any {
             startTimer()
             startPathMonitor()
@@ -221,6 +236,24 @@ final class TelemetrySender: @unchecked Sendable {
             for f in files { try? fm.removeItem(at: f) }
         }
         if let u = idURL { try? fm.removeItem(at: u) }
+        if let u = savedURL { try? fm.removeItem(at: u) }
+    }
+
+    /// Keeps what is queued for the next start.
+    private func saveEvents() {
+        guard let u = savedURL, events.count > 0, let d = SavedEvents.encode(events.items) else { return }
+        _ = Report.attempt("The usage events couldn't be kept") { try d.write(to: u, options: .atomic) }
+    }
+
+    /// What the last run couldn't send. The file goes first, so nothing is
+    /// ever sent twice.
+    private func savedEvents(now: UInt64) -> [QueuedEvent] {
+        let fm = FileManager.default
+        guard let u = savedURL, fm.fileExists(atPath: u.path) else { return [] }
+        let size = (try? fm.attributesOfItem(atPath: u.path))?[.size] as? Int ?? Int.max
+        let data = size <= SavedEvents.maxFile ? Report.read(u, "The kept usage events couldn't be read") : nil
+        guard Report.attempt("The kept usage events couldn't be deleted", { try fm.removeItem(at: u) }) != nil else { return [] }
+        return data.map { SavedEvents.decode($0, now: now) } ?? []
     }
 
     private func startTimer() {

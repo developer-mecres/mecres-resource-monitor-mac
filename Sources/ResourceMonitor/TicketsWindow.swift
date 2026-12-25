@@ -142,7 +142,8 @@ final class TicketsWindow: NSObject, NSWindowDelegate {
             row.widthAnchor.constraint(equalTo: rows.widthAnchor).isActive = true
         }
         head.stringValue = "My tickets"
-        sub.stringValue = tickets.isEmpty ? Support.ticketsEmpty : "Pick a ticket to read it."
+        let waiting = OutboxText.waiting(Outbox.shared.waitingSupport)
+        sub.stringValue = (tickets.isEmpty ? Support.ticketsEmpty : "Pick a ticket to read it.") + (waiting.isEmpty ? "" : " \(waiting)")
         status.stringValue = ""
         listScroll.isHidden = tickets.isEmpty
         threadScroll.isHidden = true

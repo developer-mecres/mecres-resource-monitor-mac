@@ -110,6 +110,8 @@ it the alert still fires and says it couldn't name the folder.
 
 `~/Library/Application Support/Mecres/ResourceMonitor/`
 
+- `outbox/`: feedback and support requests you sent that wait for a
+  connection, deleted once they arrive (docs/TELEMETRY.md).
 - `settings.json`: every setting (the same ones as the Settings and
   Display screens). **Open the settings file** on the Settings screen opens it; the app picks up your changes within one refresh. A value it can't
   read is reset to its default; the rest are kept.

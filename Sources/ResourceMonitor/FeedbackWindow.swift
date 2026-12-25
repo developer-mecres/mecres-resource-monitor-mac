@@ -2,7 +2,8 @@
 // Sends PostHog survey responses (see MonitorCore/Feedback.swift), whatever
 // the "Share usage data" setting says: one for the feedback when Send is
 // pressed and, if the window was opened with Happy or Angry, exactly one for
-// the rating (with the text on Send, the rating alone on closing).
+// the rating (with the text on Send, the rating alone on closing). What can't
+// be sent now waits on this Mac (Outbox.swift).
 
 import AppKit
 import MonitorCore
@@ -10,8 +11,6 @@ import MonitorCore
 @MainActor
 final class FeedbackWindow: NSObject, NSWindowDelegate {
     private static var current: FeedbackWindow?
-    /// No redirects, bounded timeouts, fails at once offline (Net.swift).
-    private static let session = Net.session(requestTimeout: 15, resourceTimeout: 20)
 
     private let window: NSWindow
     private var message = NSTextView()
@@ -73,12 +72,15 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
     func windowShouldClose(_ sender: NSWindow) -> Bool { !sending }
 
     func windowWillClose(_ notification: Notification) {
-        sendPendingRating(with: nil)
+        if let item = pendingRating(with: nil) { Outbox.shared.submit(item) { _ in } }
         FeedbackWindow.current = nil
     }
 
-    /// Quitting with the form open counts as closing it.
-    static func closeForQuit() { current?.sendPendingRating(with: nil) }
+    /// Quitting with the form open counts as closing it. The app doesn't wait
+    /// for an answer, so the rating goes out at the next start.
+    static func closeForQuit() {
+        if let item = current?.pendingRating(with: nil) { Outbox.shared.keep(item) }
+    }
 
     private func setRating(_ liked: Bool) {
         rating = liked
@@ -147,7 +149,7 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
         email.setAccessibilityLabel("Your email, optional")
 
         let privacy = NSTextField(wrappingLabelWithString:
-            "Pressing Send sends this text, the category, the email, your rating if you gave one, the app version and your macOS version, over HTTPS to Mecres. Nothing else about you or your Mac is sent.")
+            "Pressing Send sends this text, the category, the email, your rating if you gave one, the app version and your macOS version, over HTTPS to Mecres. Nothing else about you or your Mac is sent. \(OutboxText.privacy)")
         privacy.font = .systemFont(ofSize: 11)
         privacy.textColor = .secondaryLabelColor
         privacy.preferredMaxLayoutWidth = 470
@@ -222,42 +224,38 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
                                          os: FeedbackWindow.osName, origin: TelemetrySender.origin)
             setBusy(true)
             show("Sending...", ok: true)
-            post(body, fb)
+            // Holds the window object, so a rating still follows whatever happens.
+            Outbox.shared.submit(Outbox.item(.feedback, body)) { outcome in self.finished(fb, outcome) }
         }
     }
 
-    /// The one rating response for the tap, if it is still owed. No retry.
-    private func sendPendingRating(with fb: Feedback?) {
-        guard let liked = rating else { return }
+    /// The one rating response for the tap, if it is still owed.
+    private func pendingRating(with fb: Feedback?) -> OutboxItem? {
+        guard let liked = rating else { return nil }
         rating = nil
         let body = FeedbackForm.ratingBody(liked: liked, feedback: fb, distinctID: FeedbackWindow.randomID("rt-"),
                                            version: FeedbackWindow.version, os: FeedbackWindow.osName, origin: TelemetrySender.origin)
-        Net.post(FeedbackWindow.session, FeedbackForm.captureURL, body: Data(body.utf8), contentType: "application/json") { code in
-            if !SendResult.isSuccess(status: code) { Report.failed("A rating couldn't be sent", code: code) }
-        }
+        return Outbox.item(.rating, body)
     }
 
-    private func post(_ body: String, _ fb: Feedback) {
-        // A captive portal's redirect, or a reply from another host, is not
-        // "sent": only a 2xx from PostHog's own host is (Net.post).
-        Net.post(FeedbackWindow.session, FeedbackForm.captureURL, body: Data(body.utf8), contentType: "application/json") { [weak self] code in
-            if !SendResult.isSuccess(status: code) { Report.failed("Feedback couldn't be sent", code: code) }
-            Task { @MainActor in self?.finished(fb, ok: SendResult.isSuccess(status: code)) }
-        }
-    }
-
-    private func finished(_ fb: Feedback, ok: Bool) {
+    private func finished(_ fb: Feedback, _ outcome: Outbox.Outcome) {
         setBusy(false)
-        if ok {
+        var waits = false, done = false
+        switch outcome {
+        case .sent: done = true
+        case .kept: (done, waits) = (true, true)
+        case .refused, .failed: break
+        }
+        if done {
             sent = true
-            sendPendingRating(with: fb)
+            if let item = pendingRating(with: fb) { Outbox.shared.submit(item) { _ in } }
             ratingNote.isHidden = true
             chips.forEach { $0.isEnabled = false }
             message.isEditable = false
             email.isEnabled = false
             cancelButton.isHidden = true
             sendButton.title = "Close"
-            show("Sent. Thank you, it helps us a lot.", ok: true, done: true)
+            show(waits ? "Thank you. \(OutboxText.kept)" : "Sent. Thank you, it helps us a lot.", ok: true, done: !waits)
         } else {
             show("Couldn't send it. Check your internet connection and try again.", ok: false)
         }

@@ -103,6 +103,13 @@ public enum Support {
         ]).text()
     }
 
+    /// What was typed, read back from such a body: a request that waited
+    /// becomes a ticket once it is sent.
+    public static func request(fromBody body: String) -> SupportRequest? {
+        guard let o = object(Data(body.utf8)), let m = o["message"] as? String, let e = o["email"] as? String else { return nil }
+        return SupportRequest(message: m, email: e)
+    }
+
     /// The body of POST /v1/tickets (at most 20 tickets).
     public static func listBody(_ tickets: [SupportTicket]) -> String {
         JSONOut.obj([("tickets", .arr(tickets.prefix(SupportStore.maxList).map {
