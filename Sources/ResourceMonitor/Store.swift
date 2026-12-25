@@ -1,7 +1,10 @@
 // Settings, the Activity log and the usage history on disk, in
 // ~/Library/Application Support/Mecres/ResourceMonitor. Settings are written
-// atomically, so a crash or full disk never leaves half a file.
+// atomically, so a crash or full disk never leaves half a file. A copy of the
+// last good settings is kept beside them, for when the file gets damaged
+// some other way.
 
+import Darwin
 import Foundation
 import MonitorCore
 
@@ -25,6 +28,7 @@ enum Store {
     private static let logUnsaved = "The activity log couldn't be saved"
 
     static var settingsURL: URL? { dir?.appendingPathComponent("settings.json") }
+    private static var settingsCopyURL: URL? { dir?.appendingPathComponent("settings.backup.json") }
     static var activityURL: URL? { dir?.appendingPathComponent("activity.jsonl") }
 
     static var usageURL: URL? { dir?.appendingPathComponent("usage.json") }
@@ -46,19 +50,43 @@ enum Store {
     }
 
     static func loadSettings() -> Settings {
-        guard let u = settingsURL, let d = Report.read(u, "The settings couldn't be read") else { return Settings() }
-        return Settings.fromJSON(d)
+        guard let u = settingsURL else { return Settings() }
+        return loadSettings(u, copy: settingsCopyURL)
+    }
+
+    /// No file: a first start, or the user deleted it to start again.
+    static func loadSettings(_ u: URL, copy: URL?) -> Settings {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: u.path) else { return Settings() }
+        if let d = Report.read(u, "The settings couldn't be read"), let s = Settings.parse(d) { return s }
+        // Kept under another name: someone may have typed in it.
+        let aside = u.deletingLastPathComponent().appendingPathComponent("settings.damaged.json")
+        try? fm.removeItem(at: aside)
+        _ = Report.attempt("The damaged settings couldn't be put aside") { try fm.moveItem(at: u, to: aside) }
+        if let copy, let d = Report.read(copy, "The copy of the settings couldn't be read"), let s = Settings.parse(d) {
+            Report.failed("The settings were damaged; the last good ones are used")
+            return s
+        }
+        Report.failed("The settings were damaged and start again")
+        return Settings.afterDamage()
     }
 
     @discardableResult
     static func save(_ s: Settings) -> Bool {
         guard let u = settingsURL else { return false }
-        return write(s.toJSON(), to: u, "The settings couldn't be saved")
+        let d = s.toJSON()
+        guard write(d, to: u, "The settings couldn't be saved") else { return false }
+        if let c = settingsCopyURL { _ = write(d, to: c, "The copy of the settings couldn't be saved") }
+        return true
     }
 
+    /// Asked on every reading, so one plain call: FileManager would also
+    /// look up the names of the file's owner and group.
     static func settingsModified() -> Date? {
         guard let u = settingsURL else { return nil }
-        return (try? FileManager.default.attributesOfItem(atPath: u.path))?[.modificationDate] as? Date
+        var st = stat()
+        guard stat(u.path, &st) == 0 else { return nil }
+        return Date(timeIntervalSince1970: TimeInterval(st.st_mtimespec.tv_sec) + TimeInterval(st.st_mtimespec.tv_nsec) / 1e9)
     }
 
     /// Load, apply retention, and rewrite the file if anything was dropped.

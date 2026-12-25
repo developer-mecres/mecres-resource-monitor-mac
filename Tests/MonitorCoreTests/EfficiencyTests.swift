@@ -47,6 +47,13 @@ final class EfficiencyTests: XCTestCase {
         XCTAssertEqual(st.count, 1000)
     }
 
+    /// A file that is damaged as a whole is told apart from one bad value.
+    func testDamagedSettingsAreNoticed() {
+        for bad in ["", "{", "{\"mem_limit\": 70", "[1]", "null"] { XCTAssertNil(Settings.parse(Data(bad.utf8)), bad) }
+        XCTAssertEqual(Settings.parse(Data("{\"mem_limit\":\"x\",\"cpu_limit\":70}".utf8))?.cpuLimit, 70)
+        XCTAssertFalse(Settings.afterDamage().maySendData(needsConsent: false))
+    }
+
     func testSystemWriters() {
         for n in ["kernel_task", "Launchd", "SYSTEM", "idle"] { XCTAssertTrue(WriteTracker.isSystem(n), n) }
         for n in ["", "java", "Safari", "Dropbox", "WindowServe", "launchd2"] { XCTAssertFalse(WriteTracker.isSystem(n), n) }

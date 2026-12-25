@@ -78,6 +78,7 @@ enum SelfTest {
 
         // Folder sizes in a temporary folder.
         folderTest()
+        settingsTest()
 
         // No network: sends fail fast and are kept; network numbers stay sane.
         offlineTest()
@@ -293,6 +294,30 @@ enum SelfTest {
         var calls = 0
         let c = FolderSizer(root: path, devices: devices).run(list: { try DiskLister.list($0, $1) }, cancelled: { calls += 1; return calls > 1 }, progress: { _ in })
         check(c.cancelled && !c.done, "a scan can be cancelled")
+    }
+
+    /// A damaged settings file: the last good copy is used, and without one
+    /// nothing is shared.
+    private static func settingsTest() {
+        let fm = FileManager.default
+        let dir = fm.temporaryDirectory.appendingPathComponent("mrm-selftest-settings-\(UUID().uuidString)", isDirectory: true)
+        defer { try? fm.removeItem(at: dir) }
+        let file = dir.appendingPathComponent("settings.json"), copy = dir.appendingPathComponent("settings.backup.json")
+        var good = Settings()
+        good.memLimit = 77
+        func damage() -> Bool { (try? Data("{\"mem_limit\": 7".utf8).write(to: file)) != nil }
+        do {
+            try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+            try good.toJSON().write(to: copy)
+        } catch { return check(false, "make the settings test folder") }
+        check(Store.loadSettings(file, copy: copy) == Settings(), "no settings file is a first start")
+        check(damage() && Store.loadSettings(file, copy: copy) == good, "damaged settings: the last good ones are used")
+        check(!fm.fileExists(atPath: file.path) && fm.fileExists(atPath: dir.appendingPathComponent("settings.damaged.json").path),
+              "the damaged file is put aside")
+        try? Data("junk".utf8).write(to: copy)
+        check(damage() && !Store.loadSettings(file, copy: copy).shareData, "with no good copy, nothing is shared")
+        try? good.toJSON().write(to: file)
+        check(Store.loadSettings(file, copy: copy) == good, "good settings are read")
     }
 
     /// Posts to a port nothing listens on and to a name that doesn't exist,

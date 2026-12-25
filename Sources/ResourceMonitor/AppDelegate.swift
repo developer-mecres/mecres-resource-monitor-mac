@@ -69,6 +69,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     private var timer: Timer?
     private var moveSave: Timer?
     private var appended = 0
+    /// The activity log on disk misses something (a full disk, say). It is
+    /// written again each minute until that works.
+    private var logUnsaved = false
     private let updater = Updater()
     /// Crash reports and usage data; sends only while maySendData allows.
     private var telemetry: TelemetrySender
@@ -271,6 +274,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     func applicationWillTerminate(_ note: Notification) {
         watcher?.stop()
         saveUsage()
+        if logUnsaved { rewriteLog() }
         FeedbackWindow.closeForQuit() // An unsent rating still goes.
         telemetry.track("session_ended")
         telemetry.flush(timeout: 2) // Waits at most 2 seconds.
@@ -346,16 +350,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
                     if episodes.count > AppDelegate.maxEpisodes { episodes.removeFirst() }
                 }
                 telemetry.track("alert_shown", ["kind": .text(a.kind.rawValue)])
-                Store.append(e)
-                appended += 1
                 entries.insert(e, at: 0)
+                // After a failed write the file may end in half a line.
+                if logUnsaved || !Store.append(e) { logUnsaved = true } else { appended += 1 }
                 lastID = e.id
             }
             if entries.count > ActivityLog.maxEntries { entries.removeLast(entries.count - ActivityLog.maxEntries) }
             // Keep the file near the limit too, without rewriting it often.
             if appended > ActivityLog.maxEntries / 4 && entries.count >= ActivityLog.maxEntries {
-                Store.rewriteActivity(entries)
-                appended = 0
+                rewriteLog()
             }
             if shouldNotify(cfg, now: s.at, pausedUntil: pausedUntil), let newest = fired.last {
                 let more = fired.count - 1
@@ -368,6 +371,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
             main?.activity.show(entries)
         }
         settleSpikes()
+        if newMinute, logUnsaved { rewriteLog() }
         if newMinute, let w = main, w.window.isVisible { w.activity.refreshGraph() }
         if let n = spikeNote, s.at >= n.until { showSpikeNote(n.entry) }
         hist.append(HistPoint(cpu: s.cpuPercent, mem: s.memPercent, down: s.netDownBps, gpu: s.gpuPercent, temp: s.tempC))
@@ -455,9 +459,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         entriesChanged()
     }
 
-    private func entriesChanged() {
-        Store.rewriteActivity(entries)
+    private func rewriteLog() {
+        logUnsaved = !Store.rewriteActivity(entries)
         appended = 0
+    }
+
+    private func entriesChanged() {
+        rewriteLog()
         main?.activity.show(entries)
     }
 
@@ -525,7 +533,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         guard let d, d != settingsDate else { return }
         settingsDate = d
         guard let u = Store.settingsURL, let data = try? Data(contentsOf: u) else { return }
-        let new = Settings.fromJSON(data)
+        // Half saved, or a typing mistake: what is in use stays.
+        guard let new = Settings.parse(data) else { return Report.failed("An edited settings file couldn't be read") }
         if new != cfg {
             let old = cfg
             cfg = new

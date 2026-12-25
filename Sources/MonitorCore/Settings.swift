@@ -154,10 +154,22 @@ public struct Settings: Codable, Equatable, Sendable {
     }
 
     /// Parse stored JSON; anything unreadable falls back to defaults.
-    public static func fromJSON(_ data: Data) -> Settings {
-        var s = (try? JSONDecoder().decode(Settings.self, from: data)) ?? Settings()
+    public static func fromJSON(_ data: Data) -> Settings { parse(data) ?? Settings() }
+
+    /// Nil when the text as a whole can't be read (half a file, a typing
+    /// mistake). One bad value only resets itself.
+    public static func parse(_ data: Data) -> Settings? {
+        guard var s = try? JSONDecoder().decode(Settings.self, from: data) else { return nil }
         s.migrate()
         s.sanitize()
+        return s
+    }
+
+    /// Where to start when the file and its copy are both damaged. What the
+    /// user had chosen about sharing is lost, so nothing is shared.
+    public static func afterDamage() -> Settings {
+        var s = Settings()
+        s.shareData = false
         return s
     }
 
