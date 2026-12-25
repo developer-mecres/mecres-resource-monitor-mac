@@ -216,6 +216,36 @@ enum SelfTest {
         for _ in 0..<20 { ProcReader.noteStarters(windows: false) }
         check(Date().timeIntervalSince(n) < 0.5, "noting starters takes \(String(format: "%.1f", Date().timeIntervalSince(n) * 50)) ms")
         for p in left { kill(p.pid, SIGKILL) }
+        costTest()
+    }
+
+    /// What each part of a reading costs here, in the log for REVIEW.md, and
+    /// that one reading stays cheap.
+    private static func costTest() {
+        func ms(_ name: String, _ rounds: Int = 20, _ work: () -> Void) -> Double {
+            let t = ProcessInfo.processInfo.systemUptime
+            for _ in 0..<rounds { work() }
+            let each = (ProcessInfo.processInfo.systemUptime - t) * 1000 / Double(rounds)
+            print("cost: \(name) \(String(format: "%.3f", each)) ms")
+            return each
+        }
+        let io = IoReader(), sampler = Sampler()
+        let pids = ProcReader.pids()
+        check(io.read(pids).contains { $0.pid == getpid() }, "this app is among the processes read")
+        check(io.read([]).isEmpty, "no process list, no processes")
+        _ = ms("process list (\(pids.count))") { _ = ProcReader.pids() }
+        _ = ms("who started what") { ProcReader.noteStarters(windows: false, pids) }
+        _ = ms("disk writes per process") { _ = io.read(pids) }
+        _ = ms("space with purgeable") { _ = Sampler.space("/") }
+        var fs = statfs()
+        _ = ms("space without purgeable") { _ = statfs("/", &fs) }
+        let whole = ms("whole reading") {
+            _ = sampler.sample()
+            let now = ProcReader.pids()
+            ProcReader.noteStarters(windows: false, now)
+            _ = io.read(now)
+        }
+        check(whole < 100, "one reading is cheap")
     }
 
     private static func killTest() {

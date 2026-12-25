@@ -21,22 +21,15 @@ import MonitorCore
 final class IoReader {
     private struct Key: Hashable { var pid: Int32; var start: UInt64 }
     private var names: [Key: String] = [:]
-    private var pids: [Int32] = []
 
-    func read() -> [IoSample] {
-        // Room for the processes now plus some that start meanwhile.
-        let n = proc_listallpids(nil, 0)
-        guard n > 0 else { return [] }
-        let want = Int(n) + 64
-        if pids.count < want { pids = [Int32](repeating: 0, count: want) }
-        let got = pids.withUnsafeMutableBytes { buf in
-            proc_listallpids(buf.baseAddress, Int32(buf.count))
-        }
-        guard got > 0 else { return [] }
+    /// `pids`: every process now, from ProcReader.pids().
+    func read(_ pids: [pid_t]) -> [IoSample] {
+        // The list couldn't be read: keep the names.
+        guard !pids.isEmpty else { return [] }
         var out: [IoSample] = []
-        out.reserveCapacity(Int(got))
+        out.reserveCapacity(pids.count)
         var live = Set<Key>()
-        for pid in pids.prefix(Int(got)) where pid > 0 {
+        for pid in pids where pid > 0 {
             var info = rusage_info_v2()
             let r = withUnsafeMutablePointer(to: &info) { p in
                 p.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) {

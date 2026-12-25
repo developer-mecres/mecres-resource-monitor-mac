@@ -345,8 +345,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         usage.cpu(s.cpuPercent)
         usage.net(down: s.netDownBps, up: s.netUpBps)
         let due = usage.due(s.at)
-        ProcReader.noteStarters(windows: due)
-        let samples = cfg.storageSpike || due ? io.read() : []
+        let pids = ProcReader.pids() // Asked once per reading, for both.
+        ProcReader.noteStarters(windows: due, pids)
+        let samples = cfg.storageSpike || due ? io.read(pids) : []
         let swap = IoReader.swapBytes()
         if cfg.storageSpike {
             spikes.recordWrites(at: s.at, samples, cfg)

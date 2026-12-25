@@ -86,9 +86,9 @@ enum ProcReader {
 
     /// Remembers who started what: one macOS call per process, about a
     /// millisecond in all. `windows` also notes which programs have one.
-    static func noteStarters(windows: Bool) {
+    static func noteStarters(windows: Bool, _ pids: [pid_t] = pids()) {
         let at = UInt64(max(Date().timeIntervalSince1970, 0) * 1e6)
-        starters.note(at: at, pids().compactMap { seen($0) })
+        starters.note(at: at, pids.compactMap { seen($0) })
         if windows { starters.windows(windowed()) }
     }
 
