@@ -83,10 +83,11 @@ of at most 50, every 60 seconds, and once more when the app quits (waits at
 most 2 seconds). A failed send keeps the batch for the next try.
 On the Mac the next try after a failure waits 1, 2, 4, 8, then 15 minutes
 (see "Offline" below), and quitting doesn't wait at all after a failed send.
-Events the Mac couldn't send by the time it quits are kept in
-`telemetry_events.json` in the data folder. The next start takes them back
-(at most 200, at most 7 days old), checks them against the allow-list again
-and deletes the file.
+Events and Sentry log lines the Mac couldn't send by the time it quits are kept
+in `unsent.json` in the data folder; while offline it is also written every 10
+minutes. The next start takes them back (at most 200 events and 100 lines, at
+most 7 days old, 256 KB), checks them against the allow-list and the scrubber
+again and deletes the file. A damaged file is dropped.
 
 Wire format: `POST {host}/batch/`, `Content-Type: application/json`:
 
@@ -185,13 +186,17 @@ that the message waits, and what it says about privacy covers it. Text that is
 typed but not sent is never written to disk.
 
 - `outbox/` in the data folder: one file per message, readable by this user
-  only, left out of Time Machine. At most 20, at most 256 KB each, at most 14
-  days old. A damaged file is deleted.
+  only, left out of Time Machine. At most 5, at most 256 KB each, at most 7
+  days old (the text of a support request 30). A damaged file is deleted.
 - Tried again after 1, 2, 4, 8, then every 15 minutes, one message at a time,
   and at least 15 seconds apart when the network comes back or the Mac wakes.
   Nothing runs for it while nothing waits.
 - Each message keeps its own id (`request_id`, `$survey_submission_id`), so one
   that arrives twice can be told apart.
+- The support service recognises a `request_id` for 24 hours. So a support
+  request is sent again by itself for 20 hours only: it can't make two tickets.
+  After that, or when it is refused, a notification says so, and Contact support
+  opens with the text filled in.
 - A support request that had waited becomes a ticket, and a notification gives
   its number. My tickets says how many still wait; "Clear my support data"
   deletes those too.
@@ -245,7 +250,7 @@ In PostHog, also turn on "Discard client IP data" in the project settings.
   serial queue, ephemeral `URLSession`, 15 s timeout, no cookies or cache) and
   `Sources/ResourceMonitor/CrashCapture.swift` (crash files).
 - Data folder: `~/Library/Application Support/Mecres/ResourceMonitor/`
-  (`telemetry_id`, `telemetry_events.json`, `crashes/`, `outbox/`).
+  (`telemetry_id`, `unsent.json`, `crashes/`, `outbox/`).
 - Keys are read from the app's `Info.plist` (`MecresSentryDSN`,
   `MecresPostHogKey`, `MecresPostHogHost`), which `scripts/make-app.sh` fills
   from the `SENTRY_DSN`, `POSTHOG_KEY` and `POSTHOG_HOST` environment

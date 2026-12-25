@@ -50,7 +50,7 @@ Quitting waits at most a second for the folder watcher and two for the sender.
 ## Damaged files
 
 `settings.json` that can't be read as a whole is put aside as
-`settings.damaged.json`, and the last good settings (`settings.backup.json`)
+`settings.bad.json`, and the last good settings (`settings.json.bak`)
 are used. Without those the settings start again with sharing off. A mistake in
 a file edited by hand while the app runs changes nothing. An activity log that
 couldn't be written (a full disk) is written again each minute until it works.

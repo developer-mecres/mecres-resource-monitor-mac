@@ -28,7 +28,7 @@ enum Store {
     private static let logUnsaved = "The activity log couldn't be saved"
 
     static var settingsURL: URL? { dir?.appendingPathComponent("settings.json") }
-    private static var settingsCopyURL: URL? { dir?.appendingPathComponent("settings.backup.json") }
+    private static var settingsCopyURL: URL? { dir?.appendingPathComponent("settings.json.bak") }
     static var activityURL: URL? { dir?.appendingPathComponent("activity.jsonl") }
 
     static var usageURL: URL? { dir?.appendingPathComponent("usage.json") }
@@ -60,7 +60,7 @@ enum Store {
         guard fm.fileExists(atPath: u.path) else { return Settings() }
         if let d = Report.read(u, "The settings couldn't be read"), let s = Settings.parse(d) { return s }
         // Kept under another name: someone may have typed in it.
-        let aside = u.deletingLastPathComponent().appendingPathComponent("settings.damaged.json")
+        let aside = u.deletingLastPathComponent().appendingPathComponent("settings.bad.json")
         try? fm.removeItem(at: aside)
         _ = Report.attempt("The damaged settings couldn't be put aside") { try fm.moveItem(at: u, to: aside) }
         if let copy, let d = Report.read(copy, "The copy of the settings couldn't be read"), let s = Settings.parse(d) {

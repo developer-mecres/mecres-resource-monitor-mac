@@ -25,6 +25,8 @@ final class SupportWindow: NSObject, NSWindowDelegate {
     /// Made when the form opens, kept across retries of the same text.
     private var requestID = UUID().uuidString.lowercased()
     private var lastTried: SupportRequest?
+    /// The kept request whose text the form was opened with.
+    private var draftID: String?
 
     /// Opens the window, or brings the open one forward.
     static func show() {
@@ -38,7 +40,17 @@ final class SupportWindow: NSObject, NSWindowDelegate {
         w.window.center()
         w.window.makeKeyAndOrderFront(nil)
         w.window.makeFirstResponder(w.message)
+        w.useDraft()
         w.syncWait()
+    }
+
+    /// Fills in the text of a request that didn't get through.
+    private func useDraft() {
+        guard let d = Outbox.shared.draft() else { return }
+        draftID = d.id
+        message.string = d.request.message
+        email.stringValue = d.request.email
+        show(OutboxText.draft, color: .secondaryLabelColor)
     }
 
     override init() {
@@ -87,7 +99,7 @@ final class SupportWindow: NSObject, NSWindowDelegate {
         email.setAccessibilityLabel("Your email")
 
         let reason = small(Support.emailReason)
-        let privacy = small("\(Support.privacyLine) \(OutboxText.privacy)")
+        let privacy = small("\(Support.privacyLine) \(OutboxText.supportPrivacy)")
         status.font = .systemFont(ofSize: 12)
         status.preferredMaxLayoutWidth = 470
 
@@ -218,6 +230,8 @@ final class SupportWindow: NSObject, NSWindowDelegate {
     private func formDone() {
         SupportWindow.waitUntil = SupportWindow.now() + Support.cooldownSecs
         sent = true
+        if let id = draftID { Outbox.shared.forget(id) }
+        draftID = nil
         message.string = ""
         message.isEditable = false
         email.isEnabled = false

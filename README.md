@@ -110,6 +110,7 @@ it the alert still fires and says it couldn't name the folder.
 
 `~/Library/Application Support/Mecres/ResourceMonitor/`
 
+- `settings.json.bak`: the last good copy of the settings.
 - `outbox/`: feedback and support requests you sent that wait for a
   connection, deleted once they arrive (docs/TELEMETRY.md).
 - `settings.json`: every setting (the same ones as the Settings and

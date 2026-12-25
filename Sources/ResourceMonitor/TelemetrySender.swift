@@ -12,8 +12,8 @@
 // q, only while sharing is on) and waking from sleep move the next try
 // forward. Nothing here ever blocks the main thread, except flush() at
 // quit, which waits at most its timeout and not at all after a failed send.
-// Usage events that couldn't be sent by then are kept in a file and sent at the
-// next start.
+// What couldn't be sent by then is kept in unsent.json and sent at the next
+// start. While offline the file is also written every 10 minutes.
 
 import Darwin
 import Foundation
@@ -52,8 +52,10 @@ final class TelemetrySender: @unchecked Sendable {
     private var forceDue = false // Self-test only.
 
     private var crashDir: URL? { CrashCapture.crashDir(dataDir) }
+    /// When unsent.json was last written; nil when there is none.
+    private var savedAt: UInt64?
     private var idURL: URL? { dataDir?.appendingPathComponent("telemetry_id") }
-    private var savedURL: URL? { dataDir?.appendingPathComponent("telemetry_events.json") }
+    private var savedURL: URL? { dataDir?.appendingPathComponent("unsent.json") }
 
     init(dataDir: URL?, keys: TelemetryKeys, app: AppInfo, pulse: Pulse = Pulse(), post: Post? = nil) {
         self.dataDir = dataDir
@@ -135,7 +137,7 @@ final class TelemetrySender: @unchecked Sendable {
 
     /// At quit: sends what is queued and waits at most `timeout` seconds.
     /// After a failed send (most likely offline) it doesn't wait at all,
-    /// so quitting is never held up. Events that didn't go are written to a
+    /// so quitting is never held up. What didn't go is written to a
     /// file for the next start.
     func flush(timeout: TimeInterval) {
         guard !pulse.retired else { return }
@@ -145,8 +147,9 @@ final class TelemetrySender: @unchecked Sendable {
         run { [self] in
             defer { group.leave() }
             guard enabled else { return }
-            if events.failures > 0 { saveEvents() }
-            if events.failures == 0, let ph = keys.posthog, let id = distinctID {
+            let offline = events.failures > 0 || logsRetry.failures > 0
+            defer { saveUnsent() }
+            if !offline, let ph = keys.posthog, let id = distinctID {
                 while events.count > 0 {
                     let batch = events.takeBatch()
                     group.enter()
@@ -157,12 +160,12 @@ final class TelemetrySender: @unchecked Sendable {
                             defer { group.leave() }
                             guard enabled, !pulse.retired else { return }
                             events.putBack(batch)
-                            saveEvents()
+                            saveUnsent()
                         }
                     }
                 }
             }
-            if logsRetry.failures == 0, !sendingLogs, let dsn = keys.sentry, !logs.isEmpty {
+            if !offline, !sendingLogs, let dsn = keys.sentry, !logs.isEmpty {
                 group.enter()
                 postLogs(dsn) { group.leave() }
             }
@@ -180,9 +183,10 @@ final class TelemetrySender: @unchecked Sendable {
         let auth = SentryEnvelope.authHeader(key: dsn.publicKey, version: app.version)
         post(dsn.envelopeURL, Data(body.utf8), "application/x-sentry-envelope", ["X-Sentry-Auth": auth]) { [weak self] status in
             guard let self else { done(); return }
-            defer { done() }
-            self.run {
-                guard gen == self.generation else { return } // Turned off meanwhile: dropped.
+            // Not run {}: `done` must be called also when this one is retired.
+            self.q.async {
+                defer { done() }
+                guard !self.pulse.retired, gen == self.generation else { return } // Turned off meanwhile: dropped.
                 self.sendingLogs = false
                 if SendResult.shouldRetry(status: status) {
                     self.logsRetry.failed(now: TelemetrySender.now()) // Kept for the next try.
@@ -190,6 +194,7 @@ final class TelemetrySender: @unchecked Sendable {
                     self.logsRetry.succeeded()
                     self.logs.removeFirst(min(batch.count, self.logs.count))
                 }
+                if self.savedAt != nil { self.saveUnsent() }
             }
         }
     }
@@ -207,8 +212,10 @@ final class TelemetrySender: @unchecked Sendable {
         crashPending = 0
         if keys.posthog != nil {
             distinctID = loadOrMakeID()
-            for e in savedEvents(now: now) { events.push(e) }
         }
+        let kept = takeUnsent(now: now)
+        if keys.posthog != nil { for e in kept.events { events.push(e) } }
+        if keys.sentry != nil { logs = kept.logs }
         if keys.any {
             startTimer()
             startPathMonitor()
@@ -237,23 +244,33 @@ final class TelemetrySender: @unchecked Sendable {
         }
         if let u = idURL { try? fm.removeItem(at: u) }
         if let u = savedURL { try? fm.removeItem(at: u) }
+        savedAt = nil
     }
 
-    /// Keeps what is queued for the next start.
-    private func saveEvents() {
-        guard let u = savedURL, events.count > 0, let d = SavedEvents.encode(events.items) else { return }
+    /// Makes unsent.json hold what is queued now, and nothing that is being
+    /// sent. Deletes it when nothing is queued.
+    private func saveUnsent() {
+        guard let u = savedURL else { return }
+        let lines = sendingLogs ? [] : logs
+        guard events.count > 0 || !lines.isEmpty, let d = Unsent.encode(events: events.items, logs: lines) else {
+            if savedAt != nil { try? FileManager.default.removeItem(at: u) }
+            savedAt = nil
+            return
+        }
+        savedAt = TelemetrySender.now() // Also when it fails: not again at once.
         _ = Report.attempt("The usage events couldn't be kept") { try d.write(to: u, options: .atomic) }
     }
 
     /// What the last run couldn't send. The file goes first, so nothing is
     /// ever sent twice.
-    private func savedEvents(now: UInt64) -> [QueuedEvent] {
+    private func takeUnsent(now: UInt64) -> (events: [QueuedEvent], logs: [LogLine]) {
         let fm = FileManager.default
-        guard let u = savedURL, fm.fileExists(atPath: u.path) else { return [] }
+        let none: (events: [QueuedEvent], logs: [LogLine]) = (events: [], logs: [])
+        guard let u = savedURL, fm.fileExists(atPath: u.path) else { return none }
         let size = (try? fm.attributesOfItem(atPath: u.path))?[.size] as? Int ?? Int.max
-        let data = size <= SavedEvents.maxFile ? Report.read(u, "The kept usage events couldn't be read") : nil
-        guard Report.attempt("The kept usage events couldn't be deleted", { try fm.removeItem(at: u) }) != nil else { return [] }
-        return data.map { SavedEvents.decode($0, now: now) } ?? []
+        let data = size <= Unsent.maxFile ? Report.read(u, "The kept usage events couldn't be read") : nil
+        guard Report.attempt("The kept usage events couldn't be deleted", { try fm.removeItem(at: u) }) != nil else { return none }
+        return data.map { Unsent.decode($0, now: now) } ?? none
     }
 
     private func startTimer() {
@@ -297,6 +314,7 @@ final class TelemetrySender: @unchecked Sendable {
     private func tick() {
         guard enabled else { return }
         let now = TelemetrySender.now()
+        if events.failures > 0 || logsRetry.failures > 0, !sending, !sendingLogs, Unsent.isDue(last: savedAt, now: now) { saveUnsent() }
         if keys.sentry != nil, crashPending == 0, crashRetry.isDue(now: now) { sendCrashes(now: now) }
         if !sendingLogs, logsRetry.failures == 0 || logsRetry.isDue(now: now), let dsn = keys.sentry,
            logs.count >= 20 || (logs.first.map { now &- $0.at >= 60 } ?? false) {
@@ -317,6 +335,7 @@ final class TelemetrySender: @unchecked Sendable {
                 } else {
                     self.events.sendSucceeded() // Sent, or refused for good (4xx): not tried again.
                 }
+                if self.savedAt != nil, !SendResult.shouldRetry(status: status) { self.saveUnsent() }
             }
         }
     }

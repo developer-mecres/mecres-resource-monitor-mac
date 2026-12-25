@@ -70,6 +70,7 @@ enum SelfTest {
         let cpuNow = ProcReader.read(paths: false).procs.first { $0.pid == me }?.cpuSecs ?? -10
         check((io?.memory ?? 0) > 0 && abs((io?.cpuSecs ?? -20) - cpuNow) < 1, "own process has the same CPU time for the graphs")
         check(Sampler.hasDisk("/"), "the startup volume is on a disk")
+        driveTest()
         activityTest()
         windowTest()
 
@@ -154,6 +155,19 @@ enum SelfTest {
             }
             pane.view.removeFromSuperview()
         }
+    }
+
+    /// The quick readings between two full lists give the same volumes.
+    private static func driveTest() {
+        let s = Sampler()
+        let first = s.sample().volumes
+        let t = Date()
+        let later = (0..<10).map { _ in s.sample().volumes }
+        let took = Date().timeIntervalSince(t) / 10
+        check(first.contains { $0.id == "/" } && later.allSatisfy { $0.map(\.id) == first.map(\.id) && $0.map(\.label) == first.map(\.label) },
+              "every reading has the same \(first.count) volumes (\(String(format: "%.1f", took * 1000)) ms each)")
+        check(later.allSatisfy { $0.allSatisfy { $0.total > 0 && $0.free <= $0.total } }, "free space is never more than the volume")
+        check(took < 0.5, "a reading is quick")
     }
 
     /// The main window lets go of all its memory once it is closed for good.
@@ -302,7 +316,7 @@ enum SelfTest {
         let fm = FileManager.default
         let dir = fm.temporaryDirectory.appendingPathComponent("mrm-selftest-settings-\(UUID().uuidString)", isDirectory: true)
         defer { try? fm.removeItem(at: dir) }
-        let file = dir.appendingPathComponent("settings.json"), copy = dir.appendingPathComponent("settings.backup.json")
+        let file = dir.appendingPathComponent("settings.json"), copy = dir.appendingPathComponent("settings.json.bak")
         var good = Settings()
         good.memLimit = 77
         func damage() -> Bool { (try? Data("{\"mem_limit\": 7".utf8).write(to: file)) != nil }
@@ -312,7 +326,7 @@ enum SelfTest {
         } catch { return check(false, "make the settings test folder") }
         check(Store.loadSettings(file, copy: copy) == Settings(), "no settings file is a first start")
         check(damage() && Store.loadSettings(file, copy: copy) == good, "damaged settings: the last good ones are used")
-        check(!fm.fileExists(atPath: file.path) && fm.fileExists(atPath: dir.appendingPathComponent("settings.damaged.json").path),
+        check(!fm.fileExists(atPath: file.path) && fm.fileExists(atPath: dir.appendingPathComponent("settings.bad.json").path),
               "the damaged file is put aside")
         try? Data("junk".utf8).write(to: copy)
         check(damage() && !Store.loadSettings(file, copy: copy).shareData, "with no good copy, nothing is shared")
@@ -403,7 +417,8 @@ enum SelfTest {
         try? Data("junk".utf8).write(to: folder.appendingPathComponent("junk.json"))
         let second = outbox()
         second.start()
-        check(second.count == 1 && files() == [item.fileName], "it is there after a restart, and a damaged file is deleted")
+        check(second.count == 1 && files() == [item.fileName] && second.waitingSupport == 1, "it is there after a restart, and a damaged file is deleted")
+        check(second.draft() == nil, "it doesn't fill in the form while it is still sent by itself")
         status = 200
         check(outcome(second, Outbox.item(.feedback, "{}")) == "sent" && files() == [item.fileName], "a message that is sent isn't kept")
         status = 400
@@ -416,6 +431,23 @@ enum SelfTest {
         check(outcome(full, Outbox.item(.rating, "{}")) == "failed" && files().count == OutboxRules.maxItems, "the outbox can't grow without end")
         check(asked.count == OutboxRules.maxItems + 4, "each message is tried once at first")
 
+        // A support request that is too old to send again keeps its text.
+        full.clearAllForTest()
+        let old = OutboxItem(id: Outbox.item(.support, "{}").id, kind: .support, at: TelemetrySender.now() - OutboxRules.supportRetrySecs, body: item.body)
+        let before = asked.count
+        full.keep(old)
+        let aged = outbox()
+        var told = 0
+        aged.answered = { _, _ in told += 1 }
+        aged.start()
+        let agedEnd = Date().addingTimeInterval(20)
+        while told == 0, Date() < agedEnd { RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.1)) }
+        check(told == 1 && asked.count == before && aged.draft()?.request.message == "self-test" && aged.waitingSupport == 0,
+              "an old support request isn't sent again, but its text is kept for the form")
+        aged.forget(old.id)
+        check(files().isEmpty, "and deleted once the form has sent it")
+        for _ in 0..<2 { _ = outcome(full, Outbox.item(.rating, "{}")) }
+
         // By itself, some seconds later: the timer, the answer, the file.
         let third = outbox()
         third.start()
@@ -424,7 +456,7 @@ enum SelfTest {
         third.answered = { _, _ in answers += 1 }
         let end = Date().addingTimeInterval(20)
         while answers == 0, Date() < end { RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.1)) }
-        check(answers == 1 && files().count == OutboxRules.maxItems - 1, "what waited is sent by itself after a restart")
+        check(answers == 1 && files().count == 1, "what waited is sent by itself after a restart")
     }
 
     /// The real sender with keys that point at a closed local port: crash
@@ -459,12 +491,14 @@ enum SelfTest {
         t.sendNowForTest()
         let failed = eventually(25) { t.state().failures >= 1 }
         check(failed && t.state().queued == 3, "offline, usage events are kept for the next try")
+        t.log("error", "self-test line")
         let start = Date()
         t.flush(timeout: 2)
         let took = Date().timeIntervalSince(start)
         check(took < 0.5, "quitting while offline doesn't wait (\(String(format: "%.2f", took)) s)")
-        let saved = dir.appendingPathComponent("telemetry_events.json")
-        check(fm.fileExists(atPath: saved.path), "events that couldn't be sent are kept when the app quits")
+        let saved = dir.appendingPathComponent("unsent.json")
+        let kept = (try? Data(contentsOf: saved)).map { Unsent.decode($0, now: TelemetrySender.now()) }
+        check(kept?.events.count == 3 && kept?.logs.count == 1, "events and log lines that couldn't be sent are kept when the app quits")
         let next = TelemetrySender(dataDir: dir, keys: keys, app: TelemetrySender.appInfo(origin: .test))
         next.setEnabled(true)
         check(next.state().queued == 3 && !fm.fileExists(atPath: saved.path), "the next start takes them over")

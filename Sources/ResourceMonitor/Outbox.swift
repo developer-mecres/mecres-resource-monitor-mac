@@ -3,12 +3,16 @@
 // closed in the middle. The rules are in MonitorCore's Outbox.swift.
 //
 // A message is written to disk before it is sent and deleted once it arrived,
-// was refused for good, or is 14 days old. The folder is in the app's own data
+// was refused for good, or is 7 days old. The folder is in the app's own data
 // folder, only this user can open it, and Time Machine leaves it out.
 //
 // One message at a time is tried again: after 1, 2, 4, 8, then every 15
 // minutes, and soon after the network comes back or the Mac wakes. There is
 // no timer and no network watching while nothing waits.
+//
+// A support request is only sent again within the time the service would
+// recognise it, so it never makes two tickets. After that, or when it is
+// refused, its text is held for the form (`draft`), up to 30 days.
 //
 // Everything runs on the main actor; replies hop back to it. Every request
 // ends by itself (Net.swift), so none can hold the rest up for good.
@@ -59,7 +63,7 @@ final class Outbox {
 
     var count: Int { items.count }
     /// Support requests that wait, for the ticket list.
-    var waitingSupport: Int { items.filter { $0.kind == .support && !out.contains($0.id) }.count }
+    var waitingSupport: Int { items.filter { $0.kind == .support && !$0.held && !out.contains($0.id) }.count }
 
     private static func now() -> UInt64 { TelemetrySender.now() }
 
@@ -98,6 +102,7 @@ final class Outbox {
     func submit(_ item: OutboxItem, _ done: @escaping @MainActor @Sendable (Outcome) -> Void) {
         let saved = keep(item)
         out.insert(item.id)
+        lastTry = Outbox.now()
         post(item) { [self] code, data in
             out.remove(item.id)
             if SendResult.isSuccess(status: code) {
@@ -108,7 +113,6 @@ final class Outbox {
                 done(.refused(code, data))
             } else if saved {
                 if retry.nextAt == nil, !trying { retry.failed(now: Outbox.now()) }
-                lastTry = Outbox.now()
                 plan()
                 changed?()
                 done(.kept)
@@ -122,19 +126,25 @@ final class Outbox {
     /// when the app quits.
     @discardableResult
     func keep(_ item: OutboxItem) -> Bool {
-        guard items.count < OutboxRules.maxItems, let folder, let d = item.toData() else { return false }
+        guard items.count < OutboxRules.maxItems else { return false }
+        guard write(item) else {
+            delete(item.fileName) // Whatever was written of it.
+            return false
+        }
+        items.append(item)
+        return true
+    }
+
+    @discardableResult
+    private func write(_ item: OutboxItem) -> Bool {
+        guard let folder, let d = item.toData() else { return false }
         let ok: Void? = Report.attempt("A message couldn't be kept for later") {
             try makeFolder(folder)
             let u = folder.appendingPathComponent(item.fileName)
             try d.write(to: u, options: .atomic)
             try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: u.path)
         }
-        guard ok != nil else {
-            delete(item.fileName) // Whatever was written of it.
-            return false
-        }
-        items.append(item)
-        return true
+        return ok != nil
     }
 
     /// "Clear my support data" also takes back what wasn't sent yet.
@@ -144,11 +154,35 @@ final class Outbox {
         changed?()
     }
 
+    func clearAllForTest() {
+        for i in items { drop(i.id) }
+        plan()
+    }
+
     /// The network came back, or the Mac woke.
     func networkBack() {
-        guard !items.isEmpty else { return }
+        guard waits else { return }
         retry.networkBack(now: Outbox.now())
         plan()
+    }
+
+    /// Something is still to be sent by itself.
+    private var waits: Bool { items.contains { !$0.held } }
+
+    /// The text of a support request that didn't get through, for the form.
+    func draft() -> (id: String, request: SupportRequest)? {
+        guard let i = items.last(where: { $0.held }), let r = Support.request(fromBody: i.body) else { return nil }
+        return (id: i.id, request: r)
+    }
+
+    /// The form has sent that text, or it waits again as a new request.
+    func forget(_ id: String) { drop(id) }
+
+    /// Stops sending a support request by itself, and keeps its text.
+    private func hold(_ id: String) {
+        guard let n = items.firstIndex(where: { $0.id == id }) else { return }
+        items[n].held = true
+        write(items[n])
     }
 
     /// Tries the oldest message, if its time has come.
@@ -156,7 +190,15 @@ final class Outbox {
         timer = nil
         let now = Outbox.now()
         for i in items where OutboxRules.expired(i, now: now) && !out.contains(i.id) { drop(i.id) }
-        guard !trying, retry.isDue(now: now), let item = items.first(where: { !out.contains($0.id) }) else { return plan() }
+        for i in items where !i.held && !out.contains(i.id) && !OutboxRules.maySend(i, now: now) {
+            hold(i.id)
+            answered?(i, .failed)
+        }
+        guard !trying, retry.isDue(now: now), let item = items.first(where: { !$0.held && !out.contains($0.id) }) else {
+            plan()
+            changed?()
+            return
+        }
         trying = true
         retry.started()
         lastTry = now
@@ -173,7 +215,7 @@ final class Outbox {
                 }
                 retry.failed(now: Outbox.now(), atLeast: Outbox.wait(code, data))
             } else {
-                drop(item.id)
+                if item.kind == .support, !Outbox.ticketMade(code, data) { hold(item.id) } else { drop(item.id) }
                 retry.succeeded()
                 if !items.isEmpty { retry = RetrySchedule(dueAt: Outbox.now()) }
                 if mine { answered?(item, SendResult.isSuccess(status: code) ? .sent(code, data) : .refused(code, data)) }
@@ -181,6 +223,11 @@ final class Outbox {
             plan()
             changed?()
         }
+    }
+
+    private static func ticketMade(_ code: Int, _ data: Data) -> Bool {
+        if case .created = Support.classifyCreate(status: code, data: data) { return true }
+        return false
     }
 
     private static func wait(_ code: Int, _ data: Data) -> UInt64 {
@@ -192,7 +239,7 @@ final class Outbox {
     private func plan() {
         timer?.invalidate()
         timer = nil
-        guard !items.isEmpty else {
+        guard waits else {
             path?.cancel()
             path = nil
             return
