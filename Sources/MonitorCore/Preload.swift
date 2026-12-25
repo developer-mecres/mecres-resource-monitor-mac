@@ -24,6 +24,26 @@ public enum PreloadRules {
     }
 
     public static func isFresh(age: Double) -> Bool { age >= 0 && age < maxAge }
+
+    /// The longest wait between two readings nobody looked at, in seconds.
+    public static let maxWait = 24 * 3600.0
+
+    /// How long to wait before reading everything again, when the Disks
+    /// screen wasn't opened during the last `unused` readings: 1, 2, 4 ...
+    /// up to 24 hours, so a disk isn't read every hour for nobody.
+    public static func wait(unused: Int) -> Double {
+        min(maxAge * Double(1 << min(max(unused - 1, 0), 10)), maxWait)
+    }
+
+    /// Asking macOS for Full Disk Access opens a protected file, so while
+    /// it's off the question is asked at most this often, in seconds.
+    public static let askEvery = 60.0
+
+    /// `since`: seconds since it was last asked; nil when it wasn't yet.
+    public static func mayAsk(since: Double?) -> Bool {
+        guard let s = since else { return true }
+        return s < 0 || s >= askEvery
+    }
 }
 
 /// Collects the rest owed, so the app sleeps now and then instead of for a

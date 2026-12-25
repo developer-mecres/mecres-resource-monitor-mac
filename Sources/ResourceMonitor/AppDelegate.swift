@@ -47,7 +47,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     private var nextID: UInt64 = 1
     private var statusItem: NSStatusItem!
     private let readout = ReadoutPanel()
+    /// Nil until it is first opened, and again a while after it was closed.
     private var main: MainWindow?
+    private var dropMain: Timer?
+    /// A closed window is kept this long, for someone who opens it again.
+    private static let keepMainSecs: TimeInterval = 60
+    /// What the menu bar item shows now.
+    private var shownStatus: String?
+    private var shownTip: String?
     /// Recent readings for the graphs.
     private var hist: [HistPoint] = []
     /// GPU use and temperature: read only while turned on and on screen.
@@ -273,10 +280,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
 
     private func startTimer() {
         timer?.invalidate()
-        let t = Timer(timeInterval: TimeInterval(max(cfg.refreshSecs, 1)), repeats: true) { [weak self] _ in
+        let secs = TimeInterval(max(cfg.refreshSecs, 1))
+        let t = Timer(timeInterval: secs, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
-        t.tolerance = 0.2 // Lets macOS batch wakeups, which saves battery.
+        t.tolerance = max(secs / 10, 0.2) // Lets macOS batch wakeups, which saves battery.
         RunLoop.main.add(t, forMode: .common) // Keeps ticking while a menu is open.
         timer = t
     }
@@ -365,7 +373,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         hist.append(HistPoint(cpu: s.cpuPercent, mem: s.memPercent, down: s.netDownBps, gpu: s.gpuPercent, temp: s.tempC))
         if hist.count > AppDelegate.historyLength { hist.removeFirst(hist.count - AppDelegate.historyLength) }
         last = s
-        pushView()
+        // A closed window gets the numbers when it opens (openMain).
+        if let w = main?.window, w.isVisible || w.isMiniaturized { pushView() }
         updateStatusItem()
         updateReadout()
         main?.tick() // The Memory and CPU lists, only while showing.
@@ -561,6 +570,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     }
 
     private func updateReadout() {
+        guard cfg.displayMode != .taskbar else { return readout.close() }
         readout.apply(cfg, lines: lines())
     }
 
@@ -650,6 +660,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         if cfg.displayMode == .taskbar, let s {
             // Menu bar readout: the one or two numbers the user picked.
             let parts = cfg.visible(cfg.taskbarMetrics).flatMap { metricLines($0, s, compact: true) }
+            // macOS lays the whole menu bar out again for a new title.
+            let shows = "bar " + parts.map { "\($0.level) \($0.text)" }.joined(separator: "\n")
+            guard shows != shownStatus else { return updateTip(button) }
+            shownStatus = shows
             let title = NSMutableAttributedString()
             for (i, p) in parts.enumerated() {
                 if i > 0 { title.append(NSAttributedString(string: "  ")) }
@@ -670,17 +684,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
                 case .iconOnly: text = ""
                 }
             }
+            let shows = "icon " + text
+            guard shows != shownStatus else { return updateTip(button) }
+            shownStatus = shows
             button.image = symbol()
             button.imagePosition = text.isEmpty ? .imageOnly : .imageLeading
             button.attributedTitle = NSAttributedString(string: text.isEmpty ? "" : " \(text)")
         }
-        if let s {
-            var tip = "Mecres Resource Monitor\nCPU \(Format.percent(s.cpuPercent))  Memory \(Format.percent(s.memPercent))"
-            if let p = pausedUntil, p > s.at { tip += "\nAlerts paused" }
-            // The hover card replaces the plain tooltip; screen readers still get the numbers.
-            button.toolTip = nil
-            button.setAccessibilityValue(tip)
-        }
+        updateTip(button)
+    }
+
+    /// The hover card replaces the plain tooltip; screen readers still get
+    /// the numbers.
+    private func updateTip(_ button: NSStatusBarButton) {
+        guard let s = last else { return }
+        var tip = "Mecres Resource Monitor\nCPU \(Format.percent(s.cpuPercent))  Memory \(Format.percent(s.memPercent))"
+        if let p = pausedUntil, p > s.at { tip += "\nAlerts paused" }
+        guard tip != shownTip else { return }
+        shownTip = tip
+        button.toolTip = nil
+        button.setAccessibilityValue(tip)
     }
 
     /// The Mecres mark (the ring, the twelve segments and the hexagon from
@@ -731,6 +754,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
             w.activity.tabViewed = { [weak self] m in
                 self?.telemetry.track("screen_viewed", ["screen": .text("activity_\(m)")])
             }
+            w.closed = { [weak self] in self?.mainClosed() }
             main = w
         }
         guard let w = main else { return }
@@ -740,6 +764,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         pushView()
         NSApp.activate(ignoringOtherApps: true)
         w.window.makeKeyAndOrderFront(nil)
+    }
+
+    /// The window with all its lists is most of the memory the app uses. A
+    /// minute after it was closed it goes; opening it makes a new one.
+    private func mainClosed() {
+        dropMain?.invalidate()
+        let t = Timer(timeInterval: AppDelegate.keepMainSecs, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, let w = self.main?.window, !w.isVisible, !w.isMiniaturized else { return }
+                self.main = nil
+            }
+        }
+        t.tolerance = 10
+        RunLoop.main.add(t, forMode: .common)
+        dropMain = t
     }
 
     private func pushView() {

@@ -97,12 +97,15 @@ enum ProcReader {
         let size = Int32(MemoryLayout<proc_bsdinfo>.size)
         guard pid > 0, proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, size) == size else { return nil }
         let start = info.pbi_start_tvsec &* 1_000_000 &+ info.pbi_start_tvusec
+        let id = ProcID(pid: pid, start: start)
+        let ppid = Int32(bitPattern: info.pbi_ppid), pgid = Int32(bitPattern: info.pbi_pgid)
+        // Making the name costs more than all the rest: only for a new one.
+        if starters.knows(id) { return SeenProc(pid: pid, ppid: ppid, pgid: pgid, start: start, name: "") }
         func text<T>(_ field: T) -> String {
             withUnsafeBytes(of: field) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
         }
         let long = text(info.pbi_name)
-        return SeenProc(pid: pid, ppid: Int32(bitPattern: info.pbi_ppid), pgid: Int32(bitPattern: info.pbi_pgid), start: start,
-                        name: long.isEmpty ? text(info.pbi_comm) : long)
+        return SeenProc(pid: pid, ppid: ppid, pgid: pgid, start: start, name: long.isEmpty ? text(info.pbi_comm) : long)
     }
 
     /// The programs with a window someone can see or an icon in the Dock.

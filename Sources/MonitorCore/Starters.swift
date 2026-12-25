@@ -48,16 +48,33 @@ public struct Starters: Sendable {
     }
 
     private var known: [ProcID: Known] = [:]
+    /// How many processes ran at the last reading that changed anything.
+    private var running = 0
 
     public init() {}
 
     public var count: Int { known.count }
 
+    /// Its name was taken in before, so it needn't be read again.
+    public func knows(_ id: ProcID) -> Bool { known[id] != nil }
+
+    /// Nothing started or ended since the last reading, as on most of them:
+    /// then there is nothing to do, and no memory is taken for it.
+    private func unchanged(_ now: [SeenProc]) -> Bool {
+        guard now.count == running else { return false }
+        for s in now {
+            guard let k = known[s.id], k.gone == nil else { return false }
+        }
+        return true
+    }
+
     /// Takes in one reading of every process, made at `at` (microseconds
-    /// since 1970).
+    /// since 1970). A process that is known already may come without its name.
     public mutating func note(at: UInt64, _ now: [SeenProc]) {
         guard !now.isEmpty else { return } // A failed reading says nothing about them.
+        if unchanged(now) { return }
         let live = Set(now.map(\.id))
+        running = live.count
         var ended = false
         for id in Array(known.keys) {
             if live.contains(id) {

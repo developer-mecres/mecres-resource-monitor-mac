@@ -49,16 +49,32 @@ final class DiskPreloader {
     private(set) var finishedAt: Date?
     private(set) var running = false
     private var paneActive = false
+    /// Readings finished since the Disks screen was last open.
+    private var unused = 0
+    /// When Full Disk Access was last asked for, in seconds since startup.
+    private var askedAt: Double?
     private var onUpdate: (@MainActor (FolderScan) -> Void)?
 
     var isFresh: Bool { finishedAt.map { PreloadRules.isFresh(age: Date().timeIntervalSince($0)) } ?? false }
 
-    /// Called on every reading. `allowed` is only asked before starting.
+    /// Old enough to read again; later each time nobody looked.
+    private var isDue: Bool {
+        guard let f = finishedAt else { return true }
+        let age = Date().timeIntervalSince(f)
+        return age < 0 || age >= PreloadRules.wait(unused: unused)
+    }
+
+    /// Called on every reading. `allowed` is only asked before starting, at
+    /// most once a minute.
     func tick(cpu: Double, volumes: [Volume], allowed: () -> Bool) {
         gate.isBusy = !PreloadRules.cpuAllows(cpu)
         guard !running, !paneActive, !gate.isBusy,
               let v = volumes.first(where: { $0.id == "/" }) ?? volumes.first,
-              mount != v.id || !isFresh, allowed() else { return }
+              mount != v.id || isDue else { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        guard PreloadRules.mayAsk(since: askedAt.map { now - $0 }) else { return }
+        askedAt = now
+        guard allowed() else { return }
         mount = v.id
         scan = FolderScan(path: v.id)
         finishedAt = nil
@@ -72,12 +88,16 @@ final class DiskPreloader {
         if s.done {
             running = false
             finishedAt = Date()
+            unused = paneActive ? 0 : unused + 1
         }
         onUpdate?(s)
     }
 
     /// The Disks screen is showing.
-    func paneShown() { paneActive = true }
+    func paneShown() {
+        paneActive = true
+        unused = 0
+    }
 
     /// The screen takes over a running preload: full speed from now.
     func lift(_ update: @escaping @MainActor (FolderScan) -> Void) {

@@ -101,8 +101,16 @@ public struct WriteTracker: Sendable {
     }
 
     /// Kernel bookkeeping that writes for everyone; naming it tells nothing.
+    /// Asked for every process on every reading, so the length is looked at
+    /// first: it rules out most names without making a new text.
     static func isSystem(_ name: String) -> Bool {
-        ["kernel_task", "launchd", "system", "idle"].contains(name.lowercased())
+        switch name.utf8.count {
+        case 4: return name.lowercased() == "idle"
+        case 6: return name.lowercased() == "system"
+        case 7: return name.lowercased() == "launchd"
+        case 11: return name.lowercased() == "kernel_task"
+        default: return false
+        }
     }
 
     public mutating func record(at: UInt64, _ samples: [IoSample], windowSecs: UInt64) {

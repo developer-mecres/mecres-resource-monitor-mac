@@ -6,7 +6,7 @@
 import AppKit
 import MonitorCore
 
-struct ReadoutLine {
+struct ReadoutLine: Equatable {
     /// `brand` is the logo-and-name bar, always drawn along the bottom.
     enum Kind { case brand, separator, label, text, sub }
     var text: String
@@ -31,7 +31,8 @@ struct ReadoutLine {
 
 @MainActor
 final class ReadoutView: NSView {
-    var lines: [ReadoutLine] = [] { didSet { needsDisplay = true } }
+    /// Drawn again only when a number changed.
+    var lines: [ReadoutLine] = [] { didSet { if lines != oldValue { needsDisplay = true } } }
     var menuProvider: (() -> NSMenu)?
     static let pad: CGFloat = 12
     static let radius: CGFloat = 10
@@ -156,8 +157,17 @@ final class ReadoutPanel {
 
     func close() { panel.orderOut(nil) }
 
+    /// What the window was last set up for. Nil: set it up again.
+    private var setUp: (cfg: Settings, height: CGFloat, screens: [NSRect])?
+
+    /// Called on every reading. The window itself is only touched when the
+    /// settings, the displays or the number of lines changed.
     func apply(_ cfg: Settings, lines: [ReadoutLine]) {
         view.lines = lines
+        let height = ReadoutView.height(for: lines)
+        let screens = NSScreen.screens.map(\.visibleFrame) // Also moves with the Dock.
+        if let s = setUp, s.cfg == cfg, s.height == height, s.screens == screens, panel.isVisible, ReadoutPanel.onScreen(panel.frame) { return }
+        setUp = (cfg: cfg, height: height, screens: screens)
         switch cfg.displayMode {
         case .widget:
             // The widget may stay over full-screen apps, as asked for.

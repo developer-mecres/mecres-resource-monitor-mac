@@ -71,6 +71,7 @@ enum SelfTest {
         check((io?.memory ?? 0) > 0 && abs((io?.cpuSecs ?? -20) - cpuNow) < 1, "own process has the same CPU time for the graphs")
         check(Sampler.hasDisk("/"), "the startup volume is on a disk")
         activityTest()
+        windowTest()
 
         // Ending processes: our own children only.
         killTest()
@@ -154,6 +155,24 @@ enum SelfTest {
         }
     }
 
+    /// The main window lets go of all its memory once it is closed for good.
+    private static func windowTest() {
+        let host = AppDelegate()
+        weak var left: MainWindow?
+        autoreleasepool {
+            let w = MainWindow(host: host)
+            var told = false
+            w.closed = { told = true }
+            left = w
+            for p in [Page.memory, .cpu, .activity] { w.show(p) }
+            w.windowWillClose(Notification(name: NSWindow.willCloseNotification)) // As macOS calls it.
+            check(told, "closing the main window is noticed")
+        }
+        let end = Date().addingTimeInterval(5)
+        while left != nil, Date() < end { RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.05)) }
+        check(left == nil, "a closed main window gives its memory back")
+    }
+
     private static func spawn(_ args: [String]) -> Process? {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/sh")
@@ -180,7 +199,7 @@ enum SelfTest {
         check(took < 3, "a full reading takes \(Int(took * 1000)) ms")
         let n = Date()
         for _ in 0..<20 { ProcReader.noteStarters(windows: false) }
-        check(Date().timeIntervalSince(n) < 1, "noting starters takes \(String(format: "%.1f", Date().timeIntervalSince(n) * 50)) ms")
+        check(Date().timeIntervalSince(n) < 0.5, "noting starters takes \(String(format: "%.1f", Date().timeIntervalSince(n) * 50)) ms")
         for p in left { kill(p.pid, SIGKILL) }
     }
 

@@ -106,6 +106,8 @@ final class Action: NSObject {
 @MainActor
 final class MainWindow: NSObject, NSWindowDelegate {
     let window: NSWindow
+    /// The user closed the window.
+    var closed: (() -> Void)?
     private weak var host: MainWindowHost?
     private var navButtons: [NavButton] = []
     private let content = NSView()
@@ -370,7 +372,10 @@ final class MainWindow: NSObject, NSWindowDelegate {
         }
     }
 
-    func windowWillClose(_ notification: Notification) { stopPanes(except: .overview) }
+    func windowWillClose(_ notification: Notification) {
+        stopPanes(except: .overview)
+        closed?()
+    }
 
     private func suggestionAction(_ a: SuggestionAction) {
         switch a {
