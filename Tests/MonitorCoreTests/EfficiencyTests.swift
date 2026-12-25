@@ -5,7 +5,10 @@ import XCTest
 
 final class EfficiencyTests: XCTestCase {
     private func procs(_ n: Int, named: Bool = true) -> [SeenProc] {
-        (0..<n).map { SeenProc(pid: Int32($0 + 2), ppid: Int32($0 + 1), pgid: 0, start: UInt64($0 + 1), name: named ? "p\($0)" : "") }
+        (0..<n).map { (i: Int) -> SeenProc in
+            let name: String = named ? "p\(i)" : ""
+            return SeenProc(pid: Int32(i + 2), ppid: Int32(i + 1), pgid: 0, start: UInt64(i + 1), name: name)
+        }
     }
 
     /// Names are only needed the first time.
