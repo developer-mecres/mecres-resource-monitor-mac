@@ -22,8 +22,7 @@ final class FolderWatcher: @unchecked Sendable {
     private var stream: FSEventStreamRef?
     private var mounts: [String] = []
     private var mountsLower: [String] = [] // Same order as mounts; made once per change.
-    private var sizes: [String: UInt64] = [:]
-    private static let maxTracked = 200_000
+    private var sizes = FileSizes()
 
     init(pulse: Pulse = Pulse(), onGrowth: @escaping @Sendable ([Growth]) -> Void) {
         self.pulse = pulse
@@ -41,7 +40,7 @@ final class FolderWatcher: @unchecked Sendable {
             stopOnQueue()
             mounts = wanted
             mountsLower = wanted.map { $0.lowercased() }
-            sizes.removeAll()
+            sizes.forgetAll()
             guard !wanted.isEmpty else { return }
             var ctx = FSEventStreamContext(version: 0, info: Unmanaged.passUnretained(self).toOpaque(),
                                            retain: nil, release: nil, copyDescription: nil)
@@ -99,7 +98,7 @@ final class FolderWatcher: @unchecked Sendable {
     // Runs on `queue`.
     private func handle(_ paths: [String], _ flags: [FSEventStreamEventFlags]) {
         let now = UInt64(max(Date().timeIntervalSince1970, 0))
-        var out: [Growth] = []
+        var batch = FileBatch()
         pulse.begin()
         defer { pulse.rest() }
         for (i, path) in paths.enumerated() where i < flags.count {
@@ -109,34 +108,16 @@ final class FolderWatcher: @unchecked Sendable {
             if has(f, kFSEventStreamEventFlagMustScanSubDirs) || has(f, kFSEventStreamEventFlagUserDropped)
                 || has(f, kFSEventStreamEventFlagKernelDropped) {
                 // macOS dropped events: what we knew may be stale.
-                sizes.removeAll()
+                sizes.forgetAll()
                 continue
             }
-            guard has(f, kFSEventStreamEventFlagItemIsFile) else { continue }
-            let key = path.lowercased()
-            guard let size = FolderWatcher.fileSize(path) else {
-                sizes.removeValue(forKey: key) // Deleted or moved away.
-                continue
-            }
-            let created = has(f, kFSEventStreamEventFlagItemCreated)
-            let renamed = has(f, kFSEventStreamEventFlagItemRenamed)
-            let before: UInt64
-            if let b = sizes[key] {
-                before = b
-            } else if renamed {
-                before = size // A move or rename adds no bytes.
-            } else if created {
-                before = 0
-            } else {
-                before = size // First time seen: count from now on.
-            }
-            sizes[key] = size
-            if size > before {
-                let folder = (path as NSString).deletingLastPathComponent
-                out.append(Growth(at: now, volume: volume(for: path), folder: folder.isEmpty ? "/" : folder, bytes: size - before))
-            }
+            // The size is read as it is now, so once per batch is enough.
+            guard has(f, kFSEventStreamEventFlagItemIsFile), batch.isNew(path) else { continue }
+            batch.add(path, sizes.grew(path, size: FolderWatcher.fileSize(path),
+                                       created: has(f, kFSEventStreamEventFlagItemCreated),
+                                       renamed: has(f, kFSEventStreamEventFlagItemRenamed)))
         }
-        if sizes.count > FolderWatcher.maxTracked { sizes.removeAll() }
+        let out = batch.folders.map { Growth(at: now, volume: volume(for: $0.key), folder: $0.key, bytes: $0.value) }
         if !out.isEmpty, !pulse.retired { onGrowth(out) }
     }
 

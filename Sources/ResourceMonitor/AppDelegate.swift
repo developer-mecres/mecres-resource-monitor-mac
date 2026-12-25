@@ -312,7 +312,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     private func tick() {
         WorkGuard.shared.check()
         reloadIfEdited()
-        var s = sampler.sample()
+        var s = sampler.sample(watched: { cfg.monitorsVolume($0) })
         // Volumes the user turned off leave everything: screens, readouts,
         // alerts and growth tracking. New volumes start on.
         let listChanged = s.volumes.map(\.id) != allVolumes.map(\.id)
@@ -321,7 +321,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         // Spikes, folder watching and the graphs are for real disks only: a
         // cloud drive repeats what happens on the startup disk.
         var disks = s
-        disks.volumes.removeAll { !Sampler.hasDisk($0.id) }
+        disks.volumes.removeAll { !sampler.onDisk($0.id) }
         watcher.watch(disks.volumes.map(\.id))
         if listChanged { main?.sync() }
         readSensors(&s)
@@ -571,7 +571,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         if cfg.hiddenVolumes != old.hiddenVolumes {
             // A volume turned off leaves the readout now, not at the next reading.
             last?.volumes.removeAll { !cfg.monitorsVolume($0.id) }
-            watcher.watch((last?.volumes ?? []).map(\.id).filter { Sampler.hasDisk($0) })
+            watcher.watch((last?.volumes ?? []).map(\.id).filter { sampler.onDisk($0) })
         }
         syncTelemetry()
         trackChanges(from: old)

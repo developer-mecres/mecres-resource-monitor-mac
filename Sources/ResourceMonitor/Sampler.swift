@@ -12,11 +12,23 @@ final class Sampler {
     private var netPrev: [String: NetCounters.Pair] = [:]
     private var netAt: Date?
 
-    func sample() -> Snapshot {
+    /// A volume as last read. Times are seconds since the Mac started.
+    private struct Drive {
+        var volume: Volume
+        var onDisk: Bool
+        var readAt: Double
+    }
+    private var drives: [Drive] = []
+    /// What was mounted when `drives` was listed, and when that was.
+    private var mounts: [String] = []
+    private var listedAt: Double?
+
+    /// `watched`: whether the user has this volume turned on.
+    func sample(watched: (String) -> Bool = { _ in true }) -> Snapshot {
         let (used, total) = memory()
         let (down, up) = network()
         return Snapshot(at: UInt64(max(Date().timeIntervalSince1970, 0)), cpuPercent: cpu(),
-                        memUsed: used, memTotal: total, netDownBps: down, netUpBps: up, volumes: Sampler.volumes())
+                        memUsed: used, memTotal: total, netDownBps: down, netUpBps: up, volumes: readVolumes(watched))
     }
 
     /// Clears baselines after sleep so the first reading isn't an average
@@ -25,6 +37,34 @@ final class Sampler {
         cpuPrev = nil
         netPrev = [:]
         netAt = nil
+        listedAt = nil
+    }
+
+    /// The volumes now. Free space of the disks that are watched is read
+    /// every time, for the spike alerts; the rest less often (DrivePace).
+    private func readVolumes(_ watched: (String) -> Bool) -> [Volume] {
+        let now = ProcessInfo.processInfo.systemUptime
+        let mounted = Sampler.mountTable().map { "\($0.on)\n\($0.from)" }
+        if mounted != mounts || DrivePace.listIsDue(since: listedAt.map { now - $0 }) {
+            drives = Sampler.volumes().map { Drive(volume: $0, onDisk: Sampler.hasDisk($0.id), readAt: now) }
+            mounts = mounted
+            listedAt = now
+        } else {
+            for i in drives.indices {
+                let d = drives[i]
+                guard DrivePace.isDue(onDisk: d.onDisk, watched: watched(d.volume.id), since: now - d.readAt),
+                      let s = Sampler.space(d.volume.id) else { continue }
+                drives[i].volume.free = s.free
+                drives[i].volume.total = s.total
+                drives[i].readAt = now
+            }
+        }
+        return drives.map(\.volume)
+    }
+
+    /// `hasDisk`, from the last list.
+    func onDisk(_ id: String) -> Bool {
+        drives.first { $0.volume.id == id }?.onDisk ?? Sampler.hasDisk(id)
     }
 
     private func cpu() -> Double {
@@ -113,10 +153,27 @@ final class Sampler {
         return current
     }
 
-    private static let volumeKeys: [URLResourceKey] = [
-        .volumeNameKey, .volumeTotalCapacityKey, .volumeAvailableCapacityKey,
-        .volumeAvailableCapacityForImportantUsageKey, .volumeIsLocalKey, .volumeIsReadOnlyKey,
+    private static let spaceKeys: [URLResourceKey] = [
+        .volumeTotalCapacityKey, .volumeAvailableCapacityKey, .volumeAvailableCapacityForImportantUsageKey,
     ]
+    private static let volumeKeys: [URLResourceKey] = spaceKeys + [.volumeNameKey, .volumeIsLocalKey, .volumeIsReadOnlyKey]
+
+    /// One volume's free and total space; nil when it can't be read.
+    static func space(_ path: String) -> (free: UInt64, total: UInt64)? {
+        // A new URL each time: a URL remembers what it read.
+        guard let v = try? URL(fileURLWithPath: path, isDirectory: true).resourceValues(forKeys: Set(spaceKeys)) else { return nil }
+        return space(in: v)
+    }
+
+    private static func space(in v: URLResourceValues) -> (free: UInt64, total: UInt64)? {
+        guard let total = v.volumeTotalCapacity, total > 0 else { return nil }
+        // "Available for important usage" counts purgeable space, as
+        // Finder does. It also keeps Time Machine local snapshots from
+        // looking like sudden growth.
+        let free = v.volumeAvailableCapacityForImportantUsage.map { UInt64(max($0, 0)) }
+            ?? UInt64(max(v.volumeAvailableCapacity ?? 0, 0))
+        return (free: min(free, UInt64(total)), total: UInt64(total))
+    }
 
     /// Local, writable volumes. Network shares are left out (they can stall),
     /// and so are read-only disk images, which can't fill up.
@@ -129,14 +186,8 @@ final class Sampler {
                   // "/" is the sealed, read-only system volume on macOS 11+,
                   // but its numbers are the whole disk's, so keep it.
                   u.path == "/" || !(v.volumeIsReadOnly ?? false),
-                  let total = v.volumeTotalCapacity, total > 0 else { continue }
-            // "Available for important usage" counts purgeable space, as
-            // Finder does. It also keeps Time Machine local snapshots from
-            // looking like sudden growth.
-            let free = v.volumeAvailableCapacityForImportantUsage.map { UInt64(max($0, 0)) }
-                ?? UInt64(max(v.volumeAvailableCapacity ?? 0, 0))
-            out.append(Volume(id: u.path, label: v.volumeName ?? u.lastPathComponent,
-                              free: min(free, UInt64(total)), total: UInt64(total)))
+                  let s = space(in: v) else { continue }
+            out.append(Volume(id: u.path, label: v.volumeName ?? u.lastPathComponent, free: s.free, total: s.total))
         }
         return out
     }
@@ -144,17 +195,19 @@ final class Sampler {
     /// Whether the volume is on a disk (see `Volume.isOnDisk`). Reads what
     /// the system already knows, without waiting for the volume.
     static func hasDisk(_ path: String) -> Bool {
+        mountTable().first { $0.on == path }.map { Volume.isOnDisk(device: $0.from) } ?? true
+    }
+
+    /// Everything mounted: where, and from what. Doesn't wait for a volume.
+    private static func mountTable() -> [(on: String, from: String)] {
         var mounts: UnsafeMutablePointer<statfs>?
         let n = getmntinfo(&mounts, MNT_NOWAIT) // The list belongs to the system.
-        guard n > 0, let mounts else { return true }
-        for i in 0..<Int(n) {
+        guard n > 0, let mounts else { return [] }
+        return (0..<Int(n)).map { i in
             var m = mounts[i]
             let on = withUnsafeBytes(of: &m.f_mntonname) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
-            if on == path {
-                let from = withUnsafeBytes(of: &m.f_mntfromname) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
-                return Volume.isOnDisk(device: from)
-            }
+            let from = withUnsafeBytes(of: &m.f_mntfromname) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+            return (on: on, from: from)
         }
-        return true
     }
 }

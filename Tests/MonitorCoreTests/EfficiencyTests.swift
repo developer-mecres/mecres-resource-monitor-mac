@@ -54,6 +54,51 @@ final class EfficiencyTests: XCTestCase {
         XCTAssertFalse(Settings.afterDamage().maySendData(needsConsent: false))
     }
 
+    // MARK: Files and volumes
+
+    /// Hundreds of events for one download: measured once.
+    func testABatchMeasuresAFileOnce() {
+        var b = FileBatch(), sizes = FileSizes(), measured = 0
+        for i in 0..<500 {
+            for path in ["/a/b/big.iso", "/a/b/small", "/c/x"] where b.isNew(path) {
+                measured += 1
+                b.add(path, sizes.grew(path, size: UInt64(100 + i), created: true, renamed: false))
+            }
+        }
+        XCTAssertEqual(measured, 3)
+        XCTAssertEqual(b.folders, ["/a/b": 200, "/c": 100], "one sum per folder")
+        b.add("/top", 5)
+        b.add("/top2", 0)
+        XCTAssertEqual(b.folders["/"], 5)
+        XCTAssertEqual(b.folders.count, 3)
+    }
+
+    func testFileSizes() {
+        var s = FileSizes()
+        XCTAssertEqual(s.grew("/a/New", size: 50, created: true, renamed: false), 50)
+        XCTAssertEqual(s.grew("/A/new", size: 70, created: true, renamed: false), 20, "the same file")
+        XCTAssertEqual(s.grew("/a/new", size: 10, created: false, renamed: false), 0)
+        XCTAssertEqual(s.grew("/a/moved", size: 90, created: true, renamed: true), 0)
+        XCTAssertEqual(s.grew("/a/old", size: 90, created: false, renamed: false), 0)
+        XCTAssertEqual(s.grew("/a/old", size: 95, created: false, renamed: false), 5)
+        XCTAssertEqual(s.count, 3)
+        XCTAssertEqual(s.grew("/a/new", size: nil, created: false, renamed: false), 0)
+        XCTAssertEqual(s.count, 2)
+        s.forgetAll()
+        XCTAssertEqual(s.grew("/a/old", size: 99, created: false, renamed: false), 0)
+    }
+
+    func testVolumePace() {
+        XCTAssertTrue(DrivePace.isDue(onDisk: true, watched: true, since: 0))
+        for (disk, on) in [(true, false), (false, true), (false, false)] {
+            XCTAssertFalse(DrivePace.isDue(onDisk: disk, watched: on, since: 29))
+            XCTAssertTrue(DrivePace.isDue(onDisk: disk, watched: on, since: 30))
+        }
+        XCTAssertTrue(DrivePace.listIsDue(since: nil))
+        XCTAssertFalse(DrivePace.listIsDue(since: 59))
+        XCTAssertTrue(DrivePace.listIsDue(since: 60))
+    }
+
     func testSystemWriters() {
         for n in ["kernel_task", "Launchd", "SYSTEM", "idle"] { XCTAssertTrue(WriteTracker.isSystem(n), n) }
         for n in ["", "java", "Safari", "Dropbox", "WindowServe", "launchd2"] { XCTAssertFalse(WriteTracker.isSystem(n), n) }
