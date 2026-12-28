@@ -200,7 +200,7 @@ enum SelfTest {
     /// still known as ours.
     private static func starterTest() {
         let me = getpid()
-        check(ProcReader.arguments(me).first?.contains("ResourceMonitor") == true, "own arguments read")
+        check(ProcReader.arguments(me).first?.hasSuffix(Bundle.main.executableURL?.lastPathComponent ?? "?") == true, "own arguments read")
         check(ProcReader.windowed().contains(me), "this app always has a row of its own")
         guard let sh = spawn(["-c", "/bin/sleep 31 & /bin/sleep 1"]) else { return check(false, "start a test shell") }
         _ = eventually(1) { ProcReader.read(paths: false).procs.contains { $0.ppid == sh.processIdentifier } }

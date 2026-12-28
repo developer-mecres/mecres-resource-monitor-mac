@@ -9,11 +9,11 @@ import appcast  # noqa: E402
 
 S = appcast.S
 SIG = "A" * 86 + "=="
-URL = appcast.REPO_DOWNLOADS + "v2026.12.21/Mecres-Resource-Monitor-2026.12.21.zip"
+URL = appcast.REPO_DOWNLOADS + "v2026.12.21/mecres.resource.monitor-2026.12.21.zip"
 
 
 def url(tag):
-    return appcast.REPO_DOWNLOADS + tag + "/Mecres-Resource-Monitor.zip"
+    return appcast.REPO_DOWNLOADS + tag + "/mecres.resource.monitor.zip"
 
 
 class AppcastTests(unittest.TestCase):

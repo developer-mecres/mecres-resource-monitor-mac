@@ -5,7 +5,7 @@
   <key>CFBundleIdentifier</key><string>com.mecres.ResourceMonitor</string>
   <key>CFBundleName</key><string>Mecres Resource Monitor</string>
   <key>CFBundleDisplayName</key><string>Mecres Resource Monitor</string>
-  <key>CFBundleExecutable</key><string>ResourceMonitor</string>
+  <key>CFBundleExecutable</key><string>mecres.resource.monitor</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>__VERSION__</string>

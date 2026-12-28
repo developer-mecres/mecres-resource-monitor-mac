@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds "Mecres Resource Monitor.app" in ./build.
+# Builds "mecres.resource.monitor.app" in ./build.
 #   scripts/make-app.sh              native build for this Mac
 #   scripts/make-app.sh --universal  Apple silicon + Intel (needs full Xcode)
 # Optional: VERSION=2026.12.19 BUILD_NUMBER=0 MRM_SEMGREP_DATE="19 Dec 2026"
@@ -35,10 +35,10 @@ if [[ "${1:-}" == "--universal" ]]; then ARCHS=(--arch arm64 --arch x86_64); fi
 swift build -c release ${ARCHS[@]+"${ARCHS[@]}"}
 BIN_DIR="$(swift build -c release ${ARCHS[@]+"${ARCHS[@]}"} --show-bin-path)"
 
-APP="build/Mecres Resource Monitor.app"
-rm -rf "build/Mecres Resource Monitor.app"
+APP="build/mecres.resource.monitor.app"
+rm -rf "build/mecres.resource.monitor.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
-cp "$BIN_DIR/ResourceMonitor" "$APP/Contents/MacOS/ResourceMonitor"
+cp "$BIN_DIR/ResourceMonitor" "$APP/Contents/MacOS/mecres.resource.monitor"
 # The Mecres app icon (from branding/signature-rings/svg/signature-rings-icon-macos.svg).
 cp scripts/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUNDLE_VERSION/" \
@@ -58,8 +58,8 @@ done
 SPARKLE="$(find .build/artifacts -type d -path '*Sparkle.xcframework/macos-*/Sparkle.framework' -prune | head -n 1)"
 if [[ -z "$SPARKLE" ]]; then echo "Sparkle.framework not found in .build/artifacts" >&2; exit 1; fi
 ditto "$SPARKLE" "$APP/Contents/Frameworks/Sparkle.framework"
-if ! otool -l "$APP/Contents/MacOS/ResourceMonitor" | grep -q "@executable_path/../Frameworks"; then
-  install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP/Contents/MacOS/ResourceMonitor"
+if ! otool -l "$APP/Contents/MacOS/mecres.resource.monitor" | grep -q "@executable_path/../Frameworks"; then
+  install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP/Contents/MacOS/mecres.resource.monitor"
 fi
 # Ad-hoc signature so macOS will run it on this Mac. Releases for other
 # people need a Developer ID signature and notarization instead.

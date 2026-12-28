@@ -49,7 +49,7 @@ jobs:
       - name: Zip
         run: |
           mkdir -p dist
-          ditto -c -k --sequesterRsrc --keepParent "build/Mecres Resource Monitor.app" "dist/Mecres-Resource-Monitor-$VERSION.zip"
+          ditto -c -k --sequesterRsrc --keepParent "build/mecres.resource.monitor.app" "dist/mecres.resource.monitor-$VERSION.zip"
           shasum -a 256 dist/*.zip
       - name: Draft release with the zip
         env:
