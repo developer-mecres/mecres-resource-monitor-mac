@@ -6,6 +6,10 @@
 // closes. So the app notes every process on each reading, and keeps a closed
 // one as long as something it started still runs.
 //
+// One that lives only a few milliseconds is never in a reading. What it
+// started is "lost"; Inherited then finds the app it came from by the
+// settings it got from it, and `join` keeps that.
+//
 // Everything here is pure: the app reads the processes. All of it stays in
 // memory; names are shown on screen only, never logged or sent.
 
@@ -41,6 +45,8 @@ public struct Starters: Sendable {
     private struct Known {
         var name: String
         var starter: ProcID?
+        /// The starter was found by its settings, through one never seen.
+        var joined = false
         /// It has, or once had, a window of its own.
         var windowed = false
         /// The time of the first reading without it.
@@ -50,6 +56,8 @@ public struct Starters: Sendable {
     private var known: [ProcID: Known] = [:]
     /// How many processes ran at the last reading that changed anything.
     private var running = 0
+    /// A reading had something new in it.
+    private var new = false
 
     public init() {}
 
@@ -84,9 +92,10 @@ public struct Starters: Sendable {
                 ended = true
             }
         }
-        let new = now.filter { known[$0.id] == nil }
-        if !new.isEmpty {
-            for s in new { known[s.id] = Known(name: s.name) }
+        let added = now.filter { known[$0.id] == nil }
+        if !added.isEmpty {
+            new = true
+            for s in added { known[s.id] = Known(name: s.name) }
             var byPid: [Int32: [ProcID]] = [:]
             for id in known.keys { byPid[id.pid, default: []].append(id) }
             // The one that had that pid when this process started: the
@@ -98,7 +107,7 @@ public struct Starters: Sendable {
                     return k.gone.map { child.start <= $0 } ?? true
                 }.max { $0.start < $1.start }
             }
-            for s in new {
+            for s in added {
                 // Its starter had closed already: the command it came with.
                 let starter = had(s.ppid, s.id) ?? (s.ppid == 1 ? had(s.pgid, s.id) : nil)
                 known[s.id]?.starter = starter
@@ -123,6 +132,66 @@ public struct Starters: Sendable {
         for id in Array(known.keys) where pids.contains(id.pid) && known[id]?.gone == nil {
             known[id]?.windowed = true
         }
+    }
+
+    /// Whether anything started since this was last asked.
+    public mutating func takeNew() -> Bool {
+        defer { new = false }
+        return new
+    }
+
+    /// The first program on the way up from `id` whose starter was never
+    /// seen, when everything before `id` has closed. Apps macOS opened are
+    /// such programs too: they have no settings of an app to be found by.
+    private func breakOf(_ id: ProcID) -> ProcID? {
+        var at = id
+        var seen = Set<ProcID>()
+        while seen.insert(at).inserted {
+            guard let k = known[at], at == id || k.gone != nil else { return nil }
+            guard let s = k.starter else { return at.pid > 1 ? at : nil }
+            at = s
+        }
+        return nil
+    }
+
+    /// The running programs nobody running is known to have started.
+    public func lost() -> [ProcID] {
+        known.filter { $0.value.gone == nil && breakOf($0.key) != nil }.map { $0.key }
+    }
+
+    /// Every running app: the program macOS started (or one that is lost),
+    /// with everything running that came from it.
+    public func trees() -> [(root: ProcID, all: [ProcID])] {
+        var out: [ProcID: [ProcID]] = [:]
+        for (id, k) in known where k.gone == nil && id.pid > 1 {
+            // The highest one still running.
+            var root = id
+            var at = k.starter
+            var seen: Set<ProcID> = [id]
+            while let i = at, seen.insert(i).inserted, let from = known[i] {
+                if from.gone == nil { root = i }
+                at = from.starter
+            }
+            out[root, default: []].append(id)
+        }
+        return out.map { (root: $0.key, all: $0.value) }
+    }
+
+    /// `lost` comes from `app`, which was running before it. False, and
+    /// nothing changes, when that can't be.
+    @discardableResult
+    public mutating func join(_ lost: ProcID, to app: ProcID) -> Bool {
+        guard let at = breakOf(lost), app.start <= at.start, let a = known[app], a.gone == nil else { return false }
+        // Never in a circle.
+        var up: ProcID? = app
+        var seen = Set<ProcID>()
+        while let i = up, seen.insert(i).inserted {
+            if i == at { return false }
+            up = known[i]?.starter
+        }
+        known[at]?.starter = app
+        known[at]?.joined = true
+        return true
     }
 
     /// Tells each process who started it.
@@ -150,7 +219,8 @@ public struct Starters: Sendable {
     /// What started this process, for the tip over its row: "zsh", or
     /// "zsh, now closed". Nil when it isn't known.
     public func startedBy(_ id: ProcID) -> String? {
-        guard let s = known[id]?.starter, let from = known[s] else { return nil }
+        guard let k = known[id], let s = k.starter, let from = known[s] else { return nil }
+        if k.joined { return "\(from.name), through a program that has closed" }
         return from.gone == nil ? from.name : "\(from.name), now closed"
     }
 }

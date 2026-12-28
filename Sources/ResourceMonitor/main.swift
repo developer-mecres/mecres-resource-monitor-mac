@@ -1,6 +1,12 @@
 // Mecres Resource Monitor for Mac. Copyright (C) 2026 Mecres LLC. GNU AGPL 3.0.
 import AppKit
 
+// Started by the self-test as a program to look at: does nothing for a while.
+if CommandLine.arguments.last == "--self-test-wait" {
+    sleep(30)
+    exit(0)
+}
+
 // CI: check the parts that talk to macOS, without any window.
 if CommandLine.arguments.contains("--self-test") {
     exit(SelfTest.run())

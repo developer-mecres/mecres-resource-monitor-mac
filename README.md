@@ -69,7 +69,7 @@ that needs full Xcode, not only the command line tools.
   them), everything macOS runs itself is one **Mac operating system** row,
   and a vendor's background service (TeamViewer, LogMeIn and the like) joins
   its app. A background program (a build tool, a script) goes under the app
-  that started it, even after a command in between has closed; one with its
+  that started it, even after a command in between has closed or was too quick to be seen; one with its
   own window keeps its row and says who started it. A program counts as macOS only if it's in macOS's sealed folders
   or carries Apple's own signature (checked in the background, on this Mac
   only). Other users' processes have no memory number without admin rights.

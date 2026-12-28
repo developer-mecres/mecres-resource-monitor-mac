@@ -81,6 +81,7 @@ enum ProcReader {
 
     /// Who started each program, kept after the starter closes.
     private(set) static var starters = Starters()
+    private static let settingsOf = SettingsOf()
     /// What each java, node or python runs.
     private static var runs: [ProcID: String?] = [:]
 
@@ -89,6 +90,7 @@ enum ProcReader {
     static func noteStarters(windows: Bool, _ pids: [pid_t] = pids()) {
         let at = UInt64(max(Date().timeIntervalSince1970, 0) * 1e6)
         starters.note(at: at, pids.compactMap { seen($0) })
+        settingsOf.find(&starters)
         if windows { starters.windows(windowed()) }
     }
 

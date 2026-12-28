@@ -216,7 +216,39 @@ enum SelfTest {
         for _ in 0..<20 { ProcReader.noteStarters(windows: false) }
         check(Date().timeIntervalSince(n) < 0.5, "noting starters takes \(String(format: "%.1f", Date().timeIntervalSince(n) * 50)) ms")
         for p in left { kill(p.pid, SIGKILL) }
+        lostTest()
         costTest()
+    }
+
+    /// A program whose starter was never seen joins the app whose other
+    /// program has the same settings.
+    private static func lostTest() {
+        let own = "MRM_A=one MRM_B=two MRM_C=three MRM_D=four"
+        // Both by a shell, so only the second one's starter is gone.
+        guard let beside = spawn(["-c", "exec /usr/bin/env -i \(own) '\(CommandLine.arguments[0])' --self-test-wait"]),
+              let sh = spawn(["-c", "/usr/bin/env -i \(own) '\(CommandLine.arguments[0])' --self-test-wait &"]) else {
+            return check(false, "start the test programs")
+        }
+        sh.waitUntilExit()
+        func waiting() -> [pid_t] { ProcReader.pids().filter { ProcReader.arguments($0).last == "--self-test-wait" } }
+        _ = eventually(3) { waiting().count == 2 }
+        let mine = waiting()
+        defer { for p in mine { kill(p, SIGKILL) } }
+        guard let l = mine.first(where: { $0 != beside.processIdentifier }), let start = ProcReader.bsd(l)?.start else {
+            return check(false, "the test programs run")
+        }
+        let lost = ProcID(pid: l, start: start)
+        let finder = SettingsOf()
+        check(finder.read(lost)?.count ?? 0 >= 4, "another program's settings are read")
+        check(finder.read(ProcID(pid: l, start: start &+ 1)) == nil, "a reused pid is not read")
+        // Only these three, so nothing else on this Mac matters.
+        var st = Starters()
+        let all = [getpid(), beside.processIdentifier, l].compactMap { pid in
+            ProcReader.bsd(pid).map { SeenProc(pid: pid, ppid: $0.ppid, start: $0.start, name: "x") }
+        }
+        st.note(at: .max, all)
+        finder.find(&st)
+        check(st.trees().count == 1 && st.startedBy(lost) != nil, "a program whose starter was never seen joins its app")
     }
 
     /// What each part of a reading costs here, in the log for REVIEW.md, and
