@@ -25,20 +25,20 @@ jobs:
           POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
       - name: Size of the app
         run: |
-          du -sh "build/mecres.resource.monitor.app"
-          du -sh "build/mecres.resource.monitor.app/Contents/Frameworks/Sparkle.framework"
+          du -sh "build/Mecres.Resource.Monitor.app"
+          du -sh "build/Mecres.Resource.Monitor.app/Contents/Frameworks/Sparkle.framework"
       - name: Sparkle is bundled and the app finds it
         run: |
-          APP="build/mecres.resource.monitor.app"
+          APP="build/Mecres.Resource.Monitor.app"
           test -d "$APP/Contents/Frameworks/Sparkle.framework"
-          otool -L "$APP/Contents/MacOS/mecres.resource.monitor" | grep "@rpath/Sparkle.framework"
-          otool -l "$APP/Contents/MacOS/mecres.resource.monitor" | grep "@executable_path/../Frameworks"
+          otool -L "$APP/Contents/MacOS/Mecres.Resource.Monitor" | grep "@rpath/Sparkle.framework"
+          otool -l "$APP/Contents/MacOS/Mecres.Resource.Monitor" | grep "@executable_path/../Frameworks"
           codesign --verify --deep --strict "$APP"
           # Built without a key: the updater must stay off.
           test -z "$(/usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' "$APP/Contents/Info.plist")"
       - name: Smoke test (starts, stays up, memory use)
         run: |
-          "build/mecres.resource.monitor.app/Contents/MacOS/mecres.resource.monitor" &
+          "build/Mecres.Resource.Monitor.app/Contents/MacOS/Mecres.Resource.Monitor" &
           PID=$!
           sleep 10
           if ! kill -0 "$PID" 2>/dev/null; then echo "The app exited early"; wait "$PID"; exit 1; fi
@@ -46,7 +46,7 @@ jobs:
           vmmap --summary "$PID" 2>/dev/null | grep -E "Physical footprint" || true
           kill "$PID"
       - name: Self-test (processes, ending processes, folder sizes, GPU and temperature)
-        run: '"build/mecres.resource.monitor.app/Contents/MacOS/mecres.resource.monitor" --self-test'
+        run: '"build/Mecres.Resource.Monitor.app/Contents/MacOS/Mecres.Resource.Monitor" --self-test'
         env:
           MRM_LIVE_TEST: "1" # One event, log line and report to the real servers, marked "test".
           MRM_SHOT_DIR: build/pictures # The Activity screen, to look at; in the artifact below.

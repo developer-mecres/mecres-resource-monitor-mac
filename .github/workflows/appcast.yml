@@ -50,7 +50,7 @@ jobs:
           gh release download "$TAG" --repo "$REPO" --pattern '*.zip' --dir dist
           ZIP="$(ls dist/*.zip | head -n 1)"
           NAME="$(basename "$ZIP")"
-          if [[ ! "$NAME" =~ ^mecres\.resource\.monitor-[0-9.]+\.zip$ ]]; then echo "Unexpected zip name" >&2; exit 1; fi
+          if [[ ! "$NAME" =~ ^Mecres\.Resource\.Monitor-[0-9.]+\.zip$ ]]; then echo "Unexpected zip name" >&2; exit 1; fi
           OUT="$(printf '%s' "$KEY" | "$SIGN_UPDATE" --ed-key-file - "$ZIP")"
           SIG="$(printf '%s' "$OUT" | sed -n 's/.*sparkle:edSignature="\([^"]*\)".*/\1/p')"
           LEN="$(printf '%s' "$OUT" | sed -n 's/.*length="\([0-9]*\)".*/\1/p')"

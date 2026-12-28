@@ -30,7 +30,7 @@ You need macOS 13 Ventura or later.
    cd mecres-resource-monitor-mac
    swift test
    scripts/make-app.sh
-   open "build/mecres.resource.monitor.app"
+   open "build/Mecres.Resource.Monitor.app"
    ```
 
 On first run the app asks how you want to see your numbers: **Desktop
@@ -48,7 +48,7 @@ notification opens Activity on that alert. Opening the app again from
 Finder or Launchpad also brings up the main window; at login it starts
 quietly in the menu bar.
 
-To keep it, drag `build/mecres.resource.monitor.app` into Applications.
+To keep it, drag `build/Mecres.Resource.Monitor.app` into Applications.
 **Open at login** is on by default (System Settings > General > Login Items).
 
 `scripts/make-app.sh --universal` builds for both Apple silicon and Intel;
