@@ -644,6 +644,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
             gap(), head("Open source"),
             note("The full code is public under the GNU AGPL 3.0, so anyone can check what the app does."),
             button("View source code") { [weak self] in if let h = self?.host { h.openLink(h.repoURL) } },
+            button("Privacy policy") { [weak self] in self?.host?.openLink("https://mecres.com/privacy-resource-monitor") },
             gap(),
             note("\u{a9} 2026 Mecres LLC"),
         ])
