@@ -45,7 +45,7 @@ final class ProcessOriginTests: XCTestCase {
 
     func testANameIsNotEnough() {
         let gs = ProcessGroups.group([
-            p(10, 1, "mds", "/Users/arif/Library/mds", code: vendor("BAD")),
+            p(10, 1, "mds", "/Users/alex/Library/mds", code: vendor("BAD")),
             p(11, 1, "launchd", "/private/var/db/x/launchd", code: vendor("BAD")),
             p(12, 1, "mds", "/System/Library/Frameworks/CoreServices.framework/mds"),
         ])

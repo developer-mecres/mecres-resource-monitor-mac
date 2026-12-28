@@ -195,11 +195,11 @@ final class SpikeTests: XCTestCase {
         var d = SpikeDetector()
         let c = Settings()
         _ = d.check(snap(0, freeGB: 100), c)
-        d.record(Growth(at: 10, volume: "/", folder: "/Users/arif/Downloads", bytes: 900_000_000))
-        d.record(Growth(at: 12, volume: "/", folder: "/Users/arif/Downloads/sub", bytes: 300_000_000))
+        d.record(Growth(at: 10, volume: "/", folder: "/Users/alex/Downloads", bytes: 900_000_000))
+        d.record(Growth(at: 12, volume: "/", folder: "/Users/alex/Downloads/sub", bytes: 300_000_000))
         let r = d.check(snap(15, freeGB: 98.8), c)
         XCTAssertEqual(r.count, 1)
-        XCTAssertEqual(r.first?.1.folder, "/Users/arif/Downloads")
+        XCTAssertEqual(r.first?.1.folder, "/Users/alex/Downloads")
         XCTAssertTrue(r.first?.0.title.hasPrefix("Downloads grew by") ?? false)
         // Same drop doesn't fire twice.
         XCTAssertTrue(d.check(snap(18, freeGB: 98.8), c).isEmpty)
@@ -221,9 +221,9 @@ final class SpikeTests: XCTestCase {
     func testIgnoredFolderIsCaseInsensitive() {
         var d = SpikeDetector()
         var c = Settings()
-        c.ignoredFolders = ["/users/ARIF/downloads"]
+        c.ignoredFolders = ["/users/ALEX/downloads"]
         _ = d.check(snap(0, freeGB: 100), c)
-        d.record(Growth(at: 5, volume: "/", folder: "/Users/arif/Downloads", bytes: 2 * GB))
+        d.record(Growth(at: 5, volume: "/", folder: "/Users/alex/Downloads", bytes: 2 * GB))
         XCTAssertTrue(d.check(snap(10, freeGB: 98), c).isEmpty)
     }
 
@@ -315,8 +315,8 @@ final class OtherTests: XCTestCase {
     func testTelemetryFilter() {
         let ev = TelemetryEvent(name: "alert_shown", props: [
             "kind": .text("storage_spike"),
-            "folder": .text("/Users/arif"),
-            "answer": .text("/Users/arif"),
+            "folder": .text("/Users/alex"),
+            "answer": .text("/Users/alex"),
             "site": .text("4111111111111111"),
             "self_mem_mb": .num(.nan),
             "enabled": .bool(true),
@@ -507,7 +507,7 @@ final class SpikeAppTests: XCTestCase {
         let c = Settings()
         d.recordWrites(at: 0, [io(1, "Steam", 10), io(2, "Xcode", 1)], c)
         _ = d.check(snap(0, freeGB: 100), c)
-        d.record(Growth(at: 10, volume: "/", folder: "/Users/arif/Library/Steam", bytes: 2 * GB))
+        d.record(Growth(at: 10, volume: "/", folder: "/Users/alex/Library/Steam", bytes: 2 * GB))
         d.recordWrites(at: 20, [io(1, "Steam", 12.1), io(2, "Xcode", 1)], c)
         let r = d.check(snap(20, freeGB: 98), c)
         XCTAssertEqual(r.count, 1)
@@ -536,7 +536,7 @@ final class SpikeAppTests: XCTestCase {
         let c = Settings()
         d.recordWrites(at: 0, [io(1, "other", 0)], c)
         _ = d.check(snap(0, freeGB: 100), c)
-        d.record(Growth(at: 5, volume: "/", folder: "/Users/arif/Downloads", bytes: 2 * GB, app: "Safari"))
+        d.record(Growth(at: 5, volume: "/", folder: "/Users/alex/Downloads", bytes: 2 * GB, app: "Safari"))
         d.recordWrites(at: 20, [io(1, "other", 5)], c)
         let r = d.check(snap(20, freeGB: 98), c)
         XCTAssertNil(r.first?.1.likely)
@@ -549,10 +549,10 @@ final class SpikeAppTests: XCTestCase {
         let c = Settings()
         d.recordWrites(at: 0, [io(1, "a", 0)], c)
         _ = d.check(snap(0, freeGB: 100), c)
-        d.record(Growth(at: 5, volume: "/", folder: "/Users/arif/Downloads", bytes: 2 * GB))
+        d.record(Growth(at: 5, volume: "/", folder: "/Users/alex/Downloads", bytes: 2 * GB))
         d.recordWrites(at: 20, [io(1, "a", 0.3)], c)
         let r = d.check(snap(20, freeGB: 98), c)
-        XCTAssertEqual(r.first?.1.folder, "/Users/arif/Downloads")
+        XCTAssertEqual(r.first?.1.folder, "/Users/alex/Downloads")
         XCTAssertNil(r.first?.1.likely)
         XCTAssertNil(r.first?.1.appLine)
         XCTAssertTrue(r.first?.0.details.contains(Detail("Written by", "Unknown app")) ?? false)

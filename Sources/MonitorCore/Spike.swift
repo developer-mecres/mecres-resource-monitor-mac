@@ -76,7 +76,7 @@ public enum SpikeLimits {
     /// After a spike on a volume, the same volume alerts again within this
     /// time only if it lost another full limit beyond where it was at the
     /// alert. Cloud drives fill and empty their cache in waves, and each
-    /// wave looked like a new spike (found on Arif's Windows laptop, 20 Dec).
+    /// wave looked like a new spike (found on the owner's Windows laptop, 20 Dec).
     public static let repeatSecs: UInt64 = 10 * 60
     /// A spike this soon after the last one on the same volume belongs to
     /// it, unless the space had come back in between.

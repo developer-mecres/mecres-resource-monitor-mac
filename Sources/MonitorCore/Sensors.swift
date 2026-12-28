@@ -1,4 +1,4 @@
-// Reading GPU use and CPU temperature from what macOS reports (Arif,
+// Reading GPU use and CPU temperature from what macOS reports (owner,
 // 21 Dec). The app does the IOKit calls; the parsing is here so it is tested.
 //
 // GPU: every IOAccelerator in the I/O Registry has "PerformanceStatistics";

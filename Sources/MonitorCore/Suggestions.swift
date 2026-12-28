@@ -1,5 +1,5 @@
 // The suggestion under an alert's details on the Activity screen: what the
-// user can do next, with a button where one helps (Arif, 21 Dec).
+// user can do next, with a button where one helps (owner, 21 Dec).
 
 public enum SuggestionAction: String, Equatable, Sendable {
     case openFullDiskAccess, openMemory, openCPU, openDisks, openNetwork

@@ -66,9 +66,9 @@ final class KeyTests: XCTestCase {
 
 final class ScrubTests: XCTestCase {
     func testPathsAreRemoved() {
-        XCTAssertEqual(Scrub.text("can't open /Users/arif/Documents/tax.pdf now"), "can't open <removed> now")
+        XCTAssertEqual(Scrub.text("can't open /Users/alex/Documents/tax.pdf now"), "can't open <removed> now")
         XCTAssertEqual(Scrub.text("~/Library/x.plist missing"), "<removed> missing")
-        XCTAssertEqual(Scrub.text("~arif"), "<removed>")
+        XCTAssertEqual(Scrub.text("~alex"), "<removed>")
         XCTAssertEqual(Scrub.text("file:///Users/x/a"), "<removed>")
         XCTAssertEqual(Scrub.text("C:\\Users\\x"), "<removed>")
         XCTAssertEqual(Scrub.text("in (/Volumes/Backup)."), "in <removed>")
@@ -85,8 +85,8 @@ final class ScrubTests: XCTestCase {
     }
 
     func testEmailsAndURLsAreRemoved() {
-        XCTAssertEqual(Scrub.text("user arif@example.com failed"), "user <removed> failed")
-        XCTAssertEqual(Scrub.text("(arif@example.com)"), "<removed>")
+        XCTAssertEqual(Scrub.text("user alex@example.com failed"), "user <removed> failed")
+        XCTAssertEqual(Scrub.text("(alex@example.com)"), "<removed>")
         XCTAssertEqual(Scrub.text("GET https://example.com/a?b=c failed"), "GET <removed> failed")
         XCTAssertEqual(Scrub.text("see http://x.y"), "see <removed>")
     }
@@ -112,7 +112,7 @@ final class ScrubTests: XCTestCase {
         XCTAssertEqual(Scrub.text(String(repeating: "x", count: 299)).count, 299)
         XCTAssertEqual(Scrub.text(String(repeating: "é", count: 400)).count, 300)
         // Scrubbed first, then cut: a path at the end can't sneak in half.
-        let tail = String(repeating: "a", count: 295) + " /Users/arif/secret"
+        let tail = String(repeating: "a", count: 295) + " /Users/alex/secret"
         XCTAssertFalse(Scrub.text(tail).contains("Users"))
     }
 }
@@ -146,8 +146,8 @@ final class CrashReportTests: XCTestCase {
 
     func testParseMakesItSafe() {
         let frames = (0..<40).map { "0x\(String($0, radix: 16))" } + ["/Users/x", "0xZZ", "0x12345678901234567", "OTHER"]
-        let r = CrashReport(kind: "objc_exception", message: "can't read /Users/arif/a.txt for arif@x.com",
-                            location: "/Users/arif/src/a.swift:1", offset: "/Users/x", frames: frames,
+        let r = CrashReport(kind: "objc_exception", message: "can't read /Users/alex/a.txt for alex@x.com",
+                            location: "/Users/alex/src/a.swift:1", offset: "/Users/x", frames: frames,
                             release: "2026.12.19 /x", osVersion: "14.5.0", at: 5)
         let p = CrashReport.parse(r.toJSON())
         XCTAssertEqual(p?.message, "can't read <removed> for <removed>")
@@ -274,7 +274,7 @@ final class WireTests: XCTestCase {
     func testPostHogBatchSendsOnlyFilteredProps() {
         let evs = [
             QueuedEvent(event: TelemetryEvent(name: "screen_viewed", props: [
-                "screen": .text("settings"), "folder": .text("Downloads"), "mode": .text("/Users/arif"),
+                "screen": .text("settings"), "folder": .text("Downloads"), "mode": .text("/Users/alex"),
                 "$os": .text("spoof"), "distinct_id": .text("other"), "self_cpu_pct": .num(.infinity),
             ]), at: 0),
             QueuedEvent(event: TelemetryEvent(name: "file_opened", props: ["screen": .text("x")]), at: 0),
@@ -374,7 +374,7 @@ final class TimeAndIDTests: XCTestCase {
         XCTAssertFalse(InstallID.isValid("00112233-4455-4677-8899-AABBCCDDEEFF")) // uppercase
         XCTAssertFalse(InstallID.isValid("00112233445546778899aabbccddeeff"))
         XCTAssertFalse(InstallID.isValid("00112233-4455-4677-8899-aabbccddeeff\n"))
-        XCTAssertFalse(InstallID.isValid("arif@example.com"))
+        XCTAssertFalse(InstallID.isValid("alex@example.com"))
     }
 }
 
@@ -521,9 +521,9 @@ final class FixedWriterTests: XCTestCase {
     }
 
     func testLogTextIsScrubbed() {
-        let l = SentryLogs.clean(level: "WARN", message: "cannot open /Users/arif/x.txt for arif@example.com", at: 5)
+        let l = SentryLogs.clean(level: "WARN", message: "cannot open /Users/alex/x.txt for alex@example.com", at: 5)
         XCTAssertEqual(l?.level, "warn")
-        for bad in ["arif", "Users", "example"] { XCTAssertFalse(l?.message.contains(bad) ?? true, bad) }
+        for bad in ["alex", "Users", "example"] { XCTAssertFalse(l?.message.contains(bad) ?? true, bad) }
         XCTAssertNil(SentryLogs.clean(level: "loud", message: "hi", at: 0))
         XCTAssertNil(SentryLogs.clean(level: "info", message: "   ", at: 0))
         XCTAssertLessThanOrEqual(SentryLogs.clean(level: "info", message: String(repeating: "a ", count: 400), at: 0)?.message.count ?? 999, SentryLogs.textMax)

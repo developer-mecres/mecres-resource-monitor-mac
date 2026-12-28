@@ -1,4 +1,4 @@
-// Every user setting, with Arif's defaults. Stored as JSON. Reading is
+// Every user setting, with the owner's defaults. Stored as JSON. Reading is
 // tolerant: each field is read on its own, so one bad or unknown value
 // (a hand edit, or a file from a newer version) only resets that field.
 
@@ -14,9 +14,9 @@ public enum Consent: String, Codable, Sendable { case unknown, granted, denied }
 public let refreshChoices = [1, 3, 5, 10]
 public let spikeWindows = [30, 60, 300]
 /// 2: network off by default in the widget and sidebar, Mecres icon in the
-/// menu bar (Arif, 20 Dec).
+/// menu bar (owner, 20 Dec).
 /// 3: GPU, temperature, CPU list, kill warning and memory graph settings
-/// (Arif, 21 Dec). Every new field has a default, so nothing to move.
+/// (owner, 21 Dec). Every new field has a default, so nothing to move.
 public let settingsSchemaVersion = 3
 
 public struct Point: Codable, Equatable, Sendable {

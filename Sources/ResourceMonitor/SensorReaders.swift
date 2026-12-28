@@ -1,5 +1,5 @@
 // GPU use and CPU temperature, read only while the user has turned them on
-// in Settings and they are on screen (Arif, 21 Dec). Both fail soft: when a
+// in Settings and they are on screen (owner, 21 Dec). Both fail soft: when a
 // Mac doesn't report a number, the reader returns nil and the app hides the
 // option and says so in Settings.
 //

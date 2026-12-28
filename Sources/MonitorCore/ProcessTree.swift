@@ -1,5 +1,5 @@
 // The Memory and CPU screens' process lists, and ending processes from
-// them (Arif, 21 Dec). Pure logic: the app reads the processes with libproc
+// them (owner, 21 Dec). Pure logic: the app reads the processes with libproc
 // and passes them in, so all of this is unit tested.
 //
 // Memory screen: processes are grouped the way people think of them. A

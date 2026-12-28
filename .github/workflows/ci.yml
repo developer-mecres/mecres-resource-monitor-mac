@@ -19,7 +19,7 @@ jobs:
       - name: Build the app bundle (universal)
         run: scripts/make-app.sh --universal
         env:
-          # Empty until Arif adds the secrets; the app then sends nothing.
+          # Empty until the owner adds the secrets; the app then sends nothing.
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
           POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}

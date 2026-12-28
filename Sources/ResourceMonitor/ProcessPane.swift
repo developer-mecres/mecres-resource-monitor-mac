@@ -1,7 +1,7 @@
 // The Network screen uses the same list, under its graph: every program with
 // open connections, how fast it sends and receives, and who it talks to.
 //
-// The Memory and CPU screens (Arif, 21 Dec): the number and graph on the
+// The Memory and CPU screens (owner, 21 Dec): the number and graph on the
 // left, and every process on the right using the whole height.
 //
 // Memory: processes grouped by app (a browser's helpers are one row that

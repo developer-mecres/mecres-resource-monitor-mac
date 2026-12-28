@@ -1,5 +1,5 @@
 import Foundation
-// Whether to ask for data-sharing consent on first launch. Arif's rule: ask
+// Whether to ask for data-sharing consent on first launch. The owner's rule: ask
 // once in the EU and UK; elsewhere sharing starts on. Uses only the Mac's
 // region setting and time zone. No network call.
 

@@ -1,4 +1,4 @@
-// Tests for Arif's 21 Dec requests (REQUESTS.md rows 37 to 55).
+// Tests for the owner's 21 Dec requests (REQUESTS.md rows 37 to 55).
 
 import XCTest
 @testable import MonitorCore

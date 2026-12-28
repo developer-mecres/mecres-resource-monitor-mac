@@ -1,4 +1,4 @@
-// Folder sizes for the Disks screen (Arif, 21 Dec): click a drive to see
+// Folder sizes for the Disks screen (owner, 21 Dec): click a drive to see
 // its folders, biggest first, and open a folder to see inside it.
 //
 // The walk runs on a background queue (see DiskScanner in the app), reads

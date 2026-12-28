@@ -1,4 +1,4 @@
-// The Disks screen (Arif, 21 Dec): every drive with its monitor switch
+// The Disks screen (owner, 21 Dec): every drive with its monitor switch
 // (moved here from Settings, where people didn't find it), and the drive's
 // folders by size when you click it. Double-click a folder to open it; Back
 // goes up.

@@ -17,7 +17,7 @@ which keeps the download tiny and memory low.
 | EU/UK (OS region or time zone), user picked "Share data" on the first-launch question | Yes |
 | EU/UK, user picked "Don't share", or hasn't answered | No |
 | User turned the switch off in Settings or the menu | No, from that moment |
-| No key built in (see "What Arif supplies") | No, and the app runs normally |
+| No key built in (see "What the owner supplies") | No, and the app runs normally |
 
 Turning the switch off at once drops every queued event (also those kept on
 disk), deletes waiting crash reports and deletes the random install id. Turning it back on makes a
@@ -210,7 +210,7 @@ never logged. "My tickets" asks the relay for status (at launch, on Help and
 every 15 minutes, only while a ticket is unfinished) and for messages.
 "Clear my support data" removes them from this Mac.
 
-## What Arif supplies
+## What the owner supplies
 
 The keys are not in the code. Builds read them at build time; a build
 without them sends nothing.
