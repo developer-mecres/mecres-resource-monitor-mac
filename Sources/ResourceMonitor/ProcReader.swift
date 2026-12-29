@@ -216,7 +216,7 @@ enum ProcReader {
             // Layer 0 is ordinary windows; menus, panels and the like are higher.
             if let layer = w[kCGWindowLayer as String] as? NSNumber, layer.intValue != 0 { continue }
             let title = w[kCGWindowName as String] as? String ?? ""
-            let owner = w[kCGWindowOwnerName as String] as? String ?? name(pid) ?? "Process \(pid)"
+            let owner = w[kCGWindowOwnerName as String] as? String ?? name(pid) ?? L("Process {0}", pid)
             out.append(WindowInfo(pid: pid, title: title, owner: owner))
         }
         return out

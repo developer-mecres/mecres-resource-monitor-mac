@@ -377,10 +377,7 @@ public struct UsageChart: Equatable, Sendable {
     public func tickLabel(_ v: Double) -> String {
         if metric == .cpu { return String(format: "%.0f%%", v) }
         if metric == .network, top < GB { return L("{0} MB", LNum(v / MB, 0)) }
-        // "%g": 0.5, 1, 1.5 ... with the language's decimal separator.
-        let g = String(format: "%g", v / GB)
-        let sep = L10n.decimalSeparator(L10n.shared.language.tag)
-        return L("{0} GB", sep == "." ? g : g.replacingOccurrences(of: ".", with: String(sep)))
+        return L("{0} GB", LNumG(v / GB))
     }
 
     private static func size(_ v: Double) -> String { Format.bytes(UInt64(min(max(v, 0), 1e18))) }

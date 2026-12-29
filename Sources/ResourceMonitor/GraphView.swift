@@ -85,7 +85,7 @@ final class GraphView: NSView {
 
     required init?(coder: NSCoder) { nil }
 
-    private static let waiting = "Recording what each app uses. The graph appears here within a few minutes."
+    private static let waiting = L("Recording what each app uses. The graph appears here within a few minutes.")
 
     private func title(_ c: UsageChart) -> (title: String, sub: String) {
         let long = c.to - c.from > 20 * 3600
@@ -97,7 +97,7 @@ final class GraphView: NSView {
         guard let c = graph.chart else { return GraphView.waiting }
         let t = title(c)
         let rows = c.legend().map { "\($0.name) \($0.value)" }.joined(separator: ", ")
-        return "\(t.title). \(t.sub). \(c.legendTitle): \(rows)"
+        return L("{0}. {1}. {2}: {3}", t.title, t.sub, c.legendTitle, rows)
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -111,14 +111,20 @@ final class GraphView: NSView {
             LineText.draw(GraphView.waiting, GraphView.body, Mock.muted, in: r.insetBy(dx: 16, dy: 0), .center)
             return
         }
-        let split = r.maxX - (r.width >= 660 ? 234 : 206)
+        // Right to left: the legend is on the left and the texts are
+        // right-aligned; the graph itself still runs left to right in time.
+        let rtl = userInterfaceLayoutDirection == .rightToLeft
+        let side: CGFloat = r.width >= 660 ? 234 : 206
+        let split = rtl ? r.minX + side : r.maxX - side
         line(NSPoint(x: split, y: r.minY + 14), NSPoint(x: split, y: r.maxY - 14), Mock.cardBorder)
         let t = title(c)
-        let w = split - 14 - (r.minX + 16)
-        LineText.draw(t.title, GraphView.heading, Mock.text, in: NSRect(x: r.minX + 16, y: r.minY + 10, width: w, height: 22))
-        LineText.draw(t.sub, GraphView.small, Mock.muted, in: NSRect(x: r.minX + 16, y: r.minY + 32, width: w, height: 16))
-        plot(NSRect(x: r.minX + 16, y: r.minY + 52, width: w, height: r.height - 62), c)
-        legend(NSRect(x: split + 16, y: r.minY + 12, width: r.maxX - split - 32, height: r.height - 20), c)
+        let w = r.width - side - 30
+        let mainX = rtl ? split + 14 : r.minX + 16
+        let align: NSTextAlignment = rtl ? .right : .left
+        LineText.draw(t.title, GraphView.heading, Mock.text, in: NSRect(x: mainX, y: r.minY + 10, width: w, height: 22), align)
+        LineText.draw(t.sub, GraphView.small, Mock.muted, in: NSRect(x: mainX, y: r.minY + 32, width: w, height: 16), align)
+        plot(NSRect(x: mainX, y: r.minY + 52, width: w, height: r.height - 62), c)
+        legend(NSRect(x: rtl ? r.minX + 16 : split + 16, y: r.minY + 12, width: side - 32, height: r.height - 20), c)
     }
 
     private func line(_ a: NSPoint, _ b: NSPoint, _ color: NSColor, dash: [CGFloat] = []) {
@@ -133,13 +139,16 @@ final class GraphView: NSView {
 
     /// Exactly the layers drawn, and the CPU limit's line.
     private func legend(_ r: NSRect, _ c: UsageChart) {
-        LineText.draw(c.legendTitle, GraphView.strong, Mock.text, in: NSRect(x: r.minX, y: r.minY, width: r.width, height: 20))
+        let rtl = userInterfaceLayoutDirection == .rightToLeft
+        LineText.draw(c.legendTitle, GraphView.strong, Mock.text, in: NSRect(x: r.minX, y: r.minY, width: r.width, height: 20),
+                      rtl ? .right : .left)
         let rows = c.legend()
         let limit = c.metric == .cpu ? graph.cpuLimit : nil
         let y0 = r.minY + 26
         let step = min((r.maxY - y0) / CGFloat(max(rows.count + (limit == nil ? 0 : 1), 1)), 26)
         if rows.isEmpty {
-            LineText.draw("No app stood out.", GraphView.body, Mock.muted, in: NSRect(x: r.minX, y: y0, width: r.width, height: 26))
+            LineText.draw(L("No app stood out."), GraphView.body, Mock.muted, in: NSRect(x: r.minX, y: y0, width: r.width, height: 26),
+                          rtl ? .right : .left)
         }
         // Smaller text when a name wouldn't fit otherwise.
         let fits = rows.allSatisfy { LineText.width($0.name, GraphView.body) + LineText.width($0.value, GraphView.body) + 26 <= r.width }
@@ -147,20 +156,23 @@ final class GraphView: NSView {
         func row(_ i: Int, _ name: String, _ value: String, _ color: NSColor) -> CGFloat {
             let box = NSRect(x: r.minX, y: y0 + CGFloat(i) * step, width: r.width, height: step)
             let vw = LineText.width(value, font)
-            LineText.draw(value, font, color, in: box, .right)
-            LineText.draw(name, font, color, in: NSRect(x: box.minX + 18, y: box.minY, width: box.width - vw - 26, height: step))
+            // Mirrored right to left: the swatch and name on the right, the value on the left.
+            LineText.draw(value, font, color, in: box, rtl ? .left : .right)
+            let nameBox = NSRect(x: rtl ? box.minX + vw + 8 : box.minX + 18, y: box.minY, width: box.width - vw - 26, height: step)
+            LineText.draw(name, font, color, in: nameBox, rtl ? .right : .left)
             return box.midY
         }
         for (i, l) in rows.enumerated() {
             let y = row(i, l.name, l.value, Mock.text)
             if let k = l.color {
                 GraphView.color(k).setFill()
-                NSBezierPath(roundedRect: NSRect(x: r.minX, y: y - 5, width: 10, height: 10), xRadius: 2, yRadius: 2).fill()
+                NSBezierPath(roundedRect: NSRect(x: rtl ? r.maxX - 10 : r.minX, y: y - 5, width: 10, height: 10), xRadius: 2, yRadius: 2).fill()
             }
         }
         if let limit {
-            let y = row(rows.count, "Your limit", "\(limit)%", Mock.muted)
-            line(NSPoint(x: r.minX, y: y), NSPoint(x: r.minX + 12, y: y), Mock.text, dash: [5, 2])
+            let y = row(rows.count, L("Your limit"), "\(limit)%", Mock.muted)
+            let x0 = rtl ? r.maxX - 12 : r.minX
+            line(NSPoint(x: x0, y: y), NSPoint(x: x0 + 12, y: y), Mock.text, dash: [5, 2])
         }
     }
 

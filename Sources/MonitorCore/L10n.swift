@@ -334,3 +334,11 @@ public func N_(_ s: String) -> String { s }
 public func LNum(_ v: Double, _ decimals: Int) -> String {
     L10n.shared.num(v, decimals)
 }
+
+/// A number as "%g" writes it (0.5, 1, 1.5, 10), with the active
+/// language's decimal separator.
+public func LNumG(_ v: Double) -> String {
+    let s = String(format: "%g", v)
+    let sep = L10n.decimalSeparator(L10n.shared.language.tag)
+    return sep == "." ? s : s.replacingOccurrences(of: ".", with: String(sep))
+}

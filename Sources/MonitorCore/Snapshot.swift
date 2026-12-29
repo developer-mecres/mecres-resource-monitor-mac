@@ -114,10 +114,9 @@ public enum Format {
     }
 
     public static func window(_ secs: Int) -> String {
-        // English always says "seconds" and "minutes" here (as before);
-        // other languages get their plural forms.
-        if secs < 60 { return LN("{0} seconds", "{0} seconds", secs) }
-        if secs == 60 { return L("1 minute") }
-        return LN("{0} minutes", "{0} minutes", secs / 60)
+        // The windows are 30 seconds or whole minutes, so English reads as
+        // before ("30 seconds", "1 minute", "5 minutes").
+        if secs < 60 { return LN("{0} second", "{0} seconds", secs) }
+        return LN("{0} minute", "{0} minutes", secs / 60)
     }
 }

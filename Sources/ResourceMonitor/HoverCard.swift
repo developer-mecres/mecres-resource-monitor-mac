@@ -125,34 +125,38 @@ final class HoverCard {
             let at = Date()
             let cpu = prev.map { Processes.topCPU(before: $0.1, now: now, elapsed: at.timeIntervalSince($0.0), cores: cores, 3) }
             prev = (at, now)
-            parts.append(Part(title: "Top CPU", rows: (cpu ?? []).map { (Processes.label($0), Format.percent($0.value)) },
-                              empty: cpu == nil ? "Measuring..." : "Nothing busy"))
+            parts.append(Part(title: L("Top CPU"), rows: (cpu ?? []).map { (Processes.label($0), Format.percent($0.value)) },
+                              empty: cpu == nil ? L("Measuring...") : L("Nothing busy")))
             if topic == .all {
-                parts.append(Part(title: "Top memory", rows: Processes.topMemory(now, 5).map { (Processes.label($0), Format.bytes(UInt64($0.value))) },
-                                  empty: "Not available"))
+                parts.append(Part(title: L("Top memory"), rows: Processes.topMemory(now, 5).map { (Processes.label($0), Format.bytes(UInt64($0.value))) },
+                                  empty: L("Not available")))
             }
-            if hidden > 0 { note = "\(hidden) system processes aren't shown: macOS needs admin rights for them." }
+            // English says "processes" for any count, as before.
+            if hidden > 0 {
+                note = LN("{0} system processes aren't shown: macOS needs admin rights for them.",
+                          "{0} system processes aren't shown: macOS needs admin rights for them.", hidden)
+            }
         case .memory:
             let groups = ProcessGroups.group(ProcReader.read(paths: true).procs).filter { $0.kind != .system && $0.mem > 0 }
-            parts.append(Part(title: "Top memory by app",
+            parts.append(Part(title: L("Top memory by app"),
                               rows: groups.prefix(5).map { ($0.count > 1 ? "\($0.name) (\($0.count))" : $0.name, Format.bytes($0.mem)) },
-                              empty: "Not available"))
+                              empty: L("Not available")))
         case .network:
             NetReader.shared.refresh {} // Shown at the next tick.
             var by: [String: Double] = [:]
             for u in NetReader.shared.latest ?? [] where u.down != nil { by[u.name, default: 0] += (u.down ?? 0) + (u.up ?? 0) }
             let top = by.filter { $0.value > 0 }.sorted { $0.value > $1.value }.prefix(3)
-            parts.append(Part(title: "Top network", rows: top.map { ($0.key, Format.mbps($0.value)) },
-                              empty: by.isEmpty ? "Measuring..." : "Nothing transferring"))
+            parts.append(Part(title: L("Top network"), rows: top.map { ($0.key, Format.mbps($0.value)) },
+                              empty: by.isEmpty ? L("Measuring...") : L("Nothing transferring")))
         case .storage:
             StorageSizes.shared.refreshIfOld(fullAccess: fullAccess())
             let sizes = StorageSizes.shared.sizes
-            parts.append(Part(title: "Biggest apps", rows: (sizes?.apps ?? []).map { ($0.0, Format.bytes($0.1)) },
-                              empty: sizes == nil ? "Adding up..." : "None found"))
+            parts.append(Part(title: L("Biggest apps"), rows: (sizes?.apps ?? []).map { ($0.0, Format.bytes($0.1)) },
+                              empty: sizes == nil ? L("Adding up...") : L("None found")))
             if let f = sizes?.folders, !f.isEmpty {
-                parts.append(Part(title: "Your folders", rows: f.map { ($0.0, Format.bytes($0.1)) }, empty: ""))
+                parts.append(Part(title: L("Your folders"), rows: f.map { (HoverCard.folderName($0.0), Format.bytes($0.1)) }, empty: ""))
             } else if sizes != nil {
-                note = "Downloads and Documents need Full Disk Access."
+                note = L("Downloads and Documents need Full Disk Access.")
             }
         }
         label.attributedStringValue = HoverCard.text(parts, note: note)
@@ -173,20 +177,39 @@ final class HoverCard {
         panel.invalidateShadow() // The shadow follows the rounded shape at the new size.
     }
 
+    /// The two home folders the card sizes, by the names Finder shows.
+    private static func folderName(_ n: String) -> String {
+        switch n {
+        case "Downloads": return L("Downloads")
+        case "Documents": return L("Documents")
+        default: return n
+        }
+    }
+
     private static func text(_ parts: [Part], note: String) -> NSAttributedString {
+        // Right to left: right-aligned, each value after its name, with no
+        // tab column (a tab stop's side differs between the two directions).
+        let rtl = NSApp.userInterfaceLayoutDirection == .rightToLeft
         let para = NSMutableParagraphStyle()
-        para.tabStops = [NSTextTab(textAlignment: .right, location: width - 24)]
+        if rtl {
+            para.alignment = .right
+            para.baseWritingDirection = .rightToLeft
+        } else {
+            para.tabStops = [NSTextTab(textAlignment: .right, location: width - 24)]
+        }
         para.lineBreakMode = .byTruncatingMiddle
         let headA: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 14, weight: .semibold), .paragraphStyle: para,
                                                      .foregroundColor: NSColor.labelColor]
         let rowA: [NSAttributedString.Key: Any] = [.font: NSFont.monospacedDigitSystemFont(ofSize: 14, weight: .regular), .paragraphStyle: para,
                                                     .foregroundColor: NSColor.labelColor]
-        let noteA: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: NSColor.secondaryLabelColor]
+        let notePara: NSParagraphStyle = rtl ? para : .default
+        let noteA: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: NSColor.secondaryLabelColor,
+                                                     .paragraphStyle: notePara]
         let s = NSMutableAttributedString()
         func row(_ name: String, _ value: String) {
             // Long names are cut so the value always fits.
             let short = name.count > 26 ? String(name.prefix(25)) + "\u{2026}" : name
-            s.append(NSAttributedString(string: "\(short)\t\(value)\n", attributes: rowA))
+            s.append(NSAttributedString(string: "\(short)\(rtl ? "   " : "\t")\(value)\n", attributes: rowA))
         }
         for (i, part) in parts.enumerated() {
             s.append(NSAttributedString(string: "\(i > 0 ? "\n" : "")\(part.title)\n", attributes: headA))
