@@ -18,10 +18,10 @@ public enum ChartMetric: Int, CaseIterable, Sendable {
 
     public var label: String {
         switch self {
-        case .disk: return "Disk"
-        case .memory: return "Memory"
-        case .cpu: return "CPU"
-        case .network: return "Network"
+        case .disk: return L("Disk")
+        case .memory: return L("Memory")
+        case .cpu: return L("CPU")
+        case .network: return L("Network")
         }
     }
 
@@ -44,9 +44,9 @@ public enum ChartRange: Int, CaseIterable, Sendable {
 
     public var label: String {
         switch self {
-        case .hour: return "Last hour"
-        case .day: return "24 hours"
-        case .week: return "7 days"
+        case .hour: return L("Last hour")
+        case .day: return L("24 hours")
+        case .week: return L("7 days")
         }
     }
 
@@ -119,9 +119,9 @@ public struct UsageChart: Equatable, Sendable {
     public static let named = 4
     /// The colour of "Everything else"; apps use 0 to `named` - 1.
     public static let rest = 4
-    static let restName = "Everything else"
+    static let restName = N_("Everything else")
     /// The only layer of the network graph when no app could be measured.
-    static let togetherName = "All apps together"
+    static let togetherName = N_("All apps together")
     /// A layer thinner than this share of the graph isn't worth a name.
     private static let minShare = 0.02
 
@@ -333,14 +333,17 @@ public struct UsageChart: Equatable, Sendable {
         top.sort { $0.peak != $1.peak ? $0.peak > $1.peak : $0.name < $1.name }
         top = Array(top.prefix(named))
         let picked = colors.pick(top.map { (name: $0.name, swap: $0.app == UsageHistory.swapID) })
-        var layers = zip(top, picked).map { t, c in ChartLayer(name: t.name, color: c, values: built.stack[t.app] ?? []) }
+        // The swap files' layer is named in the user's language; apps by their own names.
+        var layers = zip(top, picked).map { t, c in
+            ChartLayer(name: t.app == UsageHistory.swapID ? L(t.name) : t.name, color: c, values: built.stack[t.app] ?? [])
+        }
         let shown = Set(top.map { $0.app })
         for (app, v) in built.stack where !shown.contains(app) {
             for i in 0..<n { rest[i] += v[i] }
         }
         if (rest.max() ?? 0) > tallest * minShare {
             let name = metric == .network && built.stack.isEmpty ? togetherName : restName
-            layers.append(ChartLayer(name: name, color: UsageChart.rest, values: rest))
+            layers.append(ChartLayer(name: L(name), color: UsageChart.rest, values: rest))
         }
         let marks: [Double]
         var ends = (first: points[0].value, last: points[n - 1].value)
@@ -373,14 +376,18 @@ public struct UsageChart: Equatable, Sendable {
 
     public func tickLabel(_ v: Double) -> String {
         if metric == .cpu { return String(format: "%.0f%%", v) }
-        if metric == .network, top < GB { return String(format: "%.0f MB", v / MB) }
-        return String(format: "%g GB", v / GB)
+        if metric == .network, top < GB { return L("{0} MB", LNum(v / MB, 0)) }
+        // "%g": 0.5, 1, 1.5 ... with the language's decimal separator.
+        let g = String(format: "%g", v / GB)
+        let sep = L10n.decimalSeparator(L10n.shared.language.tag)
+        return L("{0} GB", sep == "." ? g : g.replacingOccurrences(of: ".", with: String(sep)))
     }
 
     private static func size(_ v: Double) -> String { Format.bytes(UInt64(min(max(v, 0), 1e18))) }
 
+    /// `more` and `less` are whole translated sentences with {0} for the size.
     private static func change(_ up: Double, _ more: String, _ less: String, _ same: String) -> String {
-        abs(up) < 0.05 * GB ? same : "\(up > 0 ? more : less) by \(size(abs(up)))"
+        abs(up) < 0.05 * GB ? same : L10n.fill(up > 0 ? more : less, [size(abs(up))])
     }
 
     /// The line above the graph and the smaller one under it. `total`: the
@@ -390,30 +397,32 @@ public struct UsageChart: Equatable, Sendable {
         let (a, b) = (UsageChart.size(first), UsageChart.size(last))
         switch metric {
         case .disk:
-            return (UsageChart.change(first - last, "Free space shrank", "Free space grew", "Free space hardly changed"),
-                    "\(drive) since \(since). \(a) free then, \(b) now")
+            return (UsageChart.change(first - last, L("Free space shrank by {0}"), L("Free space grew by {0}"),
+                                      L("Free space hardly changed")),
+                    L("{0} since {1}. {2} free then, {3} now", drive, since, a, b))
         case .memory:
-            return (UsageChart.change(last - first, "Memory use grew", "Memory use fell", "Memory use hardly changed"),
-                    "Since \(since). \(a) in use then, \(b) of \(Format.bytes(total)) now")
+            return (UsageChart.change(last - first, L("Memory use grew by {0}"), L("Memory use fell by {0}"),
+                                      L("Memory use hardly changed")),
+                    L("Since {0}. {1} in use then, {2} of {3} now", since, a, b, Format.bytes(total)))
         case .network:
-            return (first + last < 1 ? "No network use" : "\(UsageChart.size(first + last)) moved over the network",
-                    "Since \(since). \(a) downloaded, \(b) uploaded")
+            return (first + last < 1 ? L("No network use") : L("{0} moved over the network", UsageChart.size(first + last)),
+                    L("Since {0}. {1} downloaded, {2} uploaded", since, a, b))
         case .cpu:
             let sums = times.indices.map { i in layers.reduce(0.0) { $0 + $1.values[i] } }
             let peak = sums.max() ?? 0
             let i = sums.firstIndex(of: peak) ?? 0
             let most = layers.filter { $0.color != UsageChart.rest && $0.values[i] > 0 }.max { $0.values[i] < $1.values[i] }
             let when = time(times[i])
-            return ("CPU peaked at \(Format.percent(peak))", most.map { "Mostly \($0.name), at \(when)" } ?? "At \(when)")
+            return (L("CPU peaked at {0}", Format.percent(peak)), most.map { L("Mostly {0}, at {1}", $0.name, when) } ?? L("At {0}", when))
         }
     }
 
     public var legendTitle: String {
         switch metric {
-        case .disk: return "What took the space"
-        case .memory: return "What added to it"
-        case .cpu: return "Highest use"
-        case .network: return "Who used it"
+        case .disk: return L("What took the space")
+        case .memory: return L("What added to it")
+        case .cpu: return L("Highest use")
+        case .network: return L("Who used it")
         }
     }
 
@@ -434,14 +443,14 @@ public struct UsageChart: Equatable, Sendable {
             } else if l.end < l.peak * 0.5 {
                 // It took a lot and gave most of it back: the peak is what
                 // the graph shows.
-                value = "peak \(UsageChart.size(l.peak))"
+                value = L("peak {0}", UsageChart.size(l.peak))
             } else {
                 value = "+\(UsageChart.size(l.end))"
             }
             return LegendRow(color: l.color, name: l.name, value: value)
         }
         if metric != .cpu, freed >= 0.05 * GB {
-            out.append(LegendRow(color: nil, name: metric == .disk ? "Space freed" : "Other apps freed",
+            out.append(LegendRow(color: nil, name: metric == .disk ? L("Space freed") : L("Other apps freed"),
                                  value: "\u{2212}\(UsageChart.size(freed))"))
         }
         return out
@@ -480,29 +489,40 @@ extension ActivityLog {
         func before(_ s: String, last: Bool = false) -> String? {
             t.range(of: s, options: last ? .backwards : []).map { String(t[..<$0.lowerBound]) }
         }
+        // In the user's language; the title itself is English (AlertText.swift).
         let short: String?
         switch e.kind {
-        case .storageSpike: short = before(" grew by ", last: true).map { "\($0) grew" }
-        case .memorySpike: short = before(" by ")
-        case .memory: short = t.range(of: "over your").map { "Memory \(t[$0.lowerBound...])" }
-        case .storage: short = t.hasSuffix(" full") ? before(" is ", last: true).map { "\($0) is nearly full" } : nil
-        case .cpu: short = before(" for ")
-        case .cpuSpike: short = before(" and stayed")
+        case .storageSpike: short = before(" grew by ", last: true).map { L("{0} grew", $0) }
+        case .memorySpike: short = before(" by ").map { $0 == "Free RAM fell" ? L("Free RAM fell") : $0 }
+        case .memory:
+            if let p = AlertText.parts(AlertText.memoryTitle, t), p.count == 2 {
+                short = L("Memory over your {0}% limit", p[1])
+            } else {
+                short = t.range(of: "over your").map { "Memory \(t[$0.lowerBound...])" }
+            }
+        case .storage: short = t.hasSuffix(" full") ? before(" is ", last: true).map { L("{0} is nearly full", $0) } : nil
+        case .cpu:
+            if let p = AlertText.parts(AlertText.cpuTitle, t), p.count == 1 {
+                short = L("CPU above {0}%", p[0])
+            } else {
+                short = before(" for ")
+            }
+        case .cpuSpike: short = before(" and stayed").map { $0 == "CPU jumped by 50 points" ? L("CPU jumped by 50 points") : $0 }
         case .network: short = nil
         }
-        return short ?? t
+        return short ?? AlertText.title(e.kind, t)
     }
 
     /// The line under an alert in the list: what or who was behind it.
     public static func reason(_ e: Entry) -> String {
         func value(_ label: String) -> String? { e.details.first { $0.label == label && !$0.value.isEmpty }?.value }
         for label in ["Because of", "Grew most", "Used most", "Uses most", "Written by", "Likely written by", "Folder", "Cause"] {
-            if let v = value(label), v != Suggestions.noApp, v != Suggestions.noFolder { return v }
+            if let v = value(label), v != Suggestions.noApp, v != Suggestions.noFolder { return AlertText.value(v) }
         }
         switch e.kind {
-        case .storage: return value("Free").map { "\($0) free" } ?? ""
-        case .memory, .memorySpike: return (value("Free RAM") ?? value("Free RAM now")).map { "\($0) of memory was free" } ?? ""
-        case .storageSpike: return "Cause not found"
+        case .storage: return value("Free").map { L("{0} free", $0) } ?? ""
+        case .memory, .memorySpike: return (value("Free RAM") ?? value("Free RAM now")).map { L("{0} of memory was free", $0) } ?? ""
+        case .storageSpike: return L("Cause not found")
         case .cpu, .cpuSpike, .network: return ""
         }
     }

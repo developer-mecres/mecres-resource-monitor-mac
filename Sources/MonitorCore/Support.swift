@@ -12,10 +12,10 @@ public enum SupportProblem: Error, Equatable, Sendable {
 
     public var text: String {
         switch self {
-        case .empty: return "Please write your message first."
-        case .tooLong: return "That message is too long. Please shorten it."
-        case .needEmail: return "Please add your email so we can reply."
-        case .badEmail: return "That email address doesn't look right."
+        case .empty: return L("Please write your message first.")
+        case .tooLong: return L("That message is too long. Please shorten it.")
+        case .needEmail: return L("Please add your email so we can reply.")
+        case .badEmail: return L("That email address doesn't look right.")
         }
     }
 }
@@ -56,24 +56,24 @@ public enum Support {
     /// The wait between two requests from this Mac.
     public static let cooldownSecs: UInt64 = 120
 
-    // The English texts (shared client contract 3.7).
-    public static let emailReason = "We need your email because our replies go there. They also appear in My tickets."
-    public static let privacyLine = "Pressing Send sends your message, email, app version and macOS version to Mecres."
-    public static let failed = "Couldn't send it. Check your internet connection and try again."
-    public static let replyByEmail = "To answer, reply to our email."
-    public static let ticketsEmpty = "You have no support tickets yet."
-    public static let clear = "Clear my support data"
-    public static let clearConfirm = "This removes your email and ticket list from this device. Tickets already sent are not deleted."
-    public static let sender = "Mecres Support"
-    public static let loadFailed = "Couldn't load this ticket. Try again later."
+    // The texts (shared client contract 3.7), in the user's language.
+    public static let emailReason = L("We need your email because our replies go there. They also appear in My tickets.")
+    public static let privacyLine = L("Pressing Send sends your message, email, app version and macOS version to Mecres.")
+    public static let failed = L("Couldn't send it. Check your internet connection and try again.")
+    public static let replyByEmail = L("To answer, reply to our email.")
+    public static let ticketsEmpty = L("You have no support tickets yet.")
+    public static let clear = L("Clear my support data")
+    public static let clearConfirm = L("This removes your email and ticket list from this device. Tickets already sent are not deleted.")
+    public static let sender = L("Mecres Support")
+    public static let loadFailed = L("Couldn't load this ticket. Try again later.")
 
     public static func sentText(_ number: Int) -> String {
-        "Sent. Your ticket number is \(number)."
+        L("Sent. Your ticket number is {0}.", number)
     }
 
     /// Rounded up to whole minutes, at least 1.
     public static func waitText(_ secs: UInt64) -> String {
-        "You can send another request in \(max((secs + 59) / 60, 1)) min."
+        L("You can send another request in {0} min.", max((secs + 59) / 60, 1))
     }
 
     /// Trims both and checks them (contract 3.1). Lengths are counted as the

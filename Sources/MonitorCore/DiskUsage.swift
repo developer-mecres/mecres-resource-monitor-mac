@@ -73,7 +73,7 @@ public struct FolderScan: Equatable, Sendable {
 }
 
 public struct FolderSizer: Sendable {
-    public static let looseFilesName = "Files in this folder"
+    public static let looseFilesName = L("Files in this folder")
 
     public var root: String
     /// File systems the walk may enter. Empty means any (tests).

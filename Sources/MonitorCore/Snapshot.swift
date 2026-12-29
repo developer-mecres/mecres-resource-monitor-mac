@@ -88,16 +88,18 @@ public enum Format {
     /// "6.3 GB", "846 MB", "12 KB". Binary units, like Activity Monitor.
     public static func bytes(_ n: UInt64) -> String {
         let v = Double(n)
-        if v >= kb * kb * kb * kb { return String(format: "%.1f TB", v / (kb * kb * kb * kb)) }
-        if v >= kb * kb * kb { return String(format: "%.1f GB", v / (kb * kb * kb)) }
-        if v >= kb * kb { return String(format: "%.0f MB", v / (kb * kb)) }
-        if v >= kb { return String(format: "%.0f KB", v / kb) }
-        return "\(n) B"
+        // The number has the language's decimal separator; the unit is
+        // translated ("Go" in French). English is unchanged.
+        if v >= kb * kb * kb * kb { return L("{0} TB", LNum(v / (kb * kb * kb * kb), 1)) }
+        if v >= kb * kb * kb { return L("{0} GB", LNum(v / (kb * kb * kb), 1)) }
+        if v >= kb * kb { return L("{0} MB", LNum(v / (kb * kb), 0)) }
+        if v >= kb { return L("{0} KB", LNum(v / kb, 0)) }
+        return L("{0} B", String(n))
     }
 
     public static func mbps(_ bytesPerSec: Double) -> String {
         let v = max(bytesPerSec, 0) * 8 / 1_000_000
-        return v >= 100 ? String(format: "%.0f Mbps", v) : String(format: "%.1f Mbps", v)
+        return L("{0} Mbps", LNum(v, v >= 100 ? 0 : 1))
     }
 
     public static func percent(_ v: Double) -> String {
@@ -112,8 +114,10 @@ public enum Format {
     }
 
     public static func window(_ secs: Int) -> String {
-        if secs < 60 { return "\(secs) seconds" }
-        if secs == 60 { return "1 minute" }
-        return "\(secs / 60) minutes"
+        // English always says "seconds" and "minutes" here (as before);
+        // other languages get their plural forms.
+        if secs < 60 { return LN("{0} seconds", "{0} seconds", secs) }
+        if secs == 60 { return L("1 minute") }
+        return LN("{0} minutes", "{0} minutes", secs / 60)
     }
 }

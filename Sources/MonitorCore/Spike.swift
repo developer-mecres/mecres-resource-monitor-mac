@@ -64,8 +64,8 @@ public struct SpikeInfo: Equatable, Sendable {
 
     /// One short line for the notification, naming the app if we can.
     public var appLine: String? {
-        if let a = app { return "Written by \(a)." }
-        return likely.map { "Likely \($0.name)." }
+        if let a = app { return L("Written by {0}.", a) }
+        return likely.map { L("Likely {0}.", $0.name) }
     }
 }
 

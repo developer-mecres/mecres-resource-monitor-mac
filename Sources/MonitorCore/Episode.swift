@@ -8,7 +8,7 @@
 public struct Episode: Equatable, Sendable {
     /// Share of the lost space the swap files need for the title.
     static let titleShare = 0.70
-    static let swapName = "macOS swap files"
+    static let swapName = N_("macOS swap files")
 
     /// The Activity entry it is shown as.
     public let entry: UInt64
@@ -75,7 +75,7 @@ public struct Episode: Equatable, Sendable {
         var name = last.label
         var bytes = total
         if swapLed {
-            name = Episode.swapName
+            name = L(Episode.swapName)
             bytes = swap
         } else if folders.count == 1, parts.allSatisfy({ $0.folder != nil }) {
             name = PathUtil.lastSegment(folders[0])
@@ -84,28 +84,28 @@ public struct Episode: Equatable, Sendable {
         if parts.count > 1 {
             secs = Int(max((sub(last.at, first.from) + 59) / 60, 1)) * 60
         }
-        let title = "\(name) grew by \(Format.bytes(bytes)) in \(Format.window(secs))"
+        let title = L10n.fill(AlertText.spikeTitle, [name, Format.bytes(bytes), Format.window(secs)])
 
         var rows: [Detail] = []
         if swap > 0 {
-            rows.append(Detail("Cause", "\(Episode.swapName), grew by \(Format.bytes(swap))"))
+            rows.append(Detail(N_("Cause"), L10n.fill(AlertText.swapGrew, [L(Episode.swapName), Format.bytes(swap)])))
             if let by = swapBy {
-                rows.append(Detail("Because of", "Likely \(by.name): its memory use grew by \(Format.bytes(by.grew))"))
+                rows.append(Detail(N_("Because of"), L10n.fill(AlertText.likelyMemory, [by.name, Format.bytes(by.grew)])))
             } else {
-                rows.append(Detail("Because of", "macOS needed more memory than was free"))
+                rows.append(Detail(N_("Because of"), AlertText.neededMemory))
             }
         }
-        for f in folders { rows.append(Detail("Folder", f)) }
+        for f in folders { rows.append(Detail(N_("Folder"), f)) }
         let who = writers()
         if !who.isEmpty {
             rows += who
         } else if !folders.isEmpty {
-            rows.append(Detail("Written by", "Unknown app"))
+            rows.append(Detail(N_("Written by"), AlertText.unknownApp))
         } else if swap == 0 {
-            rows.append(Detail("Cause", "Not found yet"))
+            rows.append(Detail(N_("Cause"), AlertText.notFoundYet))
         }
-        if parts.count > 1 { rows.append(Detail("Spikes", "\(parts.count) in a row")) }
-        rows.append(Detail("Volume", "\(last.label), \(Format.bytes(last.freeNow)) free"))
+        if parts.count > 1 { rows.append(Detail(N_("Spikes"), L10n.fill(AlertText.inARow, [parts.count]))) }
+        rows.append(Detail(N_("Volume"), L10n.fill(AlertText.volumeFree, [last.label, Format.bytes(last.freeNow)])))
         return (title, rows)
     }
 
@@ -136,15 +136,16 @@ public struct Episode: Equatable, Sendable {
             }
         }
         var out: [Detail] = []
-        if !exact.isEmpty { out.append(Detail("Written by", exact.joined(separator: ", "))) }
+        if !exact.isEmpty { out.append(Detail(N_("Written by"), exact.joined(separator: ", "))) }
         likely.sort { $0.written != $1.written ? $0.written > $1.written : $0.name < $1.name }
         // Only an app that covered most of some spike is named as likely.
         if let i = likely.firstIndex(where: { led.contains($0.name) }) {
             let w = likely.remove(at: i)
-            let who = w.count > 1 ? "\(w.name) (\(w.count) processes)" : w.name
-            out.append(Detail("Likely written by", "\(who), wrote \(Format.bytes(w.written)) in this time"))
-            if let a = likely.first { out.append(Detail("Also writing", "\(a.name), \(Format.bytes(a.written))")) }
-            out.append(Detail("How we know", "From how much each app wrote during this time. Naming the exact app needs Endpoint Security permission"))
+            // "Chrome (3 processes)": the count is in the user's language.
+            let who = w.count > 1 ? "\(w.name) (\(LN("{0} process", "{0} processes", w.count)))" : w.name
+            out.append(Detail(N_("Likely written by"), L10n.fill(AlertText.wrote, [who, Format.bytes(w.written)])))
+            if let a = likely.first { out.append(Detail(N_("Also writing"), "\(a.name), \(Format.bytes(a.written))")) }
+            out.append(Detail(N_("How we know"), AlertText.howWeKnow))
         }
         return out
     }
@@ -152,8 +153,8 @@ public struct Episode: Equatable, Sendable {
     /// A short text for the notification, naming the cause if it's known.
     public var line: String? {
         if swapLed {
-            if let by = swapBy { return "Likely because \(by.name) needed more memory." }
-            return "macOS needed more memory than was free."
+            if let by = swapBy { return L("Likely because {0} needed more memory.", by.name) }
+            return L("macOS needed more memory than was free.")
         }
         return parts.filter { $0.appLine != nil }.max { $0.grew < $1.grew }?.appLine
     }

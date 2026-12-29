@@ -220,8 +220,8 @@ public struct Starters: Sendable {
     /// "zsh, now closed". Nil when it isn't known.
     public func startedBy(_ id: ProcID) -> String? {
         guard let k = known[id], let s = k.starter, let from = known[s] else { return nil }
-        if k.joined { return "\(from.name), through a program that has closed" }
-        return from.gone == nil ? from.name : "\(from.name), now closed"
+        if k.joined { return L("{0}, through a program that has closed", from.name) }
+        return from.gone == nil ? from.name : L("{0}, now closed", from.name)
     }
 }
 

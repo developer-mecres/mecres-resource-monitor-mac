@@ -9,9 +9,9 @@ public enum TicketStatus: String, Sendable {
 
     public var text: String {
         switch self {
-        case .open: return "Open"
-        case .waiting: return "Waiting for you"
-        case .resolved: return "Resolved"
+        case .open: return LC("ticket status\u{4}Open")
+        case .waiting: return L("Waiting for you")
+        case .resolved: return L("Resolved")
         }
     }
 }
