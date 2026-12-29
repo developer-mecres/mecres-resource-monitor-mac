@@ -2,15 +2,15 @@ import Foundation
 
 // Translations of every user-facing string, in 50 languages.
 //
-// - Source strings are the English text (gettext style): L("Memory").
+// - Source strings are the English text (gettext style), as in L with "Memory".
 // - Each language is one JSON file, i18n/<tag>.json at the repo root, copied
 //   by scripts/make-app.sh into Contents/Resources/i18n. The same files and
 //   format as the Windows app.
 // - Placeholders are positional: {0}, {1}. A literal brace is {{ or }}.
 // - Plurals use the CLDR categories for whole numbers:
-//   LN("{0} alert", "{0} alerts", n).
+//   LN with "{0} alert", "{0} alerts" and n.
 // - The same English word with two meanings gets a context:
-//   LC("memory\u{4}Free").
+//   LC with "memory\u{4}Free" (context, U+0004, the word).
 // - Missing keys fall back to English.
 //
 // The language is the one macOS picked for this app (System Settings >
@@ -120,7 +120,8 @@ public enum L10n {
             return slavicFew ? .few : .other
         case "ro":
             if n == 1 { return .one }
-            return (n == 0 || (2...19).contains(m100)) ? .few : .other
+            // CLDR: n = 0, or n % 100 = 1..19 (101 and 1001 too; 1 is "one").
+            return (n == 0 || (1...19).contains(m100)) ? .few : .other
         case "ar":
             switch n {
             case 0: return .zero
@@ -327,7 +328,7 @@ public func LC(_ keyWithContext: String) -> String {
 }
 
 /// Marks a string kept in a table for translation without translating it
-/// yet. Show it with L(value). The extractor finds N_("...").
+/// yet. Show it with L(value). The extractor finds N_ with a string literal.
 public func N_(_ s: String) -> String { s }
 
 /// A number with the active language's decimal separator.
