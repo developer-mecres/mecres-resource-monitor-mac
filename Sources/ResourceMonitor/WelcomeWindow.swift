@@ -13,12 +13,12 @@ private struct Choice {
 }
 
 private let choices = [
-    Choice(mode: .widget, title: "Desktop widget", line: "A small panel you drag anywhere",
-           explain: "A small panel on your desktop with CPU, memory and disk. Drag it anywhere. It can stay on top of other windows, be see-through, and let clicks pass through to what's under it."),
-    Choice(mode: .taskbar, title: "Menu bar readout", line: "One or two numbers in the menu bar",
-           explain: "One or two numbers in the menu bar, next to the clock, such as CPU and memory. It takes no room on your desktop. Click it for the menu and the main window."),
-    Choice(mode: .sidebar, title: "Floating sidebar", line: "A panel along a screen edge",
-           explain: "A tall panel along the left or right edge of a screen. It floats above windows. macOS has no way to reserve screen space, so a maximized window can go under it."),
+    Choice(mode: .widget, title: L("Desktop widget"), line: L("A small panel you drag anywhere"),
+           explain: L("A small panel on your desktop with CPU, memory and disk. Drag it anywhere. It can stay on top of other windows, be see-through, and let clicks pass through to what's under it.")),
+    Choice(mode: .taskbar, title: L("Menu bar readout"), line: L("One or two numbers in the menu bar"),
+           explain: L("One or two numbers in the menu bar, next to the clock, such as CPU and memory. It takes no room on your desktop. Click it for the menu and the main window.")),
+    Choice(mode: .sidebar, title: L("Floating sidebar"), line: L("A panel along a screen edge"),
+           explain: L("A tall panel along the left or right edge of a screen. It floats above windows. macOS has no way to reserve screen space, so a maximized window can go under it.")),
 ]
 
 @MainActor
@@ -36,7 +36,7 @@ final class WelcomeWindow: NSObject, NSWindowDelegate {
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 900, height: 560),
                           styleMask: [.titled, .closable], backing: .buffered, defer: false)
         super.init()
-        window.title = "Welcome to Mecres Resource Monitor"
+        window.title = L("Welcome to Mecres Resource Monitor")
         window.delegate = self
         build()
         select(pick)
@@ -56,9 +56,12 @@ final class WelcomeWindow: NSObject, NSWindowDelegate {
     private func build() {
         let root = NSView()
         window.contentView = root
-        let head = NSTextField(labelWithString: "How do you want to see your numbers?")
+        // Both wrap, so a long translation stays inside the window.
+        let head = NSTextField(wrappingLabelWithString: L("How do you want to see your numbers?"))
         head.font = .systemFont(ofSize: 24, weight: .semibold)
-        let sub = NSTextField(labelWithString: "Pick one to see what it looks like. You can change it any time on the Display screen.")
+        head.preferredMaxLayoutWidth = 836
+        let sub = NSTextField(wrappingLabelWithString: L("Pick one to see what it looks like. You can change it any time on the Display screen."))
+        sub.preferredMaxLayoutWidth = 836
         sub.font = .systemFont(ofSize: 13)
         sub.textColor = .secondaryLabelColor
         let list = NSStackView()
@@ -68,17 +71,24 @@ final class WelcomeWindow: NSObject, NSWindowDelegate {
         for (i, c) in choices.enumerated() {
             let b = NSButton(radioButtonWithTitle: "", target: self, action: #selector(choose(_:)))
             b.tag = i
-            let title = NSMutableAttributedString(string: c.title + "\n", attributes: [.font: NSFont.systemFont(ofSize: 15, weight: .semibold)])
-            title.append(NSAttributedString(string: c.line, attributes: [.font: NSFont.systemFont(ofSize: 12), .foregroundColor: NSColor.secondaryLabelColor]))
+            // A long translation is cut with "..."; the tip and the screen reader get it whole.
+            let cut = NSMutableParagraphStyle()
+            cut.lineBreakMode = .byTruncatingTail
+            let title = NSMutableAttributedString(string: c.title + "\n", attributes: [.font: NSFont.systemFont(ofSize: 15, weight: .semibold),
+                                                                                       .paragraphStyle: cut])
+            title.append(NSAttributedString(string: c.line, attributes: [.font: NSFont.systemFont(ofSize: 12), .foregroundColor: NSColor.secondaryLabelColor,
+                                                                         .paragraphStyle: cut]))
             b.attributedTitle = title
-            b.setAccessibilityLabel("\(c.title). \(c.line)")
+            b.setAccessibilityLabel(L("{0}. {1}", c.title, c.line))
+            b.toolTip = L("{0}. {1}", c.title, c.line)
             buttons.append(b)
             list.addArrangedSubview(b)
         }
         titleLabel.font = .systemFont(ofSize: 15, weight: .semibold)
+        titleLabel.lineBreakMode = .byTruncatingTail
         explain.font = .systemFont(ofSize: 13)
         explain.textColor = .secondaryLabelColor
-        let next = NSButton(title: "Next", target: self, action: #selector(nextPressed))
+        let next = NSButton(title: L("Next"), target: self, action: #selector(nextPressed))
         next.keyEquivalent = "\r"
         next.bezelStyle = .rounded
         next.controlSize = .large
@@ -94,6 +104,9 @@ final class WelcomeWindow: NSObject, NSWindowDelegate {
             head.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 32),
             sub.topAnchor.constraint(equalTo: head.bottomAnchor, constant: 6),
             sub.leadingAnchor.constraint(equalTo: head.leadingAnchor),
+            head.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -32),
+            sub.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -32),
+            titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: preview.trailingAnchor),
             list.topAnchor.constraint(equalTo: sub.bottomAnchor, constant: 28),
             list.leadingAnchor.constraint(equalTo: head.leadingAnchor),
             list.widthAnchor.constraint(equalToConstant: 270),
@@ -147,8 +160,9 @@ final class PreviewView: NSView {
         NSColor(white: 1, alpha: 0.75).setFill()
         bar.fill()
         let small: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.black]
-        ("Finder   File   Edit   View" as NSString).draw(at: NSPoint(x: 28, y: bar.minY + 4), withAttributes: small)
-        ("Mon 2:30 PM" as NSString).draw(at: NSPoint(x: b.maxX - 80, y: bar.minY + 4), withAttributes: small)
+        (("Finder   " + [L("File"), L("Edit"), L("View")].joined(separator: "   ")) as NSString)
+            .draw(at: NSPoint(x: 28, y: bar.minY + 4), withAttributes: small)
+        (PreviewView.clock as NSString).draw(at: NSPoint(x: b.maxX - 80, y: bar.minY + 4), withAttributes: small)
         // An app window, so the readout's place is clear.
         let win = NSRect(x: 40, y: 40, width: b.width * 0.55, height: b.height - barH - 80)
         NSColor(white: 0.97, alpha: 1).setFill()
@@ -167,7 +181,7 @@ final class PreviewView: NSView {
             NSColor.controlAccentColor.withAlphaComponent(0.25).setFill()
             NSBezierPath(roundedRect: r, xRadius: 4, yRadius: 4).fill()
             let strong: [NSAttributedString.Key: Any] = [.font: NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .semibold), .foregroundColor: NSColor.black]
-            ("CPU 23%  RAM 61%" as NSString).draw(at: NSPoint(x: r.minX + 6, y: r.minY + 2), withAttributes: strong)
+            ((L("CPU {0}", "23%") + "  " + L("RAM {0}", "61%")) as NSString).draw(at: NSPoint(x: r.minX + 6, y: r.minY + 2), withAttributes: strong)
             arrow(to: NSPoint(x: r.midX, y: r.minY - 4))
         case .sidebar:
             panel(NSRect(x: b.maxX - 130, y: 0, width: 130, height: b.height - barH), rows: 9)
@@ -180,8 +194,10 @@ final class PreviewView: NSView {
         NSBezierPath(roundedRect: r, xRadius: 8, yRadius: 8).fill()
         let title: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 11, weight: .semibold), .foregroundColor: NSColor.white]
         ("Resource Monitor" as NSString).draw(at: NSPoint(x: r.minX + 12, y: r.maxY - 22), withAttributes: title)
-        let labels = ["CPU", "Memory", "Free", "Disks", "Macintosh HD", "Free", "Backup", "Free", ""]
-        let values = ["23%", "61%", "6.2 GB", "", "48% used", "250 GB", "12% used", "880 GB", ""]
+        let free = LC("free space\u{4}Free")
+        let labels = [L("CPU"), L("Memory"), LC("memory\u{4}Free"), L("Disks"), "Macintosh HD", free, L("Backup"), free, ""]
+        let values = ["23%", "61%", L("{0} GB", LNum(6.2, 1)), "", L("{0} used", "48%"), L("{0} GB", "250"), L("{0} used", "12%"),
+                      L("{0} GB", "880"), ""]
         let muted: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 10), .foregroundColor: NSColor(white: 0.7, alpha: 1)]
         let value: [NSAttributedString.Key: Any] = [.font: NSFont.monospacedDigitSystemFont(ofSize: 10, weight: .medium), .foregroundColor: NSColor.white]
         var y = r.maxY - 30
@@ -197,6 +213,17 @@ final class PreviewView: NSView {
             let w = v.size(withAttributes: value).width
             v.draw(at: NSPoint(x: r.maxX - 12 - w, y: y), withAttributes: value)
         }
+    }
+
+    /// Monday 2:30 in the afternoon, as the menu bar would show it.
+    private static var clock: String {
+        guard L10n.shared.language.tag != "en" else { return "Mon 2:30 PM" }
+        let parts = DateComponents(year: 2026, month: 12, day: 21, hour: 14, minute: 30) // A Monday.
+        guard let d = Calendar(identifier: .gregorian).date(from: parts) else { return "Mon 2:30 PM" }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: L10n.shared.language.tag)
+        f.setLocalizedDateFormatFromTemplate("EEEjmm")
+        return f.string(from: d)
     }
 
     private func arrow(to p: NSPoint) {

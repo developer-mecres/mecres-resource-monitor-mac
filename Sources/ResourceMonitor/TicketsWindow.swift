@@ -10,15 +10,15 @@ final class TicketsWindow: NSObject, NSWindowDelegate {
     private static var current: TicketsWindow?
 
     private let window: NSWindow
-    private let head = NSTextField(labelWithString: "My tickets")
+    private let head = NSTextField(labelWithString: L("My tickets"))
     private let sub = NSTextField(wrappingLabelWithString: "")
     private let listScroll = NSScrollView()
     private let rows = NSStackView()
     private let threadScroll = NSTextView.scrollableTextView()
     private let status = NSTextField(wrappingLabelWithString: "")
     private let clearButton = NSButton(title: Support.clear, target: nil, action: nil)
-    private let closeButton = NSButton(title: "Close", target: nil, action: nil)
-    private let openButton = PrimaryButton("Open")
+    private let closeButton = NSButton(title: L("Close"), target: nil, action: nil)
+    private let openButton = PrimaryButton(LC("open a ticket\u{4}Open"))
     /// The row picked in the list.
     private var selected: String?
     /// The ticket being read; nil while the list shows.
@@ -47,7 +47,7 @@ final class TicketsWindow: NSObject, NSWindowDelegate {
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 540),
                           styleMask: [.titled, .closable], backing: .buffered, defer: false)
         super.init()
-        window.title = "My tickets"
+        window.title = L("My tickets")
         window.isReleasedWhenClosed = false
         window.delegate = self
         build()
@@ -60,7 +60,9 @@ final class TicketsWindow: NSObject, NSWindowDelegate {
 
     private func build() {
         head.font = .systemFont(ofSize: 22, weight: .semibold)
+        head.lineBreakMode = .byTruncatingTail
         sub.font = .systemFont(ofSize: 13)
+        sub.preferredMaxLayoutWidth = 550
         sub.textColor = .secondaryLabelColor
         status.font = .systemFont(ofSize: 12)
         status.preferredMaxLayoutWidth = 550
@@ -83,7 +85,7 @@ final class TicketsWindow: NSObject, NSWindowDelegate {
         if let tv = threadScroll.documentView as? NSTextView {
             tv.isEditable = false
             tv.textContainerInset = NSSize(width: 6, height: 6)
-            tv.setAccessibilityLabel("Conversation")
+            tv.setAccessibilityLabel(L("Conversation"))
         }
 
         for (b, action) in [(clearButton, #selector(clearTapped)), (closeButton, #selector(closeTapped))] {
@@ -141,14 +143,14 @@ final class TicketsWindow: NSObject, NSWindowDelegate {
             rows.addArrangedSubview(row)
             row.widthAnchor.constraint(equalTo: rows.widthAnchor).isActive = true
         }
-        head.stringValue = "My tickets"
+        head.stringValue = L("My tickets")
         let waiting = OutboxText.waiting(Outbox.shared.waitingSupport)
-        sub.stringValue = (tickets.isEmpty ? Support.ticketsEmpty : "Pick a ticket to read it.") + (waiting.isEmpty ? "" : " \(waiting)")
+        sub.stringValue = (tickets.isEmpty ? Support.ticketsEmpty : L("Pick a ticket to read it.")) + (waiting.isEmpty ? "" : " \(waiting)")
         status.stringValue = ""
         listScroll.isHidden = tickets.isEmpty
         threadScroll.isHidden = true
         clearButton.isHidden = false
-        openButton.title = "Open"
+        openButton.title = LC("open a ticket\u{4}Open")
         openButton.isEnabled = !tickets.isEmpty
     }
 
@@ -172,14 +174,14 @@ final class TicketsWindow: NSObject, NSWindowDelegate {
         opened = t.id
         store.markSeen(t.id)
         SupportData.save(store)
-        head.stringValue = "Ticket #\(t.number)"
+        head.stringValue = L("Ticket #{0}", t.number)
         sub.stringValue = "\(t.status.text). \(Support.replyByEmail)"
-        setStatus("Loading...", color: .secondaryLabelColor)
+        setStatus(L("Loading..."), color: .secondaryLabelColor)
         (threadScroll.documentView as? NSTextView)?.string = ""
         listScroll.isHidden = true
         threadScroll.isHidden = false
         clearButton.isHidden = true
-        openButton.title = "Back"
+        openButton.title = L("Back")
         SupportClient.post("/v1/tickets/messages", Support.messagesBody(id: t.id, token: t.token)) { [weak self] code, data in
             self?.fetched(t.id, code == 200 ? Support.parseMessages(data) : nil)
         }
@@ -195,7 +197,7 @@ final class TicketsWindow: NSObject, NSWindowDelegate {
         setStatus("", color: .secondaryLabelColor)
         let text = NSMutableAttributedString()
         for m in messages {
-            let who = m.fromYou ? "You" : Support.sender
+            let who = m.fromYou ? L("You") : Support.sender
             let when = TicketsWindow.dateText(m.at, time: true)
             text.append(NSAttributedString(string: when.isEmpty ? "\(who)\n" : "\(who)  \u{b7}  \(when)\n",
                                            attributes: [.font: NSFont.systemFont(ofSize: 12, weight: .semibold),
@@ -212,8 +214,8 @@ final class TicketsWindow: NSObject, NSWindowDelegate {
         let a = NSAlert()
         a.messageText = Support.clear
         a.informativeText = Support.clearConfirm
-        a.addButton(withTitle: "Cancel")
-        a.addButton(withTitle: "Clear")
+        a.addButton(withTitle: L("Cancel"))
+        a.addButton(withTitle: LC("delete data\u{4}Clear"))
         a.beginSheetModal(for: window) { response in
             guard response == .alertSecondButtonReturn else { return }
             MainActor.assumeIsolated { SupportData.clear() }
@@ -256,7 +258,7 @@ final class TicketRow: NSButton {
         setButtonType(.momentaryChange)
         translatesAutoresizingMaskIntoConstraints = false
         heightAnchor.constraint(equalToConstant: 46).isActive = true
-        setAccessibilityLabel("\(unread ? "Unread. " : "")\(line). \(preview)")
+        setAccessibilityLabel((unread ? L("Unread.") + " " : "") + "\(line). \(preview)")
     }
 
     required init?(coder: NSCoder) { nil }
@@ -269,18 +271,22 @@ final class TicketRow: NSButton {
             Mock.accent.withAlphaComponent(0.15).setFill()
             NSBezierPath(roundedRect: r, xRadius: 6, yRadius: 6).fill()
         }
+        // Right to left: the dot on the right, the text right-aligned.
+        let rtl = userInterfaceLayoutDirection == .rightToLeft
         if unread {
             Mock.accent.setFill()
-            NSBezierPath(ovalIn: NSRect(x: 8, y: r.midY - 4, width: 8, height: 8)).fill()
+            NSBezierPath(ovalIn: NSRect(x: rtl ? r.maxX - 16 : 8, y: r.midY - 4, width: 8, height: 8)).fill()
         }
         let cut = NSMutableParagraphStyle()
         cut.lineBreakMode = .byTruncatingTail
+        cut.alignment = rtl ? .right : .left
         let top: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 13, weight: .semibold),
                                                   .foregroundColor: NSColor.labelColor, .paragraphStyle: cut]
         let low: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 12),
                                                   .foregroundColor: NSColor.secondaryLabelColor, .paragraphStyle: cut]
-        (line as NSString).draw(in: NSRect(x: 24, y: 5, width: r.width - 32, height: 18), withAttributes: top)
-        (preview as NSString).draw(in: NSRect(x: 24, y: 24, width: r.width - 32, height: 18), withAttributes: low)
+        let x: CGFloat = rtl ? 8 : 24
+        (line as NSString).draw(in: NSRect(x: x, y: 5, width: r.width - 32, height: 18), withAttributes: top)
+        (preview as NSString).draw(in: NSRect(x: x, y: 24, width: r.width - 32, height: 18), withAttributes: low)
         if window?.firstResponder === self {
             NSColor.keyboardFocusIndicatorColor.setStroke()
             NSBezierPath(roundedRect: r.insetBy(dx: 1, dy: 1), xRadius: 6, yRadius: 6).stroke()

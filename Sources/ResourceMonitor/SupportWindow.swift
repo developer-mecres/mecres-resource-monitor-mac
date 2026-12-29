@@ -16,8 +16,8 @@ final class SupportWindow: NSObject, NSWindowDelegate {
     private var message = NSTextView()
     private let email = NSTextField()
     private let status = NSTextField(wrappingLabelWithString: "")
-    private let sendButton = PrimaryButton("Send")
-    private let cancelButton = NSButton(title: "Cancel", target: nil, action: nil)
+    private let sendButton = PrimaryButton(L("Send"))
+    private let cancelButton = NSButton(title: L("Cancel"), target: nil, action: nil)
     private var sending = false
     private var sent = false
     private var showingWait = false
@@ -57,7 +57,7 @@ final class SupportWindow: NSObject, NSWindowDelegate {
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 500),
                           styleMask: [.titled, .closable], backing: .buffered, defer: false)
         super.init()
-        window.title = "Contact support"
+        window.title = L("Contact support")
         window.isReleasedWhenClosed = false
         window.delegate = self
         build()
@@ -73,11 +73,13 @@ final class SupportWindow: NSObject, NSWindowDelegate {
     }
 
     private func build() {
-        let head = NSTextField(labelWithString: "Contact support")
+        let head = NSTextField(wrappingLabelWithString: L("Contact support"))
         head.font = .systemFont(ofSize: 22, weight: .semibold)
-        let sub = NSTextField(wrappingLabelWithString: "Tell us what's wrong. We reply by email.")
+        head.preferredMaxLayoutWidth = 470
+        let sub = NSTextField(wrappingLabelWithString: L("Tell us what's wrong. We reply by email."))
         sub.font = .systemFont(ofSize: 13)
         sub.textColor = .secondaryLabelColor
+        sub.preferredMaxLayoutWidth = 470
 
         let scroll = NSTextView.scrollableTextView()
         scroll.borderType = .bezelBorder
@@ -89,14 +91,15 @@ final class SupportWindow: NSObject, NSWindowDelegate {
         message.textContainerInset = NSSize(width: 6, height: 6)
         message.isAutomaticQuoteSubstitutionEnabled = false
         message.isAutomaticDashSubstitutionEnabled = false
-        message.setAccessibilityLabel("Your message")
+        message.setAccessibilityLabel(L("Your message"))
 
-        let emailLabel = NSTextField(labelWithString: "Your email")
+        let emailLabel = NSTextField(labelWithString: L("Your email"))
+        emailLabel.lineBreakMode = .byTruncatingTail
         emailLabel.font = .systemFont(ofSize: 12)
         emailLabel.textColor = .secondaryLabelColor
         email.placeholderString = "name@example.com"
         email.stringValue = SupportData.load().email
-        email.setAccessibilityLabel("Your email")
+        email.setAccessibilityLabel(L("Your email"))
 
         let reason = small(Support.emailReason)
         let privacy = small("\(Support.privacyLine) \(OutboxText.supportPrivacy)")
@@ -188,7 +191,7 @@ final class SupportWindow: NSObject, NSWindowDelegate {
             let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
             let body = Support.createBody(request, version: version, os: FeedbackWindow.osName, requestID: requestID)
             setBusy(true)
-            show("Sending...", color: .secondaryLabelColor)
+            show(L("Sending..."), color: .secondaryLabelColor)
             // Holds the window object, so the ticket is saved whatever happens.
             Outbox.shared.submit(Outbox.item(.support, body)) { outcome in
                 switch outcome {
@@ -236,7 +239,7 @@ final class SupportWindow: NSObject, NSWindowDelegate {
         message.isEditable = false
         email.isEnabled = false
         cancelButton.isHidden = true
-        sendButton.title = "Close"
+        sendButton.title = L("Close")
     }
 
     private func setBusy(_ on: Bool) {

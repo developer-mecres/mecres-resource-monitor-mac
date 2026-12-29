@@ -35,7 +35,7 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
     private let drives = NSTableView()
     private let folders = NSTableView()
     private var drivesHeight: NSLayoutConstraint?
-    private let folderHead = NSTextField(labelWithString: "Click a drive to see its folders by size.")
+    private let folderHead = NSTextField(labelWithString: L("Click a drive to see its folders by size."))
     private let status = NSTextField(wrappingLabelWithString: "")
     private let spikeNote = NSTextField(wrappingLabelWithString: "")
     private var back = NSButton()
@@ -82,20 +82,20 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
     }
 
     private func build() {
-        column(drives, "on", "Monitor", 64)
-        column(drives, "name", "Drive", 220, flexible: true)
-        column(drives, "bar", "Used", 180)
-        column(drives, "size", "Free", 190)
+        column(drives, "on", LC("monitor this drive\u{4}Monitor"), 64)
+        column(drives, "name", L("Drive"), 220, flexible: true)
+        column(drives, "bar", LC("used space\u{4}Used"), 180)
+        column(drives, "size", LC("free space\u{4}Free"), 190)
         drives.rowHeight = 28
         drives.usesAlternatingRowBackgroundColors = true
         drives.dataSource = self
         drives.delegate = self
         drives.allowsEmptySelection = true
-        drives.setAccessibilityLabel("Drives")
+        drives.setAccessibilityLabel(L("Drives"))
 
-        column(folders, "name", "Folder", 300, flexible: true)
-        column(folders, "size", "Size", 96)
-        column(folders, "bar", "Share", 140)
+        column(folders, "name", L("Folder"), 300, flexible: true)
+        column(folders, "size", L("Size"), 96)
+        column(folders, "bar", LC("part of the total\u{4}Share"), 140)
         column(folders, "note", "", 240)
         folders.rowHeight = 24
         // Every other row tinted, so each row is easy to tell apart.
@@ -104,7 +104,7 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         folders.delegate = self
         folders.target = self
         folders.doubleAction = #selector(openFolder)
-        folders.setAccessibilityLabel("Folders by size")
+        folders.setAccessibilityLabel(L("Folders by size"))
 
         func scroll(_ t: NSTableView) -> NSScrollView {
             let s = NSScrollView()
@@ -115,12 +115,12 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
             return s
         }
         let ds = scroll(drives), fs = scroll(folders)
-        let drivesHead = label("Drives")
-        let drivesNote = NSTextField(wrappingLabelWithString: "Tick a drive to monitor it: turned-off drives leave the screens, the readouts and the alerts. New drives start on.")
-        back = NSButton(title: "Back", target: self, action: #selector(goBack))
+        let drivesHead = label(L("Drives"))
+        let drivesNote = NSTextField(wrappingLabelWithString: L("Tick a drive to monitor it: turned-off drives leave the screens, the readouts and the alerts. New drives start on."))
+        back = NSButton(title: L("Back"), target: self, action: #selector(goBack))
         back.image = NSImage(systemSymbolName: "chevron.left", accessibilityDescription: nil)
         back.imagePosition = .imageLeading
-        finder = NSButton(title: "Show in Finder", target: self, action: #selector(showInFinder))
+        finder = NSButton(title: L("Show in Finder"), target: self, action: #selector(showInFinder))
         finder.image = NSImage(systemSymbolName: "folder", accessibilityDescription: nil)
         finder.imagePosition = .imageLeading
         folderHead.font = .systemFont(ofSize: 15, weight: .semibold)
@@ -224,7 +224,7 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
     }
 
     func update(_ data: ViewData) {
-        spikeNote.stringValue = "Sudden growth alerts: \(data.spikeText) A drive fuller than \(data.diskLimit)% also alerts. Change these in Settings."
+        spikeNote.stringValue = L("Sudden growth alerts: {0} A drive fuller than {1}% also alerts. Change these in Settings.", data.spikeText, data.diskLimit)
         if active { sync() }
     }
 
@@ -298,7 +298,8 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
     private func changeNote(_ r: FolderRow) -> String? {
         guard let f = folder, cachedAt == nil, let c = cache.change(in: f, r) else { return nil }
         let when = Date(timeIntervalSince1970: c.since).formatted(date: .abbreviated, time: .shortened)
-        return "\(c.bytes > 0 ? "Up" : "Down") \(Format.bytes(UInt64(c.bytes.magnitude))) since \(when)"
+        let size = Format.bytes(UInt64(c.bytes.magnitude))
+        return c.bytes > 0 ? L("Up {0} since {1}", size, when) : L("Down {0} since {1}", size, when)
     }
 
     private func show(_ new: [FolderRow]) {
@@ -313,35 +314,43 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
 
     private func updateHead() {
         guard let d = drive, let f = folder else {
-            folderHead.stringValue = vols.isEmpty ? "Reading your drives..." : "Click a drive to see its folders by size."
+            folderHead.stringValue = vols.isEmpty ? L("Reading your drives...") : L("Click a drive to see its folders by size.")
             status.stringValue = ""
             back.isEnabled = false
             finder.isEnabled = false
             return
         }
-        folderHead.stringValue = f == d.id ? "\(d.label): folders by size" : "\(d.label): \(f)"
+        folderHead.stringValue = f == d.id ? L("{0}: folders by size", d.label) : "\(d.label): \(f)"
         back.isEnabled = FolderSizer.parent(f, root: d.id) != nil
         finder.isEnabled = true
         guard let s = scan else {
-            status.stringValue = "Stopped when you left this screen."
+            status.stringValue = L("Stopped when you left this screen.")
             return
         }
         var parts: [String] = []
         if let at = cachedAt, !s.done {
-            parts.append("Sizes from \(at.formatted(date: .abbreviated, time: .shortened)). Checking again...")
+            parts.append(L("Sizes from {0}. Checking again...", at.formatted(date: .abbreviated, time: .shortened)))
         } else if s.rootError {
-            parts.append("This folder can't be read. macOS asks for Full Disk Access to show some folders.")
+            parts.append(L("This folder can't be read. macOS asks for Full Disk Access to show some folders."))
         } else if s.done {
-            parts.append("\(Format.bytes(s.total)) in \(s.items.formatted()) items.")
-            if fromPreload { parts.append("Read at \(scannedAt.formatted(date: .omitted, time: .shortened)).") }
-            if s.stoppedEarly { parts.append("Stopped after \(s.items.formatted()) items, so the sizes are a lower bound.") }
+            // English says "items" for any count, as before.
+            parts.append(LN("{0} in {1} items.", "{0} in {1} items.", s.items, Format.bytes(s.total), s.items.formatted()))
+            if fromPreload { parts.append(L("Read at {0}.", scannedAt.formatted(date: .omitted, time: .shortened))) }
+            if s.stoppedEarly {
+                parts.append(LN("Stopped after {0} items, so the sizes are a lower bound.", "Stopped after {0} items, so the sizes are a lower bound.",
+                                s.items, s.items.formatted()))
+            }
+        } else if let now = s.current {
+            parts.append(LN("Adding up... {0} in {1} items so far, now {2}.", "Adding up... {0} in {1} items so far, now {2}.",
+                            s.items, Format.bytes(s.total), s.items.formatted(), now))
         } else {
-            parts.append("Adding up... \(Format.bytes(s.total)) in \(s.items.formatted()) items so far" + (s.current.map { ", now \($0)" } ?? "") + ".")
+            parts.append(LN("Adding up... {0} in {1} items so far.", "Adding up... {0} in {1} items so far.",
+                            s.items, Format.bytes(s.total), s.items.formatted()))
         }
         if s.unreadable > 0 {
-            parts.append("Some folders couldn't be read; their sizes count only what could be. Full Disk Access lets the app read them.")
+            parts.append(L("Some folders couldn't be read; their sizes count only what could be. Full Disk Access lets the app read them."))
         }
-        parts.append("Double-click a folder to open it.")
+        parts.append(L("Double-click a folder to open it."))
         status.stringValue = parts.joined(separator: " ")
     }
 
@@ -393,25 +402,25 @@ final class DisksPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
                 let b = NSButton(checkboxWithTitle: "", target: self, action: #selector(toggleDrive(_:)))
                 b.tag = row
                 b.state = (host?.settings.monitorsVolume(v.id) ?? true) ? .on : .off
-                b.setAccessibilityLabel("Monitor \(v.label)")
+                b.setAccessibilityLabel(L("Monitor {0}", v.label))
                 return b
             case "name": return text(tableView, col, v.label, bold: true)
             case "bar": return bar(tableView, v.usedPercent / 100, color: Mock.disk)
-            default: return text(tableView, col, "\(Format.bytes(v.free)) free of \(Format.bytes(v.total))", right: true, muted: true)
+            default: return text(tableView, col, L("{0} free of {1}", Format.bytes(v.free), Format.bytes(v.total)), right: true, muted: true)
             }
         }
         guard row >= 0, row < rows.count else { return nil }
         let r = rows[row]
         switch col {
         case "name":
-            let name = r.kind == .package ? "\(r.name) (app or package)" : r.name
+            let name = r.kind == .package ? L("{0} (app or package)", r.name) : r.name
             return text(tableView, col, name, muted: r.kind == .files, bold: r.kind == .folder)
         case "size": return text(tableView, col, Format.bytes(r.bytes), right: true)
         case "bar":
             let total = Double(max(scan?.total ?? 0, 1))
             return bar(tableView, Double(r.bytes) / total, color: Mock.cpu)
         default:
-            let note = changeNote(r) ?? (r.unreadable > 0 ? "Some folders couldn't be read" : "")
+            let note = changeNote(r) ?? (r.unreadable > 0 ? L("Some folders couldn't be read") : "")
             return text(tableView, col, note, muted: true)
         }
     }

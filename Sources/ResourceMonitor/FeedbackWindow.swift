@@ -16,8 +16,8 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
     private var message = NSTextView()
     private let email = NSTextField()
     private let status = NSTextField(wrappingLabelWithString: "")
-    private let sendButton = PrimaryButton("Send")
-    private let cancelButton = NSButton(title: "Cancel", target: nil, action: nil)
+    private let sendButton = PrimaryButton(L("Send"))
+    private let cancelButton = NSButton(title: L("Cancel"), target: nil, action: nil)
     private var sending = false
     private var sent = false
     /// The Happy (true) or Angry (false) tap still to be reported.
@@ -25,7 +25,7 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
     private var chips: [ChipButton] = []
     private var category: FeedbackCategory?
     private let sub = NSTextField(wrappingLabelWithString: "")
-    private let ratingNote = NSTextField(wrappingLabelWithString: "Closing this window without sending sends just your rating.")
+    private let ratingNote = NSTextField(wrappingLabelWithString: L("Closing this window without sending sends just your rating."))
 
     static var osName: String {
         let v = ProcessInfo.processInfo.operatingSystemVersion
@@ -62,7 +62,7 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 480),
                           styleMask: [.titled, .closable], backing: .buffered, defer: false)
         super.init()
-        window.title = "Send feedback"
+        window.title = L("Send feedback")
         window.isReleasedWhenClosed = false
         window.delegate = self
         build()
@@ -84,14 +84,15 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
 
     private func setRating(_ liked: Bool) {
         rating = liked
-        sub.stringValue = liked ? "Glad to hear it. What do you like, or what would make it better?"
-            : "We're sorry it isn't working well. Tell us what's wrong."
+        sub.stringValue = liked ? L("Glad to hear it. What do you like, or what would make it better?")
+            : L("We're sorry it isn't working well. Tell us what's wrong.")
         ratingNote.isHidden = false
     }
 
     private func build() {
-        let head = NSTextField(labelWithString: "Send feedback")
+        let head = NSTextField(wrappingLabelWithString: L("Send feedback"))
         head.font = .systemFont(ofSize: 22, weight: .semibold)
+        head.preferredMaxLayoutWidth = 470
         // The product's logo and name on top.
         let logo = NSImageView()
         logo.image = NSApp.applicationIconImage
@@ -107,19 +108,24 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
         brand.alignment = .centerY
 
         head.textColor = Mock.text
-        sub.stringValue = "Ideas, bugs, anything you'd change. We read every message."
+        sub.stringValue = L("Ideas, bugs, anything you'd change. We read every message.")
         sub.preferredMaxLayoutWidth = 470
         sub.font = .systemFont(ofSize: 13)
         sub.textColor = .secondaryLabelColor
 
+        // The chips show the category in the user's language; what is sent
+        // is its English rawValue.
         chips = FeedbackCategory.allCases.map { c in
-            let b = ChipButton(c.rawValue)
+            let b = ChipButton(c.label)
             b.target = self
             b.action = #selector(chipTapped(_:))
             return b
         }
-        let chipRows = stride(from: 0, to: chips.count, by: 3).map { i -> NSStackView in
-            let r = NSStackView(views: Array(chips[i..<min(i + 3, chips.count)]))
+        // Three a row, or two when a translated name wouldn't fit in a third.
+        let widest = chips.map { LineText.width($0.title, NSFont.systemFont(ofSize: 12, weight: .semibold)) }.max() ?? 0
+        let perRow = widest + 24 <= (470 - 16) / 3 ? 3 : 2
+        let chipRows = stride(from: 0, to: chips.count, by: perRow).map { i -> NSStackView in
+            let r = NSStackView(views: Array(chips[i..<min(i + perRow, chips.count)]))
             r.orientation = .horizontal
             r.distribution = .fillEqually
             r.spacing = 8
@@ -128,7 +134,7 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
         let picker = NSStackView(views: chipRows)
         picker.orientation = .vertical
         picker.spacing = 8
-        picker.setAccessibilityLabel("What is your feedback about?")
+        picker.setAccessibilityLabel(L("What is your feedback about?"))
 
         let scroll = NSTextView.scrollableTextView()
         scroll.borderType = .bezelBorder
@@ -140,16 +146,17 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
         message.textContainerInset = NSSize(width: 6, height: 6)
         message.isAutomaticQuoteSubstitutionEnabled = false
         message.isAutomaticDashSubstitutionEnabled = false
-        message.setAccessibilityLabel("Your feedback")
+        message.setAccessibilityLabel(L("Your feedback"))
 
-        let emailLabel = NSTextField(labelWithString: "Your email (optional, only if you'd like a reply)")
+        let emailLabel = NSTextField(wrappingLabelWithString: L("Your email (optional, only if you'd like a reply)"))
         emailLabel.font = .systemFont(ofSize: 12)
+        emailLabel.preferredMaxLayoutWidth = 470
         emailLabel.textColor = .secondaryLabelColor
         email.placeholderString = "name@example.com"
-        email.setAccessibilityLabel("Your email, optional")
+        email.setAccessibilityLabel(L("Your email, optional"))
 
         let privacy = NSTextField(wrappingLabelWithString:
-            "Pressing Send sends this text, the category, the email, your rating if you gave one, the app version and your macOS version, over HTTPS to Mecres. Nothing else about you or your Mac is sent. \(OutboxText.privacy)")
+            L("Pressing Send sends this text, the category, the email, your rating if you gave one, the app version and your macOS version, over HTTPS to Mecres. Nothing else about you or your Mac is sent. {0}", OutboxText.privacy))
         privacy.font = .systemFont(ofSize: 11)
         privacy.textColor = .secondaryLabelColor
         privacy.preferredMaxLayoutWidth = 470
@@ -209,8 +216,11 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
 
     /// One category at most; a second click takes it away.
     @objc private func chipTapped(_ sender: ChipButton) {
-        category = sender.isChosen ? nil : FeedbackCategory(rawValue: sender.title)
-        for c in chips { c.isChosen = c.title == category?.rawValue }
+        // By position: the chips were made from allCases, in order.
+        let all = FeedbackCategory.allCases
+        guard let i = chips.firstIndex(where: { $0 === sender }), i < all.count else { return }
+        category = sender.isChosen ? nil : all[i]
+        for (k, c) in chips.enumerated() { c.isChosen = k < all.count && all[k] == category }
     }
 
     @objc private func sendTapped() {
@@ -223,7 +233,7 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
             let body = FeedbackForm.body(fb, distinctID: FeedbackWindow.randomID("fb-"), version: FeedbackWindow.version,
                                          os: FeedbackWindow.osName, origin: TelemetrySender.origin)
             setBusy(true)
-            show("Sending...", ok: true)
+            show(L("Sending..."), ok: true)
             // Holds the window object, so a rating still follows whatever happens.
             Outbox.shared.submit(Outbox.item(.feedback, body)) { outcome in self.finished(fb, outcome) }
         }
@@ -254,10 +264,10 @@ final class FeedbackWindow: NSObject, NSWindowDelegate {
             message.isEditable = false
             email.isEnabled = false
             cancelButton.isHidden = true
-            sendButton.title = "Close"
-            show(waits ? "Thank you. \(OutboxText.kept)" : "Sent. Thank you, it helps us a lot.", ok: true, done: !waits)
+            sendButton.title = L("Close")
+            show(waits ? L("Thank you. {0}", OutboxText.kept) : L("Sent. Thank you, it helps us a lot."), ok: true, done: !waits)
         } else {
-            show("Couldn't send it. Check your internet connection and try again.", ok: false)
+            show(L("Couldn't send it. Check your internet connection and try again."), ok: false)
         }
     }
 
