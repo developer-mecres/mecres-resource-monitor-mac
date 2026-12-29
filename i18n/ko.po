@@ -1,0 +1,2821 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Mecres Resource Monitor\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ko\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Language-Name: Korean\n"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:597
+#, fuzzy
+msgid "% for 1 minute"
+msgstr "%를 1분 동안 넘으면"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:598
+#, fuzzy
+msgid "% full"
+msgstr "%를 넘으면"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:48
+#, fuzzy
+msgid "24 hours"
+msgstr "24시간"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:49
+#, fuzzy
+msgid "7 days"
+msgstr "7일"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:20
+#, fuzzy
+msgid "A panel along a screen edge"
+msgstr "화면 가장자리에 붙는 패널"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:516
+#, fuzzy
+msgid "A panel along the left or right edge. It floats over windows; macOS can't reserve the space."
+msgstr "화면 왼쪽이나 오른쪽 가장자리에 붙는 패널입니다. 창 위에 떠 있으며, macOS에서는 화면 공간을 따로 확보할 수 없습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:415
+#, fuzzy
+msgid "A row with a number in brackets opens to show its processes."
+msgstr "괄호 안에 숫자가 있는 행을 펼치면 해당 프로세스가 표시됩니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:412
+#, fuzzy
+msgid "A row with a number in brackets opens to show its processes. {0} processes belong to macOS or other users; macOS shows their memory only to admin rights, so they have no number."
+msgid_plural "A row with a number in brackets opens to show its processes. {0} processes belong to macOS or other users; macOS shows their memory only to admin rights, so they have no number."
+msgstr[0] "괄호 안에 숫자가 있는 행을 펼치면 해당 프로세스가 표시됩니다. {0}개의 프로세스는 macOS나 다른 사용자의 것입니다. macOS는 이들의 메모리를 관리자 권한으로만 보여 주므로 숫자가 표시되지 않습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:17
+#, fuzzy
+msgid "A small panel on your desktop with CPU, memory and disk. Drag it anywhere. It can stay on top of other windows, be see-through, and let clicks pass through to what's under it."
+msgstr "CPU, 메모리, 디스크를 보여 주는 작은 패널입니다. 원하는 곳으로 끌어다 놓을 수 있습니다. 다른 창 위에 항상 표시하거나, 반투명하게 하거나, 클릭이 아래 창으로 통과하게 할 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:514
+#, fuzzy
+msgid "A small panel you can drag anywhere."
+msgstr "어디든 끌어다 놓을 수 있는 작은 패널입니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:16
+#, fuzzy
+msgid "A small panel you drag anywhere"
+msgstr "어디든 끌어다 놓는 작은 패널"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:21
+#, fuzzy
+msgid "A tall panel along the left or right edge of a screen. It floats above windows. macOS has no way to reserve screen space, so a maximized window can go under it."
+msgstr "화면 왼쪽이나 오른쪽 가장자리에 붙는 세로 패널입니다. 창 위에 떠 있습니다. macOS에서는 화면 공간을 확보할 방법이 없어서 최대화한 창이 패널 아래로 들어갈 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1078 Sources/ResourceMonitor/MainWindow.swift:56
+#, fuzzy
+msgid "About"
+msgstr "정보"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:47
+#, fuzzy
+msgid "Activity"
+msgstr "활동"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:155
+#, fuzzy
+msgid "Adding up..."
+msgstr "합산하는 중..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:344
+#, fuzzy
+msgid "Adding up... {0} in {1} items so far, now {2}."
+msgid_plural "Adding up... {0} in {1} items so far, now {2}."
+msgstr[0] "합산하는 중... 지금까지 항목 {1}개에서 {0}, 현재 {2}."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:347
+#, fuzzy
+msgid "Adding up... {0} in {1} items so far."
+msgid_plural "Adding up... {0} in {1} items so far."
+msgstr[0] "합산하는 중... 지금까지 항목 {1}개에서 {0}."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:136
+#, fuzzy
+msgid "Address"
+msgstr "주소"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:755
+#, fuzzy
+msgid "Adds a GPU screen and a GPU graph on Overview, and GPU to the widget and sidebar. Off by default."
+msgstr "GPU 화면과 개요의 GPU 그래프를 추가하고, 위젯과 사이드바에도 GPU를 표시합니다. 기본값은 꺼짐입니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:758
+#, fuzzy
+msgid "Adds a temperature graph on Overview, and temperature to the widget, the sidebar and the menu bar. Off by default."
+msgstr "개요에 온도 그래프를 추가하고, 위젯, 사이드바, 메뉴 막대에도 온도를 표시합니다. 기본값은 꺼짐입니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:186 Sources/ResourceMonitor/MainWindow.swift:593 Sources/ResourceMonitor/MetricsView.swift:195
+#, fuzzy
+msgid "Alerts"
+msgstr "알림"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:744
+#, fuzzy
+msgid "Alerts paused"
+msgstr "알림 일시 중지됨"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:124
+#, fuzzy
+msgid "All apps together"
+msgstr "모든 앱 합계"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:333
+#, fuzzy
+msgid "All drives"
+msgstr "모든 드라이브"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:138
+#, fuzzy
+msgid "All processor cores together"
+msgstr "모든 프로세서 코어 합계"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:219
+#, fuzzy
+msgid "All within your limits"
+msgstr "모두 한도 안에 있습니다"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:65 Sources/MonitorCore/Episode.swift:147
+#, fuzzy
+msgid "Also writing"
+msgstr "함께 쓴 앱"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:557
+#, fuzzy
+msgid "Always on top"
+msgstr "항상 위에 표시"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:468
+#, fuzzy
+msgid "And {0} more. Click to see details."
+msgid_plural "And {0} more. Click to see details."
+msgstr[0] "외 {0}개. 클릭하면 자세히 볼 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MacStyle.swift:306 Sources/ResourceMonitor/MainWindow.swift:630
+#, fuzzy
+msgid "Angry"
+msgstr "불만"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:193
+#, fuzzy
+msgid "Asks the app to quit"
+msgstr "앱에 종료를 요청합니다"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:413
+#, fuzzy
+msgid "At {0}"
+msgstr "시각: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:120 Sources/ResourceMonitor/TicketsWindow.swift:184
+#, fuzzy
+msgid "Back"
+msgstr "뒤로"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:198
+#, fuzzy
+msgid "Backup"
+msgstr "백업"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:61 Sources/MonitorCore/Episode.swift:93 Sources/MonitorCore/Episode.swift:95
+#, fuzzy
+msgid "Because of"
+msgstr "원인"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:154
+#, fuzzy
+msgid "Biggest apps"
+msgstr "용량이 큰 앱"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:23 Sources/ResourceMonitor/AppDelegate.swift:674 Sources/ResourceMonitor/MainWindow.swift:49 Sources/ResourceMonitor/MainWindow.swift:525
+#, fuzzy
+msgid "CPU"
+msgstr "CPU"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:597
+#, fuzzy
+msgid "CPU above"
+msgstr "CPU 사용률이"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:503
+#, fuzzy
+msgid "CPU above {0}%"
+msgstr "CPU {0}% 초과"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:17
+#, fuzzy
+msgid "CPU above {0}% for 1 minute"
+msgstr "CPU 1분 동안 {0}% 초과"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:507
+#, fuzzy
+msgid "CPU jumped by 50 points"
+msgstr "CPU 사용률이 50포인트 급등"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:20
+#, fuzzy
+msgid "CPU jumped by 50 points and stayed up"
+msgstr "CPU 사용률이 50포인트 급등한 뒤 계속 높음"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:413
+#, fuzzy
+msgid "CPU peaked at {0}"
+msgstr "CPU 최고 {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:603
+#, fuzzy
+msgid "CPU spike (jumps 50 points and stays up)"
+msgstr "CPU 급등(50포인트 오른 뒤 계속 높음)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:656 Sources/ResourceMonitor/MetricsView.swift:201 Sources/ResourceMonitor/WelcomeWindow.swift:184
+#, fuzzy
+msgid "CPU {0}"
+msgstr "CPU {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:743
+#, fuzzy
+msgid "CPU {0}  Memory {1}"
+msgstr "CPU {0}  메모리 {1}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:150
+#, fuzzy
+msgid "CPU, average of its sensors"
+msgstr "CPU, 센서 평균"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:20 Sources/ResourceMonitor/ProcessKiller.swift:28 Sources/ResourceMonitor/SupportWindow.swift:20 Sources/ResourceMonitor/TicketsWindow.swift:217
+#, fuzzy
+msgid "Cancel"
+msgstr "취소"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:60 Sources/MonitorCore/Episode.swift:91 Sources/MonitorCore/Episode.swift:105
+#, fuzzy
+msgid "Cause"
+msgstr "원인"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:522
+#, fuzzy
+msgid "Cause not found"
+msgstr "원인을 찾지 못함"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:585
+#, fuzzy
+msgid "Change it in System Settings > General > Language & Region > Applications"
+msgstr "시스템 설정 > 일반 > 언어 및 지역 > 응용 프로그램에서 변경할 수 있습니다"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:840
+#, fuzzy
+msgid "Change it under Display."
+msgstr "디스플레이에서 변경할 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:761
+#, fuzzy
+msgid "Changes show in the menu bar at once."
+msgstr "변경 사항은 메뉴 막대에 바로 반영됩니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:654
+#, fuzzy
+msgid "Check for updates"
+msgstr "업데이트 확인"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:608
+#, fuzzy
+msgid "Choose drives on the Disks screen"
+msgstr "디스크 화면에서 드라이브를 선택하세요"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:607
+#, fuzzy
+msgid "Choose which drives to monitor on the Disks screen: tick or untick each drive there. Turned-off drives leave the screens, the readouts and the alerts. New drives start on."
+msgstr "디스크 화면에서 모니터링할 드라이브를 선택하세요. 각 드라이브를 체크하거나 해제하면 됩니다. 끈 드라이브는 화면, 표시, 알림에서 빠집니다. 새 드라이브는 켜진 상태로 시작합니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:65
+#, fuzzy
+msgid "Clear my support data"
+msgstr "내 지원 데이터 지우기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:38 Sources/ResourceMonitor/DisksPane.swift:317
+#, fuzzy
+msgid "Click a drive to see its folders by size."
+msgstr "드라이브를 클릭하면 폴더를 크기순으로 볼 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:469
+#, fuzzy
+msgid "Click to see details."
+msgstr "클릭하면 자세히 볼 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:558
+#, fuzzy
+msgid "Click-through (Control-Option-Command-M turns it off)"
+msgstr "클릭 통과(Control-Option-Command-M으로 끄기)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:998
+#, fuzzy
+msgid "Click-through is off"
+msgstr "클릭 통과 꺼짐"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:998
+#, fuzzy
+msgid "Click-through is on"
+msgstr "클릭 통과 켜짐"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:999
+#, fuzzy
+msgid "Clicks go to the window under the widget. Press Control-Option-Command-M to turn it off."
+msgstr "클릭이 위젯 아래 창으로 전달됩니다. Control-Option-Command-M을 누르면 꺼집니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:267 Sources/ResourceMonitor/SupportWindow.swift:242 Sources/ResourceMonitor/TicketsWindow.swift:20
+#, fuzzy
+msgid "Close"
+msgstr "닫기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:28
+#, fuzzy
+msgid "Closing this window without sending sends just your rating."
+msgstr "보내지 않고 이 창을 닫으면 평가만 전송됩니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:638 Sources/ResourceMonitor/SupportWindow.swift:60 Sources/ResourceMonitor/SupportWindow.swift:76
+#, fuzzy
+msgid "Contact support"
+msgstr "고객 지원 문의"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:88
+#, fuzzy
+msgid "Conversation"
+msgstr "대화"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:274
+#, fuzzy
+msgid "Copy"
+msgstr "복사"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:68
+#, fuzzy
+msgid "Couldn't load this ticket. Try again later."
+msgstr "이 문의를 불러오지 못했습니다. 나중에 다시 시도하세요."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:33
+#, fuzzy
+msgid "Couldn't name the folder"
+msgstr "폴더 이름을 알아내지 못함"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:62 Sources/ResourceMonitor/FeedbackWindow.swift:270
+#, fuzzy
+msgid "Couldn't send it. Check your internet connection and try again."
+msgstr "보내지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:273
+#, fuzzy
+msgid "Cut"
+msgstr "오려두기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:39
+#, fuzzy
+msgid "Design or ease of use"
+msgstr "디자인 또는 사용 편의성"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:514 Sources/ResourceMonitor/MainWindow.swift:556 Sources/ResourceMonitor/WelcomeWindow.swift:16
+#, fuzzy
+msgid "Desktop widget"
+msgstr "데스크톱 위젯"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:21 Sources/ResourceMonitor/MainWindow.swift:525 Sources/ResourceMonitor/MetricsView.swift:142
+#, fuzzy
+msgid "Disk"
+msgstr "디스크"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:661
+#, fuzzy
+msgid "Disk {0}"
+msgstr "디스크 {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:683 Sources/ResourceMonitor/MainWindow.swift:52 Sources/ResourceMonitor/WelcomeWindow.swift:198
+#, fuzzy
+msgid "Disks"
+msgstr "디스크"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:53 Sources/ResourceMonitor/MainWindow.swift:242
+#, fuzzy
+msgid "Display modes"
+msgstr "표시 모드"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:774
+#, fuzzy
+msgid "Display {0}"
+msgstr "디스플레이 {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:184
+#, fuzzy
+msgid "Documents"
+msgstr "문서"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1028
+#, fuzzy
+msgid "Don't share"
+msgstr "공유 안 함"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessKiller.swift:30
+#, fuzzy
+msgid "Don't show this again"
+msgstr "다시 표시 안 함"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:353
+#, fuzzy
+msgid "Double-click a folder to open it."
+msgstr "폴더를 더블 클릭하면 열립니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:302
+#, fuzzy
+msgid "Down {0} since {1}"
+msgstr "{1} 이후 다운로드 {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:183
+#, fuzzy
+msgid "Downloads"
+msgstr "다운로드"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:159
+#, fuzzy
+msgid "Downloads and Documents need Full Disk Access."
+msgstr "다운로드와 문서 폴더를 보려면 전체 디스크 접근 권한이 필요합니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:169 Sources/ResourceMonitor/DisksPane.swift:86
+#, fuzzy
+msgid "Drive"
+msgstr "드라이브"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:94 Sources/ResourceMonitor/DisksPane.swift:118 Sources/ResourceMonitor/MetricsView.swift:180
+#, fuzzy
+msgid "Drives"
+msgstr "드라이브"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:606
+#, fuzzy
+msgid "Drives to monitor"
+msgstr "모니터링할 드라이브"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:269 Sources/ResourceMonitor/WelcomeWindow.swift:163
+#, fuzzy
+msgid "Edit"
+msgstr "편집"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:481
+#, fuzzy
+msgid "End task"
+msgstr "작업 끝내기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:646
+#, fuzzy
+msgid "End these {0} tasks?"
+msgid_plural "End these {0} tasks?"
+msgstr[0] "이 작업 {0}개를 끝낼까요?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:646
+#, fuzzy
+msgid "End this task?"
+msgstr "이 작업을 끝낼까요?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:170
+#, fuzzy
+msgid "Every app by memory, biggest first"
+msgstr "모든 앱(메모리 많이 쓰는 순)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:171
+#, fuzzy
+msgid "Every process by CPU, busiest first"
+msgstr "모든 프로세스(CPU 많이 쓰는 순)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:421
+#, fuzzy
+msgid "Every process. 100% is the whole Mac, all cores together."
+msgstr "모든 프로세스입니다. 100%는 모든 코어를 합한 Mac 전체입니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:122
+#, fuzzy
+msgid "Everything else"
+msgstr "기타 전부"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1080
+#, fuzzy
+msgid "Exit"
+msgstr "종료"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:38
+#, fuzzy
+msgid "Feature request"
+msgstr "기능 요청"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:163
+#, fuzzy
+msgid "File"
+msgstr "파일"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/DiskUsage.swift:76
+#, fuzzy
+msgid "Files in this folder"
+msgstr "이 폴더의 파일"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:516 Sources/ResourceMonitor/MainWindow.swift:567 Sources/ResourceMonitor/WelcomeWindow.swift:20
+#, fuzzy
+msgid "Floating sidebar"
+msgstr "플로팅 사이드바"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:62 Sources/MonitorCore/Episode.swift:98 Sources/ResourceMonitor/DisksPane.swift:96
+#, fuzzy
+msgid "Folder"
+msgstr "폴더"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:107
+#, fuzzy
+msgid "Folders by size"
+msgstr "크기순 폴더"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:55 Sources/MonitorCore/Alerts.swift:83 Sources/ResourceMonitor/MetricsView.swift:139
+#, fuzzy
+msgid "Free RAM"
+msgstr "사용 가능한 RAM"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:493
+#, fuzzy
+msgid "Free RAM fell"
+msgstr "사용 가능한 RAM 감소"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:19
+#, fuzzy
+msgid "Free RAM fell by {0} in 1 minute"
+msgstr "사용 가능한 RAM이 1분 동안 {0} 감소"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:59 Sources/MonitorCore/Alerts.swift:104
+#, fuzzy
+msgid "Free RAM now"
+msgstr "현재 사용 가능한 RAM"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:397
+#, fuzzy
+msgid "Free space grew by {0}"
+msgstr "여유 공간이 {0} 늘어남"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:398
+#, fuzzy
+msgid "Free space hardly changed"
+msgstr "여유 공간이 거의 그대로임"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:397
+#, fuzzy
+msgid "Free space shrank by {0}"
+msgstr "여유 공간이 {0} 줄어듦"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:32
+#, fuzzy
+msgid "From how much each app wrote during this time. Naming the exact app needs Endpoint Security permission"
+msgstr "이 기간에 앱별로 쓴 양을 기준으로 합니다. 정확한 앱을 알아내려면 Endpoint Security 권한이 필요합니다"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:54
+#, fuzzy
+msgid "Full Disk Access is on, so new alerts can name the folder. Naming the exact app that wrote the files needs Apple's Endpoint Security permission, which the app doesn't have yet, so it names the app that most likely did it. The Disks screen shows the biggest folders now."
+msgstr "전체 디스크 접근 권한이 켜져 있어서 새 알림에 폴더 이름을 표시할 수 있습니다. 파일을 쓴 앱을 정확히 알아내려면 Apple의 Endpoint Security 권한이 필요한데 이 앱에는 아직 없으므로, 가장 가능성이 높은 앱을 표시합니다. 디스크 화면에는 현재 가장 큰 폴더가 표시됩니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:600
+#, fuzzy
+msgid "GB within"
+msgstr "GB, 기간"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:692 Sources/ResourceMonitor/MainWindow.swift:50 Sources/ResourceMonitor/MainWindow.swift:526 Sources/ResourceMonitor/MetricsView.swift:147
+#, fuzzy
+msgid "GPU"
+msgstr "GPU"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:123
+#, fuzzy
+msgid "GPU use"
+msgstr "GPU 사용률"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:664
+#, fuzzy
+msgid "GPU {0}"
+msgstr "GPU {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:582
+#, fuzzy
+msgid "General"
+msgstr "일반"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:40
+#, fuzzy
+msgid "General comment"
+msgstr "일반 의견"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:653
+#, fuzzy
+msgid "Get beta versions"
+msgstr "베타 버전 받기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:637
+#, fuzzy
+msgid "Get help"
+msgstr "도움말 보기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:87
+#, fuzzy
+msgid "Glad to hear it. What do you like, or what would make it better?"
+msgstr "좋게 봐 주셔서 기쁩니다. 마음에 드는 점이나 더 좋아졌으면 하는 점을 알려 주세요."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:147
+#, fuzzy
+msgid "Graphics processor busy"
+msgstr "그래픽 프로세서 사용 중"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:69 Sources/MonitorCore/Usage.swift:388
+#, fuzzy
+msgid "Grew most"
+msgstr "가장 많이 늘어남"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MacStyle.swift:306 Sources/ResourceMonitor/MainWindow.swift:630
+#, fuzzy
+msgid "Happy"
+msgstr "만족"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1075 Sources/ResourceMonitor/MainWindow.swift:55
+#, fuzzy
+msgid "Help and support"
+msgstr "도움말 및 지원"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1075
+#, fuzzy
+msgid "Help and support ({0})"
+msgstr "도움말 및 지원({0})"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:421
+#, fuzzy
+msgid "Highest use"
+msgstr "가장 많이 사용"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:512 Sources/ResourceMonitor/WelcomeWindow.swift:60
+#, fuzzy
+msgid "How do you want to see your numbers?"
+msgstr "숫자를 어떻게 보고 싶으세요?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:643
+#, fuzzy
+msgid "How is Mecres Resource Monitor working for you?"
+msgstr "Mecres Resource Monitor, 써 보니 어떠세요?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:66 Sources/MonitorCore/Episode.swift:148
+#, fuzzy
+msgid "How we know"
+msgstr "판단 근거"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:642
+#, fuzzy
+msgid "Ideas, bugs, anything you'd change."
+msgstr "아이디어, 버그, 바꾸고 싶은 점 무엇이든 알려 주세요."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:111
+#, fuzzy
+msgid "Ideas, bugs, anything you'd change. We read every message."
+msgstr "아이디어, 버그, 바꾸고 싶은 점 무엇이든 알려 주세요. 모든 메시지를 읽고 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:109
+#, fuzzy
+msgid "If it can't be sent right away, it is kept on this Mac until it is, for at most 7 days."
+msgstr "바로 보낼 수 없으면 보낼 수 있을 때까지 이 Mac에 최대 7일 동안 보관됩니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:110
+#, fuzzy
+msgid "If it can't be sent right away, it is kept on this Mac, for at most 30 days."
+msgstr "바로 보낼 수 없으면 이 Mac에 최대 30일 동안 보관됩니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:56 Sources/MonitorCore/Alerts.swift:83
+#, fuzzy
+msgid "In use"
+msgstr "사용 중"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:652
+#, fuzzy
+msgid "Install updates automatically"
+msgstr "업데이트 자동 설치"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:482
+#, fuzzy
+msgid "Kill process"
+msgstr "프로세스 끝내기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:483
+#, fuzzy
+msgid "Kill process tree"
+msgstr "프로세스 트리 끝내기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:647
+#, fuzzy
+msgid "Kill these {0} processes?"
+msgid_plural "Kill these {0} processes?"
+msgstr[0] "이 프로세스 {0}개를 끝낼까요?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:647
+#, fuzzy
+msgid "Kill this process?"
+msgstr "이 프로세스를 끝낼까요?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:584
+#, fuzzy
+msgid "Language: {0}"
+msgstr "언어: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:223
+#, fuzzy
+msgid "Last alert, {0}"
+msgstr "마지막 알림: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:47
+#, fuzzy
+msgid "Last hour"
+msgstr "최근 1시간"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Episode.swift:156
+#, fuzzy
+msgid "Likely because {0} needed more memory."
+msgstr "{0}에서 메모리가 더 필요했던 것으로 보입니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:64 Sources/MonitorCore/Episode.swift:146
+#, fuzzy
+msgid "Likely written by"
+msgstr "쓴 것으로 보이는 앱"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Spike.swift:68
+#, fuzzy
+msgid "Likely {0}."
+msgstr "{0}일 가능성이 높습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:25
+#, fuzzy
+msgid "Likely {0}: its memory use grew by {1}"
+msgstr "{0}일 가능성이 높음: 메모리 사용량이 {1} 늘었습니다"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:179
+#, fuzzy
+msgid "Loading..."
+msgstr "불러오는 중..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:611
+#, fuzzy
+msgid "Mac needs admin rights to end this process."
+msgstr "이 프로세스를 끝내려면 Mac에서 관리자 권한이 필요합니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:120
+#, fuzzy
+msgid "Mac operating system"
+msgstr "Mac 운영 체제"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:571 Sources/ResourceMonitor/MainWindow.swift:774
+#, fuzzy
+msgid "Main display"
+msgstr "주 디스플레이"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:129 Sources/ResourceMonitor/HoverCard.swift:150
+#, fuzzy
+msgid "Measuring..."
+msgstr "측정하는 중..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:417
+#, fuzzy
+msgid "Measuring... CPU use needs two readings."
+msgstr "측정하는 중... CPU 사용률은 두 번 읽어야 계산할 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:67
+#, fuzzy
+msgid "Mecres Support"
+msgstr "Mecres 고객 지원"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:709
+#, fuzzy
+msgid "Mecres icon"
+msgstr "Mecres 아이콘"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:22 Sources/ResourceMonitor/AppDelegate.swift:676 Sources/ResourceMonitor/MainWindow.swift:48 Sources/ResourceMonitor/MainWindow.swift:525
+#, fuzzy
+msgid "Memory"
+msgstr "메모리"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:596
+#, fuzzy
+msgid "Memory above"
+msgstr "메모리 사용률 한도"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:496
+#, fuzzy
+msgid "Memory over your {0}% limit"
+msgstr "메모리가 한도 {0}%를 넘음"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:602
+#, fuzzy
+msgid "Memory spike (free RAM falls 3 GB in a minute)"
+msgstr "메모리 급증(사용 가능한 RAM이 1분에 3GB 감소)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:401
+#, fuzzy
+msgid "Memory use fell by {0}"
+msgstr "메모리 사용량이 {0} 줄어듦"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:401
+#, fuzzy
+msgid "Memory use grew by {0}"
+msgstr "메모리 사용량이 {0} 늘어남"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:402
+#, fuzzy
+msgid "Memory use hardly changed"
+msgstr "메모리 사용량이 거의 그대로임"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:16
+#, fuzzy
+msgid "Memory use is {0}, over your {1}% limit"
+msgstr "메모리 사용량이 {0}로 한도 {1}%를 넘었습니다"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:198
+#, fuzzy
+msgid "Memory {0}"
+msgstr "메모리 {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:219
+#, fuzzy
+msgid "Memory, CPU and drives are fine."
+msgstr "메모리, CPU, 드라이브 모두 정상입니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:589
+#, fuzzy
+msgid "Menu bar icon shows"
+msgstr "메뉴 막대 아이콘에 표시"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:515 Sources/ResourceMonitor/WelcomeWindow.swift:18
+#, fuzzy
+msgid "Menu bar readout"
+msgstr "메뉴 막대 표시"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:562
+#, fuzzy
+msgid "Menu bar readout shows (pick up to two)"
+msgstr "메뉴 막대에 표시할 항목(최대 2개)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:405
+#, fuzzy
+msgid "Monitor {0}"
+msgstr "모니터 {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:609
+#, fuzzy
+msgid "More to show"
+msgstr "더 보기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:413
+#, fuzzy
+msgid "Mostly {0}, at {1}"
+msgstr "주로 {0}, 시각: {1}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:635 Sources/ResourceMonitor/MainWindow.swift:698 Sources/ResourceMonitor/TicketsWindow.swift:13 Sources/ResourceMonitor/TicketsWindow.swift:50
+#, fuzzy
+msgid "My tickets"
+msgstr "내 문의"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:698
+#, fuzzy
+msgid "My tickets ({0})"
+msgstr "내 문의({0})"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:135 Sources/ResourceMonitor/ProcessPane.swift:141
+#, fuzzy
+msgid "Name"
+msgstr "이름"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:24 Sources/ResourceMonitor/AppDelegate.swift:679 Sources/ResourceMonitor/MainWindow.swift:51 Sources/ResourceMonitor/MainWindow.swift:525
+#, fuzzy
+msgid "Network"
+msgstr "네트워크"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:553
+#, fuzzy
+msgid "Network is off by default."
+msgstr "네트워크는 기본적으로 꺼져 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:623
+#, fuzzy
+msgid "Never sent: file, folder or app names, anything you type, or any personal or financial information."
+msgstr "보내지 않는 정보: 파일, 폴더, 앱 이름, 입력한 내용, 개인 정보나 금융 정보."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:959
+#, fuzzy
+msgid "New versions come from GitHub Releases. Each one is checked against Mecres's signature before it's installed."
+msgstr "새 버전은 GitHub Releases에서 받습니다. 설치하기 전에 Mecres 서명과 일치하는지 확인합니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:91
+#, fuzzy
+msgid "Next"
+msgstr "다음"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:409
+#, fuzzy
+msgid "No CPU alerts yet. Alerts you get show up here."
+msgstr "아직 CPU 알림이 없습니다. 받은 알림은 여기에 표시됩니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:407
+#, fuzzy
+msgid "No Disk alerts yet. Alerts you get show up here."
+msgstr "아직 디스크 알림이 없습니다. 받은 알림은 여기에 표시됩니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:408
+#, fuzzy
+msgid "No Memory alerts yet. Alerts you get show up here."
+msgstr "아직 메모리 알림이 없습니다. 받은 알림은 여기에 표시됩니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:410
+#, fuzzy
+msgid "No Network alerts yet. Alerts you get show up here."
+msgstr "아직 네트워크 알림이 없습니다. 받은 알림은 여기에 표시됩니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/GraphView.swift:150
+#, fuzzy
+msgid "No app stood out."
+msgstr "눈에 띄는 앱이 없습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:142
+#, fuzzy
+msgid "No drives monitored"
+msgstr "모니터링 중인 드라이브 없음"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:190
+#, fuzzy
+msgid "No drives monitored. Turn them on on the Disks screen."
+msgstr "모니터링 중인 드라이브가 없습니다. 디스크 화면에서 켜세요."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:405
+#, fuzzy
+msgid "No network use"
+msgstr "네트워크 사용 없음"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:496 Sources/ResourceMonitor/ProcessPane.swift:505
+#, fuzzy
+msgid "No number"
+msgstr "숫자 없음"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:407
+#, fuzzy
+msgid "No program is using the network right now."
+msgstr "지금 네트워크를 쓰는 프로그램이 없습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:155
+#, fuzzy
+msgid "None found"
+msgstr "찾지 못함"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:684
+#, fuzzy
+msgid "None monitored"
+msgstr "모니터링 안 함"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:132 Sources/ResourceMonitor/HoverCard.swift:143
+#, fuzzy
+msgid "Not available"
+msgstr "사용할 수 없음"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:28
+#, fuzzy
+msgid "Not found yet"
+msgstr "아직 찾지 못함"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:129
+#, fuzzy
+msgid "Nothing busy"
+msgstr "바쁜 항목 없음"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:640
+#, fuzzy
+msgid "Nothing picked. Pick under Display."
+msgstr "선택한 항목이 없습니다. 디스플레이에서 선택하세요."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:150
+#, fuzzy
+msgid "Nothing transferring"
+msgstr "전송 중인 항목 없음"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:577
+#, fuzzy
+msgid "Notifications are off in System Settings..."
+msgstr "시스템 설정에서 알림이 꺼져 있습니다..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessKiller.swift:76
+#, fuzzy
+msgid "OK"
+msgstr "확인"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:837
+#, fuzzy
+msgid "Off."
+msgstr "꺼짐."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:836
+#, fuzzy
+msgid "On: alert when a folder grows by {0} GB within {1}."
+msgstr "켜짐: 폴더가 {1} 안에 {0}GB 늘어나면 알립니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:18
+#, fuzzy
+msgid "One or two numbers in the menu bar"
+msgstr "메뉴 막대에 숫자 한두 개"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:19
+#, fuzzy
+msgid "One or two numbers in the menu bar, next to the clock, such as CPU and memory. It takes no room on your desktop. Click it for the menu and the main window."
+msgstr "메뉴 막대의 시계 옆에 CPU, 메모리 같은 숫자를 한두 개 보여 줍니다. 바탕 화면 공간을 차지하지 않습니다. 클릭하면 메뉴와 기본 창을 열 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:515
+#, fuzzy
+msgid "One or two numbers in the menu bar."
+msgstr "메뉴 막대에 숫자를 한두 개 보여 줍니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:559
+#, fuzzy
+msgid "Opacity"
+msgstr "불투명도"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:67
+#, fuzzy
+msgid "Open CPU"
+msgstr "CPU 열기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:51 Sources/MonitorCore/Suggestions.swift:55 Sources/MonitorCore/Suggestions.swift:61
+#, fuzzy
+msgid "Open Disks"
+msgstr "디스크 열기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:58
+#, fuzzy
+msgid "Open Full Disk Access settings"
+msgstr "전체 디스크 접근 권한 설정 열기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1074
+#, fuzzy
+msgid "Open Mecres Resource Monitor"
+msgstr "Mecres Resource Monitor 열기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:64
+#, fuzzy
+msgid "Open Memory"
+msgstr "메모리 열기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:44 Sources/MonitorCore/Suggestions.swift:70
+#, fuzzy
+msgid "Open Network"
+msgstr "네트워크 열기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:588
+#, fuzzy
+msgid "Open at login"
+msgstr "로그인 시 열기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:658
+#, fuzzy
+msgid "Open source"
+msgstr "오픈 소스"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:450
+#, fuzzy
+msgid "Other apps freed"
+msgstr "다른 앱이 확보함"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:198 Sources/ResourceMonitor/MetricsView.swift:201 Sources/ResourceMonitor/MetricsView.swift:205
+#, fuzzy
+msgid "Over your {0}% limit"
+msgstr "한도 {0}% 초과"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:46
+#, fuzzy
+msgid "Overview"
+msgstr "개요"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:142
+#, fuzzy
+msgid "PID"
+msgstr "PID"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:461
+#, fuzzy
+msgid "Part of macOS"
+msgstr "macOS 구성 요소"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:275
+#, fuzzy
+msgid "Paste"
+msgstr "붙여넣기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:374 Sources/ResourceMonitor/MainWindow.swift:576 Sources/ResourceMonitor/MainWindow.swift:728
+#, fuzzy
+msgid "Pause alerts for 1 hour"
+msgstr "1시간 동안 알림 일시 중지"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:148
+#, fuzzy
+msgid "Pick a ticket to read it."
+msgstr "문의를 선택하면 내용을 볼 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:380
+#, fuzzy
+msgid "Pick an alert to see its details."
+msgstr "알림을 선택하면 자세히 볼 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:63
+#, fuzzy
+msgid "Pick one to see what it looks like. You can change it any time on the Display screen."
+msgstr "하나를 선택하면 어떻게 보이는지 확인할 수 있습니다. 디스플레이 화면에서 언제든 바꿀 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:17
+#, fuzzy
+msgid "Please add your email so we can reply."
+msgstr "답변을 드릴 수 있도록 이메일을 입력해 주세요."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:18
+#, fuzzy
+msgid "Please write a few words first."
+msgstr "먼저 내용을 몇 자 적어 주세요."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:15
+#, fuzzy
+msgid "Please write your message first."
+msgstr "먼저 메시지를 적어 주세요."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:159
+#, fuzzy
+msgid "Pressing Send sends this text, the category, the email, your rating if you gave one, the app version and your macOS version, over HTTPS to Mecres. Nothing else about you or your Mac is sent. {0}"
+msgstr "보내기를 누르면 이 내용, 분류, 이메일, 평가(남긴 경우), 앱 버전, macOS 버전이 HTTPS로 Mecres에 전송됩니다. 그 밖에 사용자나 Mac에 관한 정보는 전송되지 않습니다. {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:61
+#, fuzzy
+msgid "Pressing Send sends your message, email, app version and macOS version to Mecres."
+msgstr "보내기를 누르면 메시지, 이메일, 앱 버전, macOS 버전이 Mecres에 전송됩니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:617
+#, fuzzy
+msgid "Privacy"
+msgstr "개인정보 보호"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:661
+#, fuzzy
+msgid "Privacy policy"
+msgstr "개인정보 처리방침"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcReader.swift:219
+#, fuzzy
+msgid "Process {0}"
+msgstr "프로세스 {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:614
+#, fuzzy
+msgid "Processes"
+msgstr "프로세스"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:154
+#, fuzzy
+msgid "Processes by CPU"
+msgstr "CPU 순 프로세스"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:154
+#, fuzzy
+msgid "Processes by memory"
+msgstr "메모리 순 프로세스"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:422
+#, fuzzy
+msgid "Processes using more than 1% of the CPU. Tick Show all processes to see every one. 100% is the whole Mac, all cores together."
+msgstr "CPU를 1% 넘게 쓰는 프로세스입니다. 모두 보려면 '모든 프로세스 표시'를 체크하세요. 100%는 모든 코어를 합한 Mac 전체입니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:154
+#, fuzzy
+msgid "Programs using the network"
+msgstr "네트워크를 쓰는 프로그램"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:172
+#, fuzzy
+msgid "Programs with open connections, their speed and who they talk to"
+msgstr "연결을 열어 둔 프로그램, 속도, 통신 상대"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:657 Sources/ResourceMonitor/WelcomeWindow.swift:184
+#, fuzzy
+msgid "RAM {0}"
+msgstr "RAM {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:338
+#, fuzzy
+msgid "Read at {0}."
+msgstr "{0}에 읽음."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:121
+#, fuzzy
+msgid "Reading the GPU..."
+msgstr "GPU를 읽는 중..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:102
+#, fuzzy
+msgid "Reading your Mac..."
+msgstr "Mac 정보를 읽는 중..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:317
+#, fuzzy
+msgid "Reading your drives..."
+msgstr "드라이브를 읽는 중..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:620
+#, fuzzy
+msgid "Reading..."
+msgstr "읽는 중..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/GraphView.swift:88
+#, fuzzy
+msgid "Recording what each app uses. The graph appears here within a few minutes."
+msgstr "앱별 사용량을 기록하는 중입니다. 몇 분 안에 여기에 그래프가 나타납니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:271
+#, fuzzy
+msgid "Redo"
+msgstr "실행 복귀"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:586
+#, fuzzy
+msgid "Refresh every"
+msgstr "새로 고침 간격"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/SupportStore.swift:14
+#, fuzzy
+msgid "Resolved"
+msgstr "해결됨"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:374 Sources/ResourceMonitor/MainWindow.swift:728
+#, fuzzy
+msgid "Resume alerts"
+msgstr "알림 재개"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:656
+#, fuzzy
+msgid "Security"
+msgstr "보안"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:901
+#, fuzzy
+msgid "Security scanned with Semgrep. This version was scanned on {0} before release. No high-risk findings."
+msgstr "Semgrep으로 보안 검사를 마쳤습니다. 이 버전은 릴리스 전 {0}에 검사했으며 고위험 문제는 없었습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:518
+#, fuzzy
+msgid "See previews of each"
+msgstr "각각 미리 보기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:276
+#, fuzzy
+msgid "Select All"
+msgstr "전체 선택"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:19 Sources/ResourceMonitor/SupportWindow.swift:19
+#, fuzzy
+msgid "Send"
+msgstr "보내기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:639
+#, fuzzy
+msgid "Send a support request. We reply by email."
+msgstr "고객 지원을 요청하세요. 이메일로 답변드립니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:65 Sources/ResourceMonitor/FeedbackWindow.swift:93
+#, fuzzy
+msgid "Send feedback"
+msgstr "의견 보내기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:236 Sources/ResourceMonitor/SupportWindow.swift:194
+#, fuzzy
+msgid "Sending..."
+msgstr "보내는 중..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:268
+#, fuzzy
+msgid "Sent. Thank you, it helps us a lot."
+msgstr "전송했습니다. 큰 도움이 됩니다. 감사합니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:71
+#, fuzzy
+msgid "Sent. Your ticket number is {0}."
+msgstr "전송했습니다. 문의 번호는 {0}입니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:54
+#, fuzzy
+msgid "Settings"
+msgstr "설정"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:207 Sources/ResourceMonitor/AppDelegate.swift:583
+#, fuzzy
+msgid "Settings can't be saved"
+msgstr "설정을 저장할 수 없음"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:493
+#, fuzzy
+msgid "Several"
+msgstr "여러 사용자"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1027
+#, fuzzy
+msgid "Share data"
+msgstr "데이터 공유"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:618
+#, fuzzy
+msgid "Share usage and diagnostic data"
+msgstr "사용 및 진단 데이터 공유"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1025
+#, fuzzy
+msgid "Share usage and diagnostic data?"
+msgstr "사용 및 진단 데이터를 공유할까요?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:610
+#, fuzzy
+msgid "Show GPU"
+msgstr "GPU 표시"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:591
+#, fuzzy
+msgid "Show alert notifications"
+msgstr "알림 표시"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:198
+#, fuzzy
+msgid "Show all processes"
+msgstr "모든 프로세스 표시"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:123
+#, fuzzy
+msgid "Show in Finder"
+msgstr "Finder에서 보기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:612
+#, fuzzy
+msgid "Show temperature"
+msgstr "온도 표시"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:831
+#, fuzzy
+msgid "Showing as: desktop widget."
+msgstr "표시 방식: 데스크톱 위젯"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:833
+#, fuzzy
+msgid "Showing as: floating sidebar."
+msgstr "표시 방식: 플로팅 사이드바"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:832
+#, fuzzy
+msgid "Showing as: menu bar readout."
+msgstr "표시 방식: 메뉴 막대 표시"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:463
+#, fuzzy
+msgid "Signed by Apple"
+msgstr "Apple 서명"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:463
+#, fuzzy
+msgid "Signed by developer team {0}"
+msgstr "개발자 팀 {0} 서명"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:406
+#, fuzzy
+msgid "Since {0}. {1} downloaded, {2} uploaded"
+msgstr "{0} 이후: 다운로드 {1}, 업로드 {2}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:403
+#, fuzzy
+msgid "Since {0}. {1} in use then, {2} of {3} now"
+msgstr "{0} 이후: 당시 사용량 {1}, 현재 {3} 중 {2}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:97
+#, fuzzy
+msgid "Size"
+msgstr "크기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:332
+#, fuzzy
+msgid "Sizes from {0}. Checking again..."
+msgstr "{0} 기준 크기. 다시 확인하는 중..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:423
+#, fuzzy
+msgid "Some folders couldn't be read"
+msgstr "일부 폴더를 읽지 못함"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:351
+#, fuzzy
+msgid "Some folders couldn't be read; their sizes count only what could be. Full Disk Access lets the app read them."
+msgstr "일부 폴더를 읽지 못했습니다. 크기에는 읽을 수 있었던 부분만 포함됩니다. 전체 디스크 접근 권한을 주면 이 폴더들도 읽을 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:36
+#, fuzzy
+msgid "Something isn't working"
+msgstr "제대로 작동하지 않음"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:450
+#, fuzzy
+msgid "Space freed"
+msgstr "확보된 공간"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:37
+#, fuzzy
+msgid "Speed or battery"
+msgstr "속도 또는 배터리"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:408
+#, fuzzy
+msgid "Speeds need two readings. +2 means two more addresses."
+msgstr "속도는 두 번 읽어야 계산할 수 있습니다. +2는 주소가 2개 더 있다는 뜻입니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:67 Sources/MonitorCore/Episode.swift:107
+#, fuzzy
+msgid "Spikes"
+msgstr "급증"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:466
+#, fuzzy
+msgid "Started by: {0}"
+msgstr "실행한 앱: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:340
+#, fuzzy
+msgid "Stopped after {0} items, so the sizes are a lower bound."
+msgid_plural "Stopped after {0} items, so the sizes are a lower bound."
+msgstr[0] "항목 {0}개에서 멈췄으므로 실제 크기는 이보다 클 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:327
+#, fuzzy
+msgid "Stopped when you left this screen."
+msgstr "이 화면을 나가서 멈췄습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:598
+#, fuzzy
+msgid "Storage above"
+msgstr "저장 공간 사용률이"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:599
+#, fuzzy
+msgid "Storage spike: a folder grows by"
+msgstr "저장 공간 급증: 폴더 증가량"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:641
+#, fuzzy
+msgid "Submit feedback"
+msgstr "의견 보내기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:227
+#, fuzzy
+msgid "Sudden growth alerts: {0} A drive fuller than {1}% also alerts. Change these in Settings."
+msgstr "급증 알림: {0} 드라이브 사용률이 {1}%를 넘어도 알립니다. 설정에서 바꿀 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/SupportWindow.swift:79
+#, fuzzy
+msgid "Tell us what's wrong. We reply by email."
+msgstr "어떤 문제가 있는지 알려 주세요. 이메일로 답변드립니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:695 Sources/ResourceMonitor/MainWindow.swift:526 Sources/ResourceMonitor/MainWindow.swift:708 Sources/ResourceMonitor/MetricsView.swift:150
+#, fuzzy
+msgid "Temperature"
+msgstr "온도"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:714
+#, fuzzy
+msgid "Thank you for the feedback, and for your continued trust and support! If you're feeling generous, a review on TrustRadius or Capterra helps other people find us."
+msgstr "의견 감사합니다. 변함없이 믿고 응원해 주셔서 고맙습니다! 괜찮으시다면 TrustRadius나 Capterra에 리뷰를 남겨 주세요. 다른 분들이 저희를 찾는 데 큰 도움이 됩니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:268
+#, fuzzy
+msgid "Thank you. {0}"
+msgstr "감사합니다. {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:18
+#, fuzzy
+msgid "That email address doesn't look right."
+msgstr "이메일 주소가 올바르지 않은 것 같습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:19
+#, fuzzy
+msgid "That email address doesn't look right. Fix it or leave it empty."
+msgstr "이메일 주소가 올바르지 않은 것 같습니다. 고치거나 비워 두세요."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:16
+#, fuzzy
+msgid "That message is too long. Please shorten it."
+msgstr "메시지가 너무 깁니다. 줄여 주세요."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:66
+#, fuzzy
+msgid "The CPU screen lists what is busy right now, so you can see which app is using the processor. Quitting or restarting it brings the CPU use down."
+msgstr "CPU 화면에는 지금 바쁜 항목이 표시되어 어떤 앱이 프로세서를 쓰는지 알 수 있습니다. 그 앱을 종료하거나 다시 시작하면 CPU 사용률이 내려갑니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:50
+#, fuzzy
+msgid "The Disks screen shows the biggest folders on this drive, so you can see what grew."
+msgstr "디스크 화면에는 이 드라이브에서 가장 큰 폴더가 표시되어 무엇이 커졌는지 알 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:63
+#, fuzzy
+msgid "The Memory screen lists every app by the memory it uses now, biggest first. Quitting or restarting the biggest ones frees memory."
+msgstr "메모리 화면에는 모든 앱이 현재 메모리 사용량이 많은 순서로 표시됩니다. 가장 많이 쓰는 앱을 종료하거나 다시 시작하면 메모리가 확보됩니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:640
+#, fuzzy
+msgid "The app is asked to quit. Unsaved work may be lost in:"
+msgstr "앱에 종료를 요청합니다. 저장하지 않은 작업이 사라질 수 있습니다:"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:207 Sources/ResourceMonitor/AppDelegate.swift:583
+#, fuzzy
+msgid "The app's data folder can't be written. Changes last until you quit."
+msgstr "앱 데이터 폴더에 쓸 수 없습니다. 변경 사항은 앱을 종료할 때까지만 유지됩니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:659
+#, fuzzy
+msgid "The full code is public under the GNU AGPL 3.0, so anyone can check what the app does."
+msgstr "전체 코드가 GNU AGPL 3.0으로 공개되어 있어 누구나 앱이 하는 일을 확인할 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:241
+#, fuzzy
+msgid "The last {0} reading"
+msgid_plural "The last {0} readings"
+msgstr[0] "최근 측정값 {0}개"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:642
+#, fuzzy
+msgid "The process and every process it started stop at once. All unsaved work may be lost in:"
+msgstr "이 프로세스와 여기서 시작된 모든 프로세스가 즉시 멈춥니다. 저장하지 않은 작업이 모두 사라질 수 있습니다:"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessKiller.swift:37
+#, fuzzy
+msgid "The process had already ended or restarted, so nothing was done."
+msgstr "프로세스가 이미 끝났거나 다시 시작되어서 아무것도 하지 않았습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:641
+#, fuzzy
+msgid "The process stops at once. All unsaved work may be lost in:"
+msgstr "프로세스가 즉시 멈춥니다. 저장하지 않은 작업이 모두 사라질 수 있습니다:"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:616
+#, fuzzy
+msgid "The warning lists the windows that may lose unsaved work. \"Don't show this again\" in it turns this off."
+msgstr "경고 창에는 저장하지 않은 작업이 사라질 수 있는 창이 나열됩니다. 경고 창의 '다시 표시 안 함'을 선택하면 이 기능이 꺼집니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:604
+#, fuzzy
+msgid "There are no network alerts."
+msgstr "네트워크 알림은 없습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:43
+#, fuzzy
+msgid "There are no network alerts. The Network screen shows who uses the network now. What macOS doesn't count per app, such as very short connections, is under \"Everything else\"."
+msgstr "네트워크 알림은 없습니다. 지금 누가 네트워크를 쓰는지는 네트워크 화면에서 볼 수 있습니다. 아주 짧은 연결처럼 macOS가 앱별로 집계하지 않는 부분은 '기타 전부'에 들어갑니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:602
+#, fuzzy
+msgid "These are parts of macOS. Ending them could make your Mac stop working, so the app doesn't do it."
+msgstr "macOS 구성 요소입니다. 끝내면 Mac이 멈출 수 있어서 이 앱에서는 끝내지 않습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:762
+#, fuzzy
+msgid "These show in the menu bar while the display mode is Menu bar readout. Changes take effect at once."
+msgstr "표시 모드가 메뉴 막대 표시일 때 메뉴 막대에 표시됩니다. 변경 사항은 바로 반영됩니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:756
+#, fuzzy
+msgid "This Mac doesn't report GPU use the app can read."
+msgstr "이 Mac은 앱이 읽을 수 있는 GPU 사용률을 제공하지 않습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:759
+#, fuzzy
+msgid "This Mac doesn't report a temperature the app can read."
+msgstr "이 Mac은 앱이 읽을 수 있는 온도를 제공하지 않습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:69
+#, fuzzy
+msgid "This alert is from an older version: the app no longer gives network alerts. The Network screen shows the current download and upload speed."
+msgstr "이전 버전에서 받은 알림입니다. 이제 앱은 네트워크 알림을 보내지 않습니다. 현재 다운로드 및 업로드 속도는 네트워크 화면에서 볼 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:656
+#, fuzzy
+msgid "This also ends the programs it started:"
+msgstr "여기서 시작된 다음 프로그램도 함께 끝납니다:"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:957
+#, fuzzy
+msgid "This copy can't update itself (it was built without the update signing key). Check for updates opens the releases page."
+msgstr "이 사본은 스스로 업데이트할 수 없습니다(업데이트 서명 키 없이 빌드됨). 업데이트 확인을 누르면 릴리스 페이지가 열립니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:903
+#, fuzzy
+msgid "This copy was built on your own Mac, so it wasn't security scanned. Release builds are."
+msgstr "이 사본은 사용자의 Mac에서 직접 빌드되어 보안 검사를 거치지 않았습니다. 정식 릴리스는 검사를 거칩니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:60
+#, fuzzy
+msgid "This drive is nearly full. The Disks screen lists its folders by size, biggest first, so you can find what to clean up or move."
+msgstr "이 드라이브가 거의 가득 찼습니다. 디스크 화면에서 폴더를 큰 순서대로 볼 수 있으니 정리하거나 옮길 항목을 찾아보세요."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:334
+#, fuzzy
+msgid "This folder can't be read. macOS asks for Full Disk Access to show some folders."
+msgstr "이 폴더를 읽을 수 없습니다. 일부 폴더를 보려면 macOS에서 전체 디스크 접근 권한이 필요합니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1026
+#, fuzzy
+msgid ""
+"This helps us fix crashes and see which features people use. It never sends file, folder or app names, anything you type, or any personal or financial information.\n"
+"\n"
+"The app is open source, so anyone can check the code: {0}\n"
+"\n"
+"You can change this later in the menu."
+msgstr ""
+"충돌 문제를 고치고 사람들이 어떤 기능을 쓰는지 파악하는 데 도움이 됩니다. 파일, 폴더, 앱 이름, 입력한 내용, 개인 정보나 금융 정보는 절대 보내지 않습니다.\n"
+"\n"
+"이 앱은 오픈 소스라서 누구나 코드를 확인할 수 있습니다: {0}\n"
+"\n"
+"나중에 메뉴에서 바꿀 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:601
+#, fuzzy
+msgid "This is Mecres Resource Monitor itself. To close it, choose Quit from its menu."
+msgstr "Mecres Resource Monitor 자신입니다. 닫으려면 메뉴에서 종료를 선택하세요."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:603
+#, fuzzy
+msgid "This process isn't running any more."
+msgstr "이 프로세스는 더 이상 실행 중이 아닙니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:66
+#, fuzzy
+msgid "This removes your email and ticket list from this device. Tickets already sent are not deleted."
+msgstr "이 기기에서 이메일과 문의 목록을 지웁니다. 이미 보낸 문의는 삭제되지 않습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:119
+#, fuzzy
+msgid "Tick a drive to monitor it: turned-off drives leave the screens, the readouts and the alerts. New drives start on."
+msgstr "드라이브를 체크하면 모니터링합니다. 끈 드라이브는 화면, 표시, 알림에서 빠집니다. 새 드라이브는 켜진 상태로 시작합니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:177
+#, fuzzy
+msgid "Ticket #{0}"
+msgstr "문의 #{0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:164
+#, fuzzy
+msgid "Time shown"
+msgstr "표시 기간"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:63
+#, fuzzy
+msgid "To answer, reply to our email."
+msgstr "답장하려면 저희가 보낸 이메일에 회신하세요."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:57
+#, fuzzy
+msgid "To see which folder grew and which app caused it, give Mecres Resource Monitor Full Disk Access (System Settings > Privacy & Security > Full Disk Access). The app never changes any setting on your Mac. Its source code is public at {0} and is scanned with Semgrep before every release."
+msgstr "어떤 폴더가 커졌는지, 어떤 앱 때문인지 보려면 Mecres Resource Monitor에 전체 디스크 접근 권한을 주세요(시스템 설정 > 개인정보 보호 및 보안 > 전체 디스크 접근 권한). 이 앱은 Mac의 설정을 절대 바꾸지 않습니다. 소스 코드는 {0}에 공개되어 있으며, 릴리스할 때마다 Semgrep으로 검사합니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:128
+#, fuzzy
+msgid "Top CPU"
+msgstr "CPU 상위"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:131
+#, fuzzy
+msgid "Top memory"
+msgstr "메모리 상위"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:141
+#, fuzzy
+msgid "Top memory by app"
+msgstr "앱별 메모리 상위"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:149
+#, fuzzy
+msgid "Top network"
+msgstr "네트워크 상위"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:58 Sources/MonitorCore/Alerts.swift:95
+#, fuzzy
+msgid "Total"
+msgstr "전체"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:270
+#, fuzzy
+msgid "Undo"
+msgstr "실행 취소"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:27
+#, fuzzy
+msgid "Unknown app"
+msgstr "알 수 없는 앱"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:261
+#, fuzzy
+msgid "Unread."
+msgstr "읽지 않음."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:302
+#, fuzzy
+msgid "Up {0} since {1}"
+msgstr "{1} 이후 업로드 {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:651
+#, fuzzy
+msgid "Updates"
+msgstr "업데이트"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:362
+#, fuzzy
+msgid "Updates every {0} s"
+msgstr "{0}초마다 업데이트"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:68 Sources/MonitorCore/Usage.swift:380
+#, fuzzy
+msgid "Used most"
+msgstr "가장 많이 사용함"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:137 Sources/ResourceMonitor/ProcessPane.swift:143
+#, fuzzy
+msgid "User"
+msgstr "사용자"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:70 Sources/MonitorCore/Usage.swift:392
+#, fuzzy
+msgid "Uses most"
+msgstr "가장 많이 사용 중"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:898
+#, fuzzy
+msgid "Version {0} (beta)"
+msgstr "버전 {0}(베타)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:898
+#, fuzzy
+msgid "Version {0} (stable)"
+msgstr "버전 {0}(정식)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:163
+#, fuzzy
+msgid "View"
+msgstr "보기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:660
+#, fuzzy
+msgid "View source code"
+msgstr "소스 코드 보기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:57 Sources/MonitorCore/Alerts.swift:95 Sources/MonitorCore/Episode.swift:108
+#, fuzzy
+msgid "Volume"
+msgstr "볼륨"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/SupportStore.swift:13
+#, fuzzy
+msgid "Waiting for you"
+msgstr "답변 대기 중"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:615
+#, fuzzy
+msgid "Warn before ending a process"
+msgstr "프로세스를 끝내기 전에 경고"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:108
+#, fuzzy
+msgid "We can't be reached right now. It's kept on this Mac and is sent by itself once the connection is back."
+msgstr "지금은 연결할 수 없습니다. 이 Mac에 보관했다가 연결이 돌아오면 자동으로 보냅니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:111
+#, fuzzy
+msgid "We couldn't confirm that this request reached us. Please check it and send it again."
+msgstr "이 요청이 저희에게 도착했는지 확인하지 못했습니다. 내용을 확인하고 다시 보내 주세요."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:60
+#, fuzzy
+msgid "We need your email because our replies go there. They also appear in My tickets."
+msgstr "답변을 이메일로 보내 드리므로 이메일이 필요합니다. 답변은 내 문의에도 표시됩니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:715
+#, fuzzy
+msgid "We're sorry it isn't working well for you. Details in the feedback window help us fix it."
+msgstr "불편을 드려 죄송합니다. 의견 창에 자세히 적어 주시면 문제를 고치는 데 도움이 됩니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:88
+#, fuzzy
+msgid "We're sorry it isn't working well. Tell us what's wrong."
+msgstr "불편을 드려 죄송합니다. 어떤 문제인지 알려 주세요."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:121
+#, fuzzy
+msgid "Web pages (Safari and other apps)"
+msgstr "웹 페이지(Safari 및 기타 앱)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:39
+#, fuzzy
+msgid "Welcome to Mecres Resource Monitor"
+msgstr "Mecres Resource Monitor에 오신 것을 환영합니다"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:420
+#, fuzzy
+msgid "What added to it"
+msgstr "늘어난 원인"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:137
+#, fuzzy
+msgid "What is your feedback about?"
+msgstr "어떤 의견인가요?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:419
+#, fuzzy
+msgid "What took the space"
+msgstr "공간을 차지한 항목"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:397
+#, fuzzy
+msgid "What you can do"
+msgstr "해결 방법"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:422
+#, fuzzy
+msgid "Who used it"
+msgstr "사용한 앱"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:551
+#, fuzzy
+msgid "Widget and sidebar show"
+msgstr "위젯과 사이드바에 표시"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:570
+#, fuzzy
+msgid "Width"
+msgstr "너비"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:63 Sources/MonitorCore/Episode.swift:103 Sources/MonitorCore/Episode.swift:139
+#, fuzzy
+msgid "Written by"
+msgstr "쓴 앱"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Spike.swift:67
+#, fuzzy
+msgid "Written by {0}."
+msgstr "{0}에서 썼습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:200
+#, fuzzy
+msgid "You"
+msgstr "나"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1000
+#, fuzzy
+msgid "You can drag the widget again."
+msgstr "이제 위젯을 다시 끌 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:76
+#, fuzzy
+msgid "You can send another request in {0} min."
+msgstr "{0}분 뒤에 다시 요청을 보낼 수 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:64
+#, fuzzy
+msgid "You have no support tickets yet."
+msgstr "아직 고객 지원 문의가 없습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/SupportWindow.swift:96 Sources/ResourceMonitor/SupportWindow.swift:102
+#, fuzzy
+msgid "Your email"
+msgstr "이메일"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:151
+#, fuzzy
+msgid "Your email (optional, only if you'd like a reply)"
+msgstr "이메일(선택 사항, 답변을 원하실 때만)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:156
+#, fuzzy
+msgid "Your email, optional"
+msgstr "이메일(선택 사항)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:149
+#, fuzzy
+msgid "Your feedback"
+msgstr "의견"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:157
+#, fuzzy
+msgid "Your folders"
+msgstr "내 폴더"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/GraphView.swift:173
+#, fuzzy
+msgid "Your limit"
+msgstr "한도"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/SupportWindow.swift:94
+#, fuzzy
+msgid "Your message"
+msgstr "메시지"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:640
+#, fuzzy
+msgid "Your requests and our replies."
+msgstr "내 요청과 저희 답변입니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:112
+#, fuzzy
+msgid "Your support request couldn't be sent"
+msgstr "고객 지원 요청을 보내지 못함"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:114
+#, fuzzy
+msgid "Your support request was sent"
+msgstr "고객 지원 요청을 보냄"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:113
+#, fuzzy
+msgid "Your text is kept. Open Contact support to send it again."
+msgstr "작성한 내용은 보관되어 있습니다. 고객 지원 문의를 열어 다시 보내세요."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:108
+#, fuzzy
+msgid "alert above {0}%"
+msgstr "{0}% 초과 시 알림"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:113
+#, fuzzy
+msgid "alert above {0}% for 1 minute"
+msgstr "1분 동안 {0}% 초과 시 알림"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:114
+#, fuzzy
+msgid "all processor cores together"
+msgstr "모든 프로세서 코어 합계"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:637 Sources/MonitorCore/ProcessTree.swift:655
+#, fuzzy
+msgid "and {0} more"
+msgid_plural "and {0} more"
+msgstr[0] "외 {0}개"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:218
+#, fuzzy
+msgctxt "delete data"
+msgid "Clear"
+msgstr "지우기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:41
+#, fuzzy
+msgctxt "feedback category"
+msgid "Other"
+msgstr "기타"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:142
+#, fuzzy
+msgid "free of {0}"
+msgstr "{0} 중 여유"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:52 Sources/ResourceMonitor/AppDelegate.swift:687 Sources/ResourceMonitor/DisksPane.swift:88 Sources/ResourceMonitor/WelcomeWindow.swift:197
+#, fuzzy
+msgctxt "free space"
+msgid "Free"
+msgstr "여유"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:121
+#, fuzzy
+msgid "graphics processor busy"
+msgstr "그래픽 프로세서 사용 중"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:193
+#, fuzzy
+msgctxt "key"
+msgid "Delete"
+msgstr "Delete"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:193
+#, fuzzy
+msgctxt "key"
+msgid "Shift-Delete"
+msgstr "Shift-Delete"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:612
+#, fuzzy
+msgid "macOS couldn't end this process (error {0})."
+msgstr "macOS에서 이 프로세스를 끝내지 못했습니다(오류 {0})."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:26
+#, fuzzy
+msgid "macOS needed more memory than was free"
+msgstr "macOS에 사용 가능한 메모리보다 많은 메모리가 필요했습니다"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Episode.swift:157
+#, fuzzy
+msgid "macOS needed more memory than was free."
+msgstr "macOS에 사용 가능한 메모리보다 많은 메모리가 필요했습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Episode.swift:11
+#, fuzzy
+msgid "macOS swap files"
+msgstr "macOS 스왑 파일"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:677 Sources/ResourceMonitor/WelcomeWindow.swift:198
+#, fuzzy
+msgctxt "memory"
+msgid "Free"
+msgstr "사용 가능"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:110
+#, fuzzy
+msgctxt "memory"
+msgid "free"
+msgstr "사용 가능"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:571
+#, fuzzy
+msgctxt "monitor"
+msgid "Display"
+msgstr "디스플레이"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:85
+#, fuzzy
+msgctxt "monitor this drive"
+msgid "Monitor"
+msgstr "모니터링"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:130
+#, fuzzy
+msgctxt "network"
+msgid "down"
+msgstr "다운로드"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:138
+#, fuzzy
+msgctxt "network speed"
+msgid "Down"
+msgstr "다운로드"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:139
+#, fuzzy
+msgctxt "network speed"
+msgid "Up"
+msgstr "업로드"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:21 Sources/ResourceMonitor/TicketsWindow.swift:153
+#, fuzzy
+msgctxt "open a ticket"
+msgid "Open"
+msgstr "열기"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:98
+#, fuzzy
+msgctxt "part of the total"
+msgid "Share"
+msgstr "비율"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:443
+#, fuzzy
+msgid "peak {0}"
+msgstr "최고 {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:53
+#, fuzzy
+msgctxt "right now"
+msgid "Now"
+msgstr "현재"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:568
+#, fuzzy
+msgctxt "screen edge"
+msgid "Edge"
+msgstr "가장자리"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:569
+#, fuzzy
+msgctxt "screen edge"
+msgid "Left"
+msgstr "왼쪽"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:569
+#, fuzzy
+msgctxt "screen edge"
+msgid "Right"
+msgstr "오른쪽"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:180
+#, fuzzy
+msgctxt "sidebar heading"
+msgid "Monitor"
+msgstr "모니터"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:94
+#, fuzzy
+msgid "started by macOS or a program that has closed"
+msgstr "macOS 또는 종료된 프로그램이 시작함"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:92
+#, fuzzy
+msgid "started by {0}"
+msgstr "{0}에서 시작함"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:93
+#, fuzzy
+msgid "started by {0}, now closed"
+msgstr "{0}에서 시작함(지금은 종료됨)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/SupportStore.swift:12
+#, fuzzy
+msgctxt "ticket status"
+msgid "Open"
+msgstr "진행 중"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:87
+#, fuzzy
+msgctxt "used space"
+msgid "Used"
+msgstr "사용됨"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:416
+#, fuzzy
+msgid "{0} (app or package)"
+msgstr "{0}(앱 또는 패키지)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1038
+#, fuzzy
+msgid "{0} (development build)"
+msgstr "{0}(개발 빌드)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Snapshot.swift:97
+#, fuzzy
+msgid "{0} B"
+msgstr "{0} B"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:380 Sources/MonitorCore/Snapshot.swift:94 Sources/ResourceMonitor/WelcomeWindow.swift:199 Sources/ResourceMonitor/WelcomeWindow.swift:199
+#, fuzzy
+msgid "{0} GB"
+msgstr "{0} GB"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Snapshot.swift:96
+#, fuzzy
+msgid "{0} KB"
+msgstr "{0} KB"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:379 Sources/MonitorCore/Snapshot.swift:95
+#, fuzzy
+msgid "{0} MB"
+msgstr "{0} MB"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Snapshot.swift:102
+#, fuzzy
+msgid "{0} Mbps"
+msgstr "{0} Mbps"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Snapshot.swift:93
+#, fuzzy
+msgid "{0} TB"
+msgstr "{0} TB"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:520
+#, fuzzy
+msgid "{0} free"
+msgstr "{0} 여유"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:409 Sources/ResourceMonitor/MetricsView.swift:183
+#, fuzzy
+msgid "{0} free of {1}"
+msgstr "{1} 중 {0} 여유"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:492
+#, fuzzy
+msgid "{0} grew"
+msgstr "{0} 증가"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:21
+#, fuzzy
+msgid "{0} grew by {1} in {2}"
+msgstr "{0}이(가) {2} 동안 {1} 늘어남"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:29
+#, fuzzy
+msgid "{0} in a row"
+msgstr "{0}회 연속"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:337
+#, fuzzy
+msgid "{0} in {1} items."
+msgid_plural "{0} in {1} items."
+msgstr[0] "항목 {1}개에서 {0}."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:500
+#, fuzzy
+msgid "{0} is nearly full"
+msgstr "{0} 공간이 거의 가득 참"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:600
+#, fuzzy
+msgid "{0} is part of macOS. Ending it would log you out or stop your Mac, so the app doesn't do it."
+msgstr "{0}은(는) macOS 구성 요소입니다. 끝내면 로그아웃되거나 Mac이 멈추므로 이 앱에서는 끝내지 않습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:18
+#, fuzzy
+msgid "{0} is {1} full"
+msgstr "{0} 사용률 {1}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Snapshot.swift:120
+#, fuzzy
+msgid "{0} minute"
+msgid_plural "{0} minutes"
+msgstr[0] "{0}분"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:405
+#, fuzzy
+msgid "{0} moved over the network"
+msgstr "네트워크로 {0} 주고받음"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:521
+#, fuzzy
+msgid "{0} of memory was free"
+msgstr "사용 가능한 메모리는 {0}였습니다"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:110
+#, fuzzy
+msgid "{0} of {1} in use"
+msgstr "{1} 중 {0} 사용 중"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:140
+#, fuzzy
+msgid "{0} of {1} in use ({2})"
+msgstr "{1} 중 {0} 사용 중({2})"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Episode.swift:145 Sources/MonitorCore/ProcessTree.swift:654
+#, fuzzy
+msgid "{0} process"
+msgid_plural "{0} processes"
+msgstr[0] "프로세스 {0}개"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:118
+#, fuzzy
+msgid "{0} request is waiting to be sent."
+msgid_plural "{0} requests are waiting to be sent."
+msgstr[0] "요청 {0}개가 전송을 기다리고 있습니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Snapshot.swift:119 Sources/ResourceMonitor/MainWindow.swift:587
+#, fuzzy
+msgid "{0} second"
+msgid_plural "{0} seconds"
+msgstr[0] "{0}초"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:399
+#, fuzzy
+msgid "{0} since {1}. {2} free then, {3} now"
+msgstr "{0}, {1} 이후: 당시 여유 {2}, 현재 {3}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:136
+#, fuzzy
+msgid "{0} system processes aren't shown: macOS needs admin rights for them."
+msgid_plural "{0} system processes aren't shown: macOS needs admin rights for them."
+msgstr[0] "시스템 프로세스 {0}개는 표시되지 않습니다. macOS에서 관리자 권한이 필요합니다."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:130
+#, fuzzy
+msgid "{0} up"
+msgstr "{0} 업로드"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:686 Sources/ResourceMonitor/MetricsView.swift:168 Sources/ResourceMonitor/WelcomeWindow.swift:199 Sources/ResourceMonitor/WelcomeWindow.swift:199
+#, fuzzy
+msgid "{0} used"
+msgstr "{0} 사용"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:205
+#, fuzzy
+msgid "{0} {1} full"
+msgstr "{0} {1} 사용"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:24
+#, fuzzy
+msgid "{0}, grew by {1}"
+msgstr "{0}, {1} 증가"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Starters.swift:224
+#, fuzzy
+msgid "{0}, now closed"
+msgstr "{0}(지금은 종료됨)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Starters.swift:223
+#, fuzzy
+msgid "{0}, through a program that has closed"
+msgstr "{0}, 종료된 프로그램을 통해"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:31
+#, fuzzy
+msgid "{0}, wrote {1} in this time"
+msgstr "{0}, 이 기간에 {1} 씀"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:30
+#, fuzzy
+msgid "{0}, {1} free"
+msgstr "{0}, {1} 여유"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MacStyle.swift:43
+#, fuzzy
+msgid "{0}, {1} unread"
+msgstr "{0}, 읽지 않음 {1}개"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:82 Sources/ResourceMonitor/WelcomeWindow.swift:83
+#, fuzzy
+msgid "{0}. {1}"
+msgstr "{0}. {1}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/GraphView.swift:100
+#, fuzzy
+msgid "{0}. {1}. {2}: {3}"
+msgstr "{0}. {1}. {2}: {3}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:393
+#, fuzzy
+msgid "{0}:"
+msgstr "{0}:"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:323
+#, fuzzy
+msgid "{0}: folders by size"
+msgstr "{0}: 크기순 폴더"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:376
+#, fuzzy
+msgid "{0}: {1}."
+msgstr "{0}: {1}."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:681
+#, fuzzy
+msgid "↑ Up"
+msgstr "↑ 업로드"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:680
+#, fuzzy
+msgid "↓ Down"
+msgstr "↓ 다운로드"

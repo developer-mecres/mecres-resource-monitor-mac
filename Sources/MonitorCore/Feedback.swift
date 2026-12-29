@@ -15,8 +15,8 @@ public enum FeedbackProblem: Error, Equatable, Sendable {
 
     public var text: String {
         switch self {
-        case .empty: return "Please write a few words first."
-        case .badEmail: return "That email address doesn't look right. Fix it or leave it empty."
+        case .empty: return L("Please write a few words first.")
+        case .badEmail: return L("That email address doesn't look right. Fix it or leave it empty.")
         }
     }
 }
@@ -29,6 +29,18 @@ public enum FeedbackCategory: String, CaseIterable, Sendable {
     case design = "Design or ease of use"
     case general = "General comment"
     case other = "Other"
+
+    /// What the form shows, in the user's language (rawValue is what is sent).
+    public var label: String {
+        switch self {
+        case .notWorking: return L("Something isn't working")
+        case .speed: return L("Speed or battery")
+        case .feature: return L("Feature request")
+        case .design: return L("Design or ease of use")
+        case .general: return L("General comment")
+        case .other: return LC("feedback category\u{4}Other")
+        }
+    }
 }
 
 public struct Feedback: Equatable, Sendable {

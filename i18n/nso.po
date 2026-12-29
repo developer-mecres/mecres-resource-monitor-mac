@@ -1,0 +1,2836 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Mecres Resource Monitor\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: nso\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Language-Name: Northern Sotho\n"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:597
+#, fuzzy
+msgid "% for 1 minute"
+msgstr "% motsotso o 1"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:598
+#, fuzzy
+msgid "% full"
+msgstr "% e tletše"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:48
+#, fuzzy
+msgid "24 hours"
+msgstr "Diiri tše 24"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:49
+#, fuzzy
+msgid "7 days"
+msgstr "Matšatši a 7"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:20
+#, fuzzy
+msgid "A panel along a screen edge"
+msgstr "Phanele ya ka thoko ga sekirini"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:516
+#, fuzzy
+msgid "A panel along the left or right edge. It floats over windows; macOS can't reserve the space."
+msgstr "Phanele ya ka thoko ka go le letshadi goba ka go le letona. E phaphamala godimo ga mafesetere; macOS e ka se e beele sekgoba."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:415
+#, fuzzy
+msgid "A row with a number in brackets opens to show its processes."
+msgstr "Mothalo wo o nago le nomoro ka gare ga masakana o a bulega go bontšha ditshepedišo tša wona."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:412
+#, fuzzy
+msgid "A row with a number in brackets opens to show its processes. {0} processes belong to macOS or other users; macOS shows their memory only to admin rights, so they have no number."
+msgid_plural "A row with a number in brackets opens to show its processes. {0} processes belong to macOS or other users; macOS shows their memory only to admin rights, so they have no number."
+msgstr[0] "Mothalo wo o nago le nomoro ka gare ga masakana o a bulega go bontšha ditshepedišo tša wona. Tshepedišo e {0} ke ya macOS goba ya badiriši ba bangwe; macOS e bontšha memori ya yona feela go bao ba nago le ditokelo tša molaodi, ka gona ga e na nomoro."
+msgstr[1] "Mothalo wo o nago le nomoro ka gare ga masakana o a bulega go bontšha ditshepedišo tša wona. Ditshepedišo tše {0} ke tša macOS goba tša badiriši ba bangwe; macOS e bontšha memori ya tšona feela go bao ba nago le ditokelo tša molaodi, ka gona ga di na nomoro."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:17
+#, fuzzy
+msgid "A small panel on your desktop with CPU, memory and disk. Drag it anywhere. It can stay on top of other windows, be see-through, and let clicks pass through to what's under it."
+msgstr "Phanele ye nnyane go desktop ya gago yeo e nago le CPU, memori le disiki. E gogele kae le kae. E ka dula godimo ga mafesetere a mangwe, ya bonagala ka gare, gomme ya dumelela go kgotla go feta go ya go seo se lego ka fase ga yona."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:514
+#, fuzzy
+msgid "A small panel you can drag anywhere."
+msgstr "Phanele ye nnyane yeo o ka e gogelago kae le kae."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:16
+#, fuzzy
+msgid "A small panel you drag anywhere"
+msgstr "Phanele ye nnyane yeo o e gogelago kae le kae"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:21
+#, fuzzy
+msgid "A tall panel along the left or right edge of a screen. It floats above windows. macOS has no way to reserve screen space, so a maximized window can go under it."
+msgstr "Phanele ye telele ka thoko ka go le letshadi goba ka go le letona ga sekirini. E phaphamala godimo ga mafesetere. macOS ga e na tsela ya go beela sekgoba sekirining, ka gona lefesetere le le godišitšwego le ka tsena ka fase ga yona."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1078 Sources/ResourceMonitor/MainWindow.swift:56
+#, fuzzy
+msgid "About"
+msgstr "Mabapi le"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:47
+#, fuzzy
+msgid "Activity"
+msgstr "Mošomo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:155
+#, fuzzy
+msgid "Adding up..."
+msgstr "E a kopanya..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:344
+#, fuzzy
+msgid "Adding up... {0} in {1} items so far, now {2}."
+msgid_plural "Adding up... {0} in {1} items so far, now {2}."
+msgstr[0] "E a kopanya... {0} go selo se {1} go fihla bjale, bjale {2}."
+msgstr[1] "E a kopanya... {0} go dilo tše {1} go fihla bjale, bjale {2}."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:347
+#, fuzzy
+msgid "Adding up... {0} in {1} items so far."
+msgid_plural "Adding up... {0} in {1} items so far."
+msgstr[0] "E a kopanya... {0} go selo se {1} go fihla bjale."
+msgstr[1] "E a kopanya... {0} go dilo tše {1} go fihla bjale."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:136
+#, fuzzy
+msgid "Address"
+msgstr "Aterese"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:755
+#, fuzzy
+msgid "Adds a GPU screen and a GPU graph on Overview, and GPU to the widget and sidebar. Off by default."
+msgstr "E tsenya sekirini sa GPU le kerafo ya GPU go Kakaretšo, le GPU go wijete le bareng ya ka thoko. E timilwe go thoma."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:758
+#, fuzzy
+msgid "Adds a temperature graph on Overview, and temperature to the widget, the sidebar and the menu bar. Off by default."
+msgstr "E tsenya kerafo ya themphereitšha go Kakaretšo, le themphereitšha go wijete, bareng ya ka thoko le bareng ya menyu. E timilwe go thoma."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:186 Sources/ResourceMonitor/MainWindow.swift:593 Sources/ResourceMonitor/MetricsView.swift:195
+#, fuzzy
+msgid "Alerts"
+msgstr "Ditemošo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:744
+#, fuzzy
+msgid "Alerts paused"
+msgstr "Ditemošo di emišitšwe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:124
+#, fuzzy
+msgid "All apps together"
+msgstr "Di-app ka moka mmogo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:333
+#, fuzzy
+msgid "All drives"
+msgstr "Di-draefe ka moka"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:138
+#, fuzzy
+msgid "All processor cores together"
+msgstr "Dikhore ka moka tša porosesa mmogo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:219
+#, fuzzy
+msgid "All within your limits"
+msgstr "Tšohle di ka gare ga mellwane ya gago"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:65 Sources/MonitorCore/Episode.swift:147
+#, fuzzy
+msgid "Also writing"
+msgstr "Le tšona di a ngwala"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:557
+#, fuzzy
+msgid "Always on top"
+msgstr "Ka mehla godimo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:468
+#, fuzzy
+msgid "And {0} more. Click to see details."
+msgid_plural "And {0} more. Click to see details."
+msgstr[0] "Le e tee ye nngwe ya {0}. Kgotla go bona dintlha."
+msgstr[1] "Le tše dingwe tše {0}. Kgotla go bona dintlha."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MacStyle.swift:306 Sources/ResourceMonitor/MainWindow.swift:630
+#, fuzzy
+msgid "Angry"
+msgstr "Ke befetšwe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:193
+#, fuzzy
+msgid "Asks the app to quit"
+msgstr "E kgopela app gore e tswalelwe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:413
+#, fuzzy
+msgid "At {0}"
+msgstr "Ka {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:120 Sources/ResourceMonitor/TicketsWindow.swift:184
+#, fuzzy
+msgid "Back"
+msgstr "Morago"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:198
+#, fuzzy
+msgid "Backup"
+msgstr "Bekapo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:61 Sources/MonitorCore/Episode.swift:93 Sources/MonitorCore/Episode.swift:95
+#, fuzzy
+msgid "Because of"
+msgstr "Ka lebaka la"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:154
+#, fuzzy
+msgid "Biggest apps"
+msgstr "Di-app tše kgolo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:23 Sources/ResourceMonitor/AppDelegate.swift:674 Sources/ResourceMonitor/MainWindow.swift:49 Sources/ResourceMonitor/MainWindow.swift:525
+#, fuzzy
+msgid "CPU"
+msgstr "CPU"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:597
+#, fuzzy
+msgid "CPU above"
+msgstr "CPU e feta"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:503
+#, fuzzy
+msgid "CPU above {0}%"
+msgstr "CPU e feta {0}%"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:17
+#, fuzzy
+msgid "CPU above {0}% for 1 minute"
+msgstr "CPU e feta {0}% motsotso o 1"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:507
+#, fuzzy
+msgid "CPU jumped by 50 points"
+msgstr "CPU e tlotše ka dintlha tše 50"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:20
+#, fuzzy
+msgid "CPU jumped by 50 points and stayed up"
+msgstr "CPU e tlotše ka dintlha tše 50 gomme ya dula e le godimo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:413
+#, fuzzy
+msgid "CPU peaked at {0}"
+msgstr "CPU e fihlile ntlhoreng ya {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:603
+#, fuzzy
+msgid "CPU spike (jumps 50 points and stays up)"
+msgstr "Tlolo ya CPU (e tlola ka dintlha tše 50 gomme e dula e le godimo)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:656 Sources/ResourceMonitor/MetricsView.swift:201 Sources/ResourceMonitor/WelcomeWindow.swift:184
+#, fuzzy
+msgid "CPU {0}"
+msgstr "CPU {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:743
+#, fuzzy
+msgid "CPU {0}  Memory {1}"
+msgstr "CPU {0}  Memori {1}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:150
+#, fuzzy
+msgid "CPU, average of its sensors"
+msgstr "CPU, palogare ya disensara tša yona"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:20 Sources/ResourceMonitor/ProcessKiller.swift:28 Sources/ResourceMonitor/SupportWindow.swift:20 Sources/ResourceMonitor/TicketsWindow.swift:217
+#, fuzzy
+msgid "Cancel"
+msgstr "Khansela"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:60 Sources/MonitorCore/Episode.swift:91 Sources/MonitorCore/Episode.swift:105
+#, fuzzy
+msgid "Cause"
+msgstr "Sebaki"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:522
+#, fuzzy
+msgid "Cause not found"
+msgstr "Sebaki ga se a hwetšwa"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:585
+#, fuzzy
+msgid "Change it in System Settings > General > Language & Region > Applications"
+msgstr "E fetoše go System Settings > General > Language & Region > Applications"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:840
+#, fuzzy
+msgid "Change it under Display."
+msgstr "E fetoše ka fase ga Pontšho."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:761
+#, fuzzy
+msgid "Changes show in the menu bar at once."
+msgstr "Diphetogo di bonagala bareng ya menyu ka pela."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:654
+#, fuzzy
+msgid "Check for updates"
+msgstr "Lekola dimpshafatšo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:608
+#, fuzzy
+msgid "Choose drives on the Disks screen"
+msgstr "Kgetha di-draefe sekirining sa Disiki"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:607
+#, fuzzy
+msgid "Choose which drives to monitor on the Disks screen: tick or untick each drive there. Turned-off drives leave the screens, the readouts and the alerts. New drives start on."
+msgstr "Kgetha di-draefe tšeo o tla di lekodišišago sekirining sa Disiki: swaya goba o tloše leswao go draefe ye nngwe le ye nngwe moo. Di-draefe tše di timilwego di tloga dikirining, dinomorong le ditemošong. Di-draefe tše mpsha di thoma di butšwe."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:65
+#, fuzzy
+msgid "Clear my support data"
+msgstr "Phumola data ya ka ya thekgo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:38 Sources/ResourceMonitor/DisksPane.swift:317
+#, fuzzy
+msgid "Click a drive to see its folders by size."
+msgstr "Kgotla draefe go bona difoldara tša yona ka bogolo."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:469
+#, fuzzy
+msgid "Click to see details."
+msgstr "Kgotla go bona dintlha."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:558
+#, fuzzy
+msgid "Click-through (Control-Option-Command-M turns it off)"
+msgstr "Go kgotla go feta (Control-Option-Command-M e a go tima)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:998
+#, fuzzy
+msgid "Click-through is off"
+msgstr "Go kgotla go feta go timilwe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:998
+#, fuzzy
+msgid "Click-through is on"
+msgstr "Go kgotla go feta go butšwe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:999
+#, fuzzy
+msgid "Clicks go to the window under the widget. Press Control-Option-Command-M to turn it off."
+msgstr "Go kgotla go ya lefesetereng le le lego ka fase ga wijete. Kgotla Control-Option-Command-M go go tima."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:267 Sources/ResourceMonitor/SupportWindow.swift:242 Sources/ResourceMonitor/TicketsWindow.swift:20
+#, fuzzy
+msgid "Close"
+msgstr "Tswalela"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:28
+#, fuzzy
+msgid "Closing this window without sending sends just your rating."
+msgstr "Go tswalela lefesetere le o sa romela go romela fela tekanyetšo ya gago."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:638 Sources/ResourceMonitor/SupportWindow.swift:60 Sources/ResourceMonitor/SupportWindow.swift:76
+#, fuzzy
+msgid "Contact support"
+msgstr "Ikgokaganye le thekgo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:88
+#, fuzzy
+msgid "Conversation"
+msgstr "Poledišano"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:274
+#, fuzzy
+msgid "Copy"
+msgstr "Kopiša"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:68
+#, fuzzy
+msgid "Couldn't load this ticket. Try again later."
+msgstr "Ga se ya kgona go laiša thekethe ye. Leka gape ka morago."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:33
+#, fuzzy
+msgid "Couldn't name the folder"
+msgstr "Ga se ya kgona go bolela foldara"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:62 Sources/ResourceMonitor/FeedbackWindow.swift:270
+#, fuzzy
+msgid "Couldn't send it. Check your internet connection and try again."
+msgstr "Ga se ya kgona go e romela. Lekola kgokagano ya gago ya inthanete gomme o leke gape."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:273
+#, fuzzy
+msgid "Cut"
+msgstr "Ripa"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:39
+#, fuzzy
+msgid "Design or ease of use"
+msgstr "Tlhamo goba bonolo bja tšhomišo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:514 Sources/ResourceMonitor/MainWindow.swift:556 Sources/ResourceMonitor/WelcomeWindow.swift:16
+#, fuzzy
+msgid "Desktop widget"
+msgstr "Wijete ya desktop"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:21 Sources/ResourceMonitor/MainWindow.swift:525 Sources/ResourceMonitor/MetricsView.swift:142
+#, fuzzy
+msgid "Disk"
+msgstr "Disiki"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:661
+#, fuzzy
+msgid "Disk {0}"
+msgstr "Disiki {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:683 Sources/ResourceMonitor/MainWindow.swift:52 Sources/ResourceMonitor/WelcomeWindow.swift:198
+#, fuzzy
+msgid "Disks"
+msgstr "Disiki"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:53 Sources/ResourceMonitor/MainWindow.swift:242
+#, fuzzy
+msgid "Display modes"
+msgstr "Mekgwa ya pontšho"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:774
+#, fuzzy
+msgid "Display {0}"
+msgstr "Sekirini {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:184
+#, fuzzy
+msgid "Documents"
+msgstr "Ditokumente"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1028
+#, fuzzy
+msgid "Don't share"
+msgstr "O se abelane"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessKiller.swift:30
+#, fuzzy
+msgid "Don't show this again"
+msgstr "O se bontšhe se gape"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:353
+#, fuzzy
+msgid "Double-click a folder to open it."
+msgstr "Kgotla foldara gabedi go e bula."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:302
+#, fuzzy
+msgid "Down {0} since {1}"
+msgstr "E theogile ka {0} go tloga ka {1}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:183
+#, fuzzy
+msgid "Downloads"
+msgstr "Tše di taoneloutilwego"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:159
+#, fuzzy
+msgid "Downloads and Documents need Full Disk Access."
+msgstr "Tše di taoneloutilwego le Ditokumente di nyaka Full Disk Access."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:169 Sources/ResourceMonitor/DisksPane.swift:86
+#, fuzzy
+msgid "Drive"
+msgstr "Draefe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:94 Sources/ResourceMonitor/DisksPane.swift:118 Sources/ResourceMonitor/MetricsView.swift:180
+#, fuzzy
+msgid "Drives"
+msgstr "Di-draefe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:606
+#, fuzzy
+msgid "Drives to monitor"
+msgstr "Di-draefe tše di lekodišišwago"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:269 Sources/ResourceMonitor/WelcomeWindow.swift:163
+#, fuzzy
+msgid "Edit"
+msgstr "Lokiša"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:481
+#, fuzzy
+msgid "End task"
+msgstr "Fetša mošomo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:646
+#, fuzzy
+msgid "End these {0} tasks?"
+msgid_plural "End these {0} tasks?"
+msgstr[0] "Fetša mošomo wo o {0}?"
+msgstr[1] "Fetša mešomo ye e {0}?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:646
+#, fuzzy
+msgid "End this task?"
+msgstr "Fetša mošomo wo?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:170
+#, fuzzy
+msgid "Every app by memory, biggest first"
+msgstr "App ye nngwe le ye nngwe ka memori, ye kgolo kudu pele"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:171
+#, fuzzy
+msgid "Every process by CPU, busiest first"
+msgstr "Tshepedišo ye nngwe le ye nngwe ka CPU, ye e swaregilego kudu pele"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:421
+#, fuzzy
+msgid "Every process. 100% is the whole Mac, all cores together."
+msgstr "Tshepedišo ye nngwe le ye nngwe. 100% ke Mac ka moka, dikhore ka moka mmogo."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:122
+#, fuzzy
+msgid "Everything else"
+msgstr "Tše dingwe ka moka"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1080
+#, fuzzy
+msgid "Exit"
+msgstr "Tšwa"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:38
+#, fuzzy
+msgid "Feature request"
+msgstr "Kgopelo ya karolo ye mpsha"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:163
+#, fuzzy
+msgid "File"
+msgstr "Faele"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/DiskUsage.swift:76
+#, fuzzy
+msgid "Files in this folder"
+msgstr "Difaele foldareng ye"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:516 Sources/ResourceMonitor/MainWindow.swift:567 Sources/ResourceMonitor/WelcomeWindow.swift:20
+#, fuzzy
+msgid "Floating sidebar"
+msgstr "Bara ya ka thoko ye e phaphamalago"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:62 Sources/MonitorCore/Episode.swift:98 Sources/ResourceMonitor/DisksPane.swift:96
+#, fuzzy
+msgid "Folder"
+msgstr "Foldara"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:107
+#, fuzzy
+msgid "Folders by size"
+msgstr "Difoldara ka bogolo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:55 Sources/MonitorCore/Alerts.swift:83 Sources/ResourceMonitor/MetricsView.swift:139
+#, fuzzy
+msgid "Free RAM"
+msgstr "RAM ye e lokologilego"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:493
+#, fuzzy
+msgid "Free RAM fell"
+msgstr "RAM ye e lokologilego e theogile"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:19
+#, fuzzy
+msgid "Free RAM fell by {0} in 1 minute"
+msgstr "RAM ye e lokologilego e theogile ka {0} ka motsotso o 1"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:59 Sources/MonitorCore/Alerts.swift:104
+#, fuzzy
+msgid "Free RAM now"
+msgstr "RAM ye e lokologilego bjale"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:397
+#, fuzzy
+msgid "Free space grew by {0}"
+msgstr "Sekgoba se se lokologilego se godile ka {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:398
+#, fuzzy
+msgid "Free space hardly changed"
+msgstr "Sekgoba se se lokologilego ga se a fetoga kudu"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:397
+#, fuzzy
+msgid "Free space shrank by {0}"
+msgstr "Sekgoba se se lokologilego se fokotšegile ka {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:32
+#, fuzzy
+msgid "From how much each app wrote during this time. Naming the exact app needs Endpoint Security permission"
+msgstr "Go ya ka gore app ye nngwe le ye nngwe e ngwadile go le kae nakong ye. Go bolela app ka nnete go nyaka tumelelo ya Endpoint Security"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:54
+#, fuzzy
+msgid "Full Disk Access is on, so new alerts can name the folder. Naming the exact app that wrote the files needs Apple's Endpoint Security permission, which the app doesn't have yet, so it names the app that most likely did it. The Disks screen shows the biggest folders now."
+msgstr "Full Disk Access e butšwe, ka gona ditemošo tše mpsha di ka bolela foldara. Go bolela app ka nnete yeo e ngwadilego difaele go nyaka tumelelo ya Endpoint Security ya Apple, yeo app e sego ya ba le yona, ka gona e bolela app yeo go ka bago gore ke yona. Sekirini sa Disiki se bontšha difoldara tše kgolo bjale."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:600
+#, fuzzy
+msgid "GB within"
+msgstr "GB ka gare ga"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:692 Sources/ResourceMonitor/MainWindow.swift:50 Sources/ResourceMonitor/MainWindow.swift:526 Sources/ResourceMonitor/MetricsView.swift:147
+#, fuzzy
+msgid "GPU"
+msgstr "GPU"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:123
+#, fuzzy
+msgid "GPU use"
+msgstr "Tšhomišo ya GPU"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:664
+#, fuzzy
+msgid "GPU {0}"
+msgstr "GPU {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:582
+#, fuzzy
+msgid "General"
+msgstr "Kakaretšo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:40
+#, fuzzy
+msgid "General comment"
+msgstr "Maikutlo a kakaretšo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:653
+#, fuzzy
+msgid "Get beta versions"
+msgstr "Hwetša dikgatišo tša beta"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:637
+#, fuzzy
+msgid "Get help"
+msgstr "Hwetša thušo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:87
+#, fuzzy
+msgid "Glad to hear it. What do you like, or what would make it better?"
+msgstr "Go a thabiša go kwa bjalo. O rata eng, goba ke eng seo se ka e kaonafatšago?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:147
+#, fuzzy
+msgid "Graphics processor busy"
+msgstr "Porosesa ya diswantšho e swaregile"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:69 Sources/MonitorCore/Usage.swift:388
+#, fuzzy
+msgid "Grew most"
+msgstr "E godile kudu"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MacStyle.swift:306 Sources/ResourceMonitor/MainWindow.swift:630
+#, fuzzy
+msgid "Happy"
+msgstr "Ke thabile"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1075 Sources/ResourceMonitor/MainWindow.swift:55
+#, fuzzy
+msgid "Help and support"
+msgstr "Thušo le thekgo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1075
+#, fuzzy
+msgid "Help and support ({0})"
+msgstr "Thušo le thekgo ({0})"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:421
+#, fuzzy
+msgid "Highest use"
+msgstr "Tšhomišo ye e phagamego kudu"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:512 Sources/ResourceMonitor/WelcomeWindow.swift:60
+#, fuzzy
+msgid "How do you want to see your numbers?"
+msgstr "O nyaka go bona dinomoro tša gago bjang?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:643
+#, fuzzy
+msgid "How is Mecres Resource Monitor working for you?"
+msgstr "Mecres Resource Monitor e go šomela bjang?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:66 Sources/MonitorCore/Episode.swift:148
+#, fuzzy
+msgid "How we know"
+msgstr "Re tseba bjang"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:642
+#, fuzzy
+msgid "Ideas, bugs, anything you'd change."
+msgstr "Dikgopolo, diphošo, se sengwe le se sengwe seo o ka se fetošago."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:111
+#, fuzzy
+msgid "Ideas, bugs, anything you'd change. We read every message."
+msgstr "Dikgopolo, diphošo, se sengwe le se sengwe seo o ka se fetošago. Re bala molaetša o mongwe le o mongwe."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:109
+#, fuzzy
+msgid "If it can't be sent right away, it is kept on this Mac until it is, for at most 7 days."
+msgstr "Ge e sa kgone go romelwa ka pela, e bolokwa go Mac ye go fihlela e romelwa, matšatši a 7 go fihla bontšing."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:110
+#, fuzzy
+msgid "If it can't be sent right away, it is kept on this Mac, for at most 30 days."
+msgstr "Ge e sa kgone go romelwa ka pela, e bolokwa go Mac ye, matšatši a 30 go fihla bontšing."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:56 Sources/MonitorCore/Alerts.swift:83
+#, fuzzy
+msgid "In use"
+msgstr "E a šomišwa"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:652
+#, fuzzy
+msgid "Install updates automatically"
+msgstr "Tsenya dimpshafatšo ka bo yona"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:482
+#, fuzzy
+msgid "Kill process"
+msgstr "Emiša tshepedišo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:483
+#, fuzzy
+msgid "Kill process tree"
+msgstr "Emiša mohlare wa tshepedišo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:647
+#, fuzzy
+msgid "Kill these {0} processes?"
+msgid_plural "Kill these {0} processes?"
+msgstr[0] "Emiša tshepedišo ye e {0}?"
+msgstr[1] "Emiša ditshepedišo tše {0}?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:647
+#, fuzzy
+msgid "Kill this process?"
+msgstr "Emiša tshepedišo ye?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:584
+#, fuzzy
+msgid "Language: {0}"
+msgstr "Polelo: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:223
+#, fuzzy
+msgid "Last alert, {0}"
+msgstr "Temošo ya mafelelo, {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:47
+#, fuzzy
+msgid "Last hour"
+msgstr "Iri ye e fetilego"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Episode.swift:156
+#, fuzzy
+msgid "Likely because {0} needed more memory."
+msgstr "Mohlomongwe ka gobane {0} e be e nyaka memori ye ntši."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:64 Sources/MonitorCore/Episode.swift:146
+#, fuzzy
+msgid "Likely written by"
+msgstr "Mohlomongwe e ngwadilwe ke"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Spike.swift:68
+#, fuzzy
+msgid "Likely {0}."
+msgstr "Mohlomongwe ke {0}."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:25
+#, fuzzy
+msgid "Likely {0}: its memory use grew by {1}"
+msgstr "Mohlomongwe ke {0}: tšhomišo ya yona ya memori e godile ka {1}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:179
+#, fuzzy
+msgid "Loading..."
+msgstr "E a laiša..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:611
+#, fuzzy
+msgid "Mac needs admin rights to end this process."
+msgstr "Mac e nyaka ditokelo tša molaodi go fetša tshepedišo ye."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:120
+#, fuzzy
+msgid "Mac operating system"
+msgstr "Tshepedišo ya go šoma ya Mac"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:571 Sources/ResourceMonitor/MainWindow.swift:774
+#, fuzzy
+msgid "Main display"
+msgstr "Sekirini se segolo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:129 Sources/ResourceMonitor/HoverCard.swift:150
+#, fuzzy
+msgid "Measuring..."
+msgstr "E a ela..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:417
+#, fuzzy
+msgid "Measuring... CPU use needs two readings."
+msgstr "E a ela... tšhomišo ya CPU e nyaka dipalo tše pedi."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:67
+#, fuzzy
+msgid "Mecres Support"
+msgstr "Thekgo ya Mecres"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:709
+#, fuzzy
+msgid "Mecres icon"
+msgstr "Aekhone ya Mecres"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:22 Sources/ResourceMonitor/AppDelegate.swift:676 Sources/ResourceMonitor/MainWindow.swift:48 Sources/ResourceMonitor/MainWindow.swift:525
+#, fuzzy
+msgid "Memory"
+msgstr "Memori"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:596
+#, fuzzy
+msgid "Memory above"
+msgstr "Memori e feta"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:496
+#, fuzzy
+msgid "Memory over your {0}% limit"
+msgstr "Memori e fetile mollwane wa gago wa {0}%"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:602
+#, fuzzy
+msgid "Memory spike (free RAM falls 3 GB in a minute)"
+msgstr "Tlolo ya memori (RAM ye e lokologilego e theoga ka 3 GB ka motsotso o tee)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:401
+#, fuzzy
+msgid "Memory use fell by {0}"
+msgstr "Tšhomišo ya memori e theogile ka {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:401
+#, fuzzy
+msgid "Memory use grew by {0}"
+msgstr "Tšhomišo ya memori e godile ka {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:402
+#, fuzzy
+msgid "Memory use hardly changed"
+msgstr "Tšhomišo ya memori ga se ya fetoga kudu"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:16
+#, fuzzy
+msgid "Memory use is {0}, over your {1}% limit"
+msgstr "Tšhomišo ya memori ke {0}, e fetile mollwane wa gago wa {1}%"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:198
+#, fuzzy
+msgid "Memory {0}"
+msgstr "Memori {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:219
+#, fuzzy
+msgid "Memory, CPU and drives are fine."
+msgstr "Memori, CPU le di-draefe di lokile."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:589
+#, fuzzy
+msgid "Menu bar icon shows"
+msgstr "Aekhone ya bara ya menyu e bontšha"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:515 Sources/ResourceMonitor/WelcomeWindow.swift:18
+#, fuzzy
+msgid "Menu bar readout"
+msgstr "Dinomoro bareng ya menyu"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:562
+#, fuzzy
+msgid "Menu bar readout shows (pick up to two)"
+msgstr "Dinomoro bareng ya menyu di bontšha (kgetha go fihla go tše pedi)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:405
+#, fuzzy
+msgid "Monitor {0}"
+msgstr "Lekodišiša {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:609
+#, fuzzy
+msgid "More to show"
+msgstr "Go na le tše dingwe tšeo di ka bontšhwago"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:413
+#, fuzzy
+msgid "Mostly {0}, at {1}"
+msgstr "Kudu ke {0}, ka {1}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:635 Sources/ResourceMonitor/MainWindow.swift:698 Sources/ResourceMonitor/TicketsWindow.swift:13 Sources/ResourceMonitor/TicketsWindow.swift:50
+#, fuzzy
+msgid "My tickets"
+msgstr "Dithekethe tša ka"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:698
+#, fuzzy
+msgid "My tickets ({0})"
+msgstr "Dithekethe tša ka ({0})"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:135 Sources/ResourceMonitor/ProcessPane.swift:141
+#, fuzzy
+msgid "Name"
+msgstr "Leina"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:24 Sources/ResourceMonitor/AppDelegate.swift:679 Sources/ResourceMonitor/MainWindow.swift:51 Sources/ResourceMonitor/MainWindow.swift:525
+#, fuzzy
+msgid "Network"
+msgstr "Neteweke"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:553
+#, fuzzy
+msgid "Network is off by default."
+msgstr "Neteweke e timilwe go thoma."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:623
+#, fuzzy
+msgid "Never sent: file, folder or app names, anything you type, or any personal or financial information."
+msgstr "Ga go mohla go romelwago: maina a difaele, difoldara goba di-app, se sengwe le se sengwe seo o se thaepago, goba tshedimošo efe goba efe ya gago ya botho goba ya ditšhelete."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:959
+#, fuzzy
+msgid "New versions come from GitHub Releases. Each one is checked against Mecres's signature before it's installed."
+msgstr "Dikgatišo tše mpsha di tšwa go GitHub Releases. Ye nngwe le ye nngwe e lekolwa kgahlanong le mosaeno wa Mecres pele e tsenywa."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:91
+#, fuzzy
+msgid "Next"
+msgstr "Se se latelago"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:409
+#, fuzzy
+msgid "No CPU alerts yet. Alerts you get show up here."
+msgstr "Ga go sa na ditemošo tša CPU. Ditemošo tšeo o di hwetšago di tla tšwelela mo."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:407
+#, fuzzy
+msgid "No Disk alerts yet. Alerts you get show up here."
+msgstr "Ga go sa na ditemošo tša Disiki. Ditemošo tšeo o di hwetšago di tla tšwelela mo."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:408
+#, fuzzy
+msgid "No Memory alerts yet. Alerts you get show up here."
+msgstr "Ga go sa na ditemošo tša Memori. Ditemošo tšeo o di hwetšago di tla tšwelela mo."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:410
+#, fuzzy
+msgid "No Network alerts yet. Alerts you get show up here."
+msgstr "Ga go sa na ditemošo tša Neteweke. Ditemošo tšeo o di hwetšago di tla tšwelela mo."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/GraphView.swift:150
+#, fuzzy
+msgid "No app stood out."
+msgstr "Ga go app yeo e tšweletšego."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:142
+#, fuzzy
+msgid "No drives monitored"
+msgstr "Ga go di-draefe tše di lekodišišwago"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:190
+#, fuzzy
+msgid "No drives monitored. Turn them on on the Disks screen."
+msgstr "Ga go di-draefe tše di lekodišišwago. Di bule sekirining sa Disiki."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:405
+#, fuzzy
+msgid "No network use"
+msgstr "Neteweke ga e šomišwe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:496 Sources/ResourceMonitor/ProcessPane.swift:505
+#, fuzzy
+msgid "No number"
+msgstr "Ga go nomoro"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:407
+#, fuzzy
+msgid "No program is using the network right now."
+msgstr "Ga go lenaneo leo le šomišago neteweke bjale."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:155
+#, fuzzy
+msgid "None found"
+msgstr "Ga go selo se se hweditšwego"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:684
+#, fuzzy
+msgid "None monitored"
+msgstr "Ga go selo se se lekodišišwago"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:132 Sources/ResourceMonitor/HoverCard.swift:143
+#, fuzzy
+msgid "Not available"
+msgstr "Ga e hwetšagale"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:28
+#, fuzzy
+msgid "Not found yet"
+msgstr "Ga e sa hwetšwa"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:129
+#, fuzzy
+msgid "Nothing busy"
+msgstr "Ga go selo se se swaregilego"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:640
+#, fuzzy
+msgid "Nothing picked. Pick under Display."
+msgstr "Ga go selo se se kgethilwego. Kgetha ka fase ga Pontšho."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:150
+#, fuzzy
+msgid "Nothing transferring"
+msgstr "Ga go selo se se fetišetšwago"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:577
+#, fuzzy
+msgid "Notifications are off in System Settings..."
+msgstr "Ditsebišo di timilwe go System Settings..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessKiller.swift:76
+#, fuzzy
+msgid "OK"
+msgstr "Go lokile"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:837
+#, fuzzy
+msgid "Off."
+msgstr "E timilwe."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:836
+#, fuzzy
+msgid "On: alert when a folder grows by {0} GB within {1}."
+msgstr "E butšwe: temoša ge foldara e gola ka {0} GB ka gare ga {1}."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:18
+#, fuzzy
+msgid "One or two numbers in the menu bar"
+msgstr "Nomoro e tee goba tše pedi bareng ya menyu"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:19
+#, fuzzy
+msgid "One or two numbers in the menu bar, next to the clock, such as CPU and memory. It takes no room on your desktop. Click it for the menu and the main window."
+msgstr "Nomoro e tee goba tše pedi bareng ya menyu, kgauswi le sešupanako, tše bjalo ka CPU le memori. Ga e tšee sekgoba go desktop ya gago. E kgotle go hwetša menyu le lefesetere le legolo."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:515
+#, fuzzy
+msgid "One or two numbers in the menu bar."
+msgstr "Nomoro e tee goba tše pedi bareng ya menyu."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:559
+#, fuzzy
+msgid "Opacity"
+msgstr "Go bonagala ka gare"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:67
+#, fuzzy
+msgid "Open CPU"
+msgstr "Bula CPU"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:51 Sources/MonitorCore/Suggestions.swift:55 Sources/MonitorCore/Suggestions.swift:61
+#, fuzzy
+msgid "Open Disks"
+msgstr "Bula Disiki"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:58
+#, fuzzy
+msgid "Open Full Disk Access settings"
+msgstr "Bula dipeakanyo tša Full Disk Access"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1074
+#, fuzzy
+msgid "Open Mecres Resource Monitor"
+msgstr "Bula Mecres Resource Monitor"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:64
+#, fuzzy
+msgid "Open Memory"
+msgstr "Bula Memori"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:44 Sources/MonitorCore/Suggestions.swift:70
+#, fuzzy
+msgid "Open Network"
+msgstr "Bula Neteweke"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:588
+#, fuzzy
+msgid "Open at login"
+msgstr "Bula ge o tsena"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:658
+#, fuzzy
+msgid "Open source"
+msgstr "Khoute ye e bulegilego"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:450
+#, fuzzy
+msgid "Other apps freed"
+msgstr "Di-app tše dingwe di lokolotše"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:198 Sources/ResourceMonitor/MetricsView.swift:201 Sources/ResourceMonitor/MetricsView.swift:205
+#, fuzzy
+msgid "Over your {0}% limit"
+msgstr "E fetile mollwane wa gago wa {0}%"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:46
+#, fuzzy
+msgid "Overview"
+msgstr "Kakaretšo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:142
+#, fuzzy
+msgid "PID"
+msgstr "PID"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:461
+#, fuzzy
+msgid "Part of macOS"
+msgstr "Karolo ya macOS"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:275
+#, fuzzy
+msgid "Paste"
+msgstr "Kgomaretša"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:374 Sources/ResourceMonitor/MainWindow.swift:576 Sources/ResourceMonitor/MainWindow.swift:728
+#, fuzzy
+msgid "Pause alerts for 1 hour"
+msgstr "Emiša ditemošo iri e 1"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:148
+#, fuzzy
+msgid "Pick a ticket to read it."
+msgstr "Kgetha thekethe go e bala."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:380
+#, fuzzy
+msgid "Pick an alert to see its details."
+msgstr "Kgetha temošo go bona dintlha tša yona."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:63
+#, fuzzy
+msgid "Pick one to see what it looks like. You can change it any time on the Display screen."
+msgstr "Kgetha e tee go bona gore e bonagala bjang. O ka e fetoša nako efe goba efe sekirining sa Pontšho."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:17
+#, fuzzy
+msgid "Please add your email so we can reply."
+msgstr "Hle tsenya imeile ya gago gore re kgone go go araba."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:18
+#, fuzzy
+msgid "Please write a few words first."
+msgstr "Hle ngwala mantšu a mmalwa pele."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:15
+#, fuzzy
+msgid "Please write your message first."
+msgstr "Hle ngwala molaetša wa gago pele."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:159
+#, fuzzy
+msgid "Pressing Send sends this text, the category, the email, your rating if you gave one, the app version and your macOS version, over HTTPS to Mecres. Nothing else about you or your Mac is sent. {0}"
+msgstr "Go kgotla Romela go romela sengwalwa se, sehlopha, imeile, tekanyetšo ya gago ge o e filego, kgatišo ya app le kgatišo ya macOS ya gago, ka HTTPS go Mecres. Ga go selo se sengwe ka wena goba Mac ya gago seo se romelwago. {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:61
+#, fuzzy
+msgid "Pressing Send sends your message, email, app version and macOS version to Mecres."
+msgstr "Go kgotla Romela go romela molaetša wa gago, imeile, kgatišo ya app le kgatišo ya macOS go Mecres."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:617
+#, fuzzy
+msgid "Privacy"
+msgstr "Sephiri"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:661
+#, fuzzy
+msgid "Privacy policy"
+msgstr "Pholisi ya sephiri"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcReader.swift:219
+#, fuzzy
+msgid "Process {0}"
+msgstr "Tshepedišo {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:614
+#, fuzzy
+msgid "Processes"
+msgstr "Ditshepedišo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:154
+#, fuzzy
+msgid "Processes by CPU"
+msgstr "Ditshepedišo ka CPU"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:154
+#, fuzzy
+msgid "Processes by memory"
+msgstr "Ditshepedišo ka memori"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:422
+#, fuzzy
+msgid "Processes using more than 1% of the CPU. Tick Show all processes to see every one. 100% is the whole Mac, all cores together."
+msgstr "Ditshepedišo tšeo di šomišago go feta 1% ya CPU. Swaya Bontšha ditshepedišo ka moka go bona ye nngwe le ye nngwe. 100% ke Mac ka moka, dikhore ka moka mmogo."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:154
+#, fuzzy
+msgid "Programs using the network"
+msgstr "Mananeo ao a šomišago neteweke"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:172
+#, fuzzy
+msgid "Programs with open connections, their speed and who they talk to"
+msgstr "Mananeo ao a nago le dikgokagano tše di bulegilego, lebelo la ona le gore a bolela le mang"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:657 Sources/ResourceMonitor/WelcomeWindow.swift:184
+#, fuzzy
+msgid "RAM {0}"
+msgstr "RAM {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:338
+#, fuzzy
+msgid "Read at {0}."
+msgstr "E badilwe ka {0}."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:121
+#, fuzzy
+msgid "Reading the GPU..."
+msgstr "E bala GPU..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:102
+#, fuzzy
+msgid "Reading your Mac..."
+msgstr "E bala Mac ya gago..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:317
+#, fuzzy
+msgid "Reading your drives..."
+msgstr "E bala di-draefe tša gago..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:620
+#, fuzzy
+msgid "Reading..."
+msgstr "E a bala..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/GraphView.swift:88
+#, fuzzy
+msgid "Recording what each app uses. The graph appears here within a few minutes."
+msgstr "E rekhota seo app ye nngwe le ye nngwe e se šomišago. Kerafo e tla tšwelela mo ka gare ga metsotso e mmalwa."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:271
+#, fuzzy
+msgid "Redo"
+msgstr "Dira gape"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:586
+#, fuzzy
+msgid "Refresh every"
+msgstr "Mpshafatša nako ye nngwe le ye nngwe ya"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/SupportStore.swift:14
+#, fuzzy
+msgid "Resolved"
+msgstr "E rarollotšwe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:374 Sources/ResourceMonitor/MainWindow.swift:728
+#, fuzzy
+msgid "Resume alerts"
+msgstr "Tšwela pele ka ditemošo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:656
+#, fuzzy
+msgid "Security"
+msgstr "Tšhireletšo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:901
+#, fuzzy
+msgid "Security scanned with Semgrep. This version was scanned on {0} before release. No high-risk findings."
+msgstr "E hlahlobilwe tšhireletšo ka Semgrep. Kgatišo ye e hlahlobilwe ka {0} pele e lokollwa. Ga go dikhwetšo tše kotsi kudu."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:518
+#, fuzzy
+msgid "See previews of each"
+msgstr "Bona ponelopele ya ye nngwe le ye nngwe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:276
+#, fuzzy
+msgid "Select All"
+msgstr "Kgetha tšohle"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:19 Sources/ResourceMonitor/SupportWindow.swift:19
+#, fuzzy
+msgid "Send"
+msgstr "Romela"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:639
+#, fuzzy
+msgid "Send a support request. We reply by email."
+msgstr "Romela kgopelo ya thekgo. Re araba ka imeile."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:65 Sources/ResourceMonitor/FeedbackWindow.swift:93
+#, fuzzy
+msgid "Send feedback"
+msgstr "Romela maikutlo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:236 Sources/ResourceMonitor/SupportWindow.swift:194
+#, fuzzy
+msgid "Sending..."
+msgstr "E a romela..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:268
+#, fuzzy
+msgid "Sent. Thank you, it helps us a lot."
+msgstr "E romilwe. Re a leboga, e re thuša kudu."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:71
+#, fuzzy
+msgid "Sent. Your ticket number is {0}."
+msgstr "E romilwe. Nomoro ya thekethe ya gago ke {0}."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:54
+#, fuzzy
+msgid "Settings"
+msgstr "Dipeakanyo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:207 Sources/ResourceMonitor/AppDelegate.swift:583
+#, fuzzy
+msgid "Settings can't be saved"
+msgstr "Dipeakanyo di ka se bolokwe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:493
+#, fuzzy
+msgid "Several"
+msgstr "Ba mmalwa"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1027
+#, fuzzy
+msgid "Share data"
+msgstr "Abelana ka data"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:618
+#, fuzzy
+msgid "Share usage and diagnostic data"
+msgstr "Abelana ka data ya tšhomišo le ya tlhahlobo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1025
+#, fuzzy
+msgid "Share usage and diagnostic data?"
+msgstr "Abelana ka data ya tšhomišo le ya tlhahlobo?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:610
+#, fuzzy
+msgid "Show GPU"
+msgstr "Bontšha GPU"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:591
+#, fuzzy
+msgid "Show alert notifications"
+msgstr "Bontšha ditsebišo tša ditemošo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:198
+#, fuzzy
+msgid "Show all processes"
+msgstr "Bontšha ditshepedišo ka moka"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:123
+#, fuzzy
+msgid "Show in Finder"
+msgstr "Bontšha go Finder"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:612
+#, fuzzy
+msgid "Show temperature"
+msgstr "Bontšha themphereitšha"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:831
+#, fuzzy
+msgid "Showing as: desktop widget."
+msgstr "E bontšhwa bjalo ka: wijete ya desktop."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:833
+#, fuzzy
+msgid "Showing as: floating sidebar."
+msgstr "E bontšhwa bjalo ka: bara ya ka thoko ye e phaphamalago."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:832
+#, fuzzy
+msgid "Showing as: menu bar readout."
+msgstr "E bontšhwa bjalo ka: dinomoro bareng ya menyu."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:463
+#, fuzzy
+msgid "Signed by Apple"
+msgstr "E saennwe ke Apple"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:463
+#, fuzzy
+msgid "Signed by developer team {0}"
+msgstr "E saennwe ke sehlopha sa badiri {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:406
+#, fuzzy
+msgid "Since {0}. {1} downloaded, {2} uploaded"
+msgstr "Go tloga ka {0}. {1} e taoneloutilwe, {2} e romilwe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:403
+#, fuzzy
+msgid "Since {0}. {1} in use then, {2} of {3} now"
+msgstr "Go tloga ka {0}. {1} e be e šomišwa ka nako yeo, bjale {2} go {3}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:97
+#, fuzzy
+msgid "Size"
+msgstr "Bogolo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:332
+#, fuzzy
+msgid "Sizes from {0}. Checking again..."
+msgstr "Bogolo go tloga ka {0}. E lekola gape..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:423
+#, fuzzy
+msgid "Some folders couldn't be read"
+msgstr "Difoldara tše dingwe ga se tša kgona go balwa"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:351
+#, fuzzy
+msgid "Some folders couldn't be read; their sizes count only what could be. Full Disk Access lets the app read them."
+msgstr "Difoldara tše dingwe ga se tša kgona go balwa; bogolo bja tšona bo bala feela seo se kgonnego go balwa. Full Disk Access e dumelela app go di bala."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:36
+#, fuzzy
+msgid "Something isn't working"
+msgstr "Se sengwe ga se šome"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:450
+#, fuzzy
+msgid "Space freed"
+msgstr "Sekgoba se se lokolotšwego"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:37
+#, fuzzy
+msgid "Speed or battery"
+msgstr "Lebelo goba peteri"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:408
+#, fuzzy
+msgid "Speeds need two readings. +2 means two more addresses."
+msgstr "Lebelo le nyaka dipalo tše pedi. +2 e ra diaterese tše dingwe tše pedi."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:67 Sources/MonitorCore/Episode.swift:107
+#, fuzzy
+msgid "Spikes"
+msgstr "Ditlolo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:466
+#, fuzzy
+msgid "Started by: {0}"
+msgstr "E thomilwe ke: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:340
+#, fuzzy
+msgid "Stopped after {0} items, so the sizes are a lower bound."
+msgid_plural "Stopped after {0} items, so the sizes are a lower bound."
+msgstr[0] "E emile ka morago ga selo se {0}, ka gona bogolo ke bonyenyane feela."
+msgstr[1] "E emile ka morago ga dilo tše {0}, ka gona bogolo ke bonyenyane feela."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:327
+#, fuzzy
+msgid "Stopped when you left this screen."
+msgstr "E emile ge o tlogela sekirini se."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:598
+#, fuzzy
+msgid "Storage above"
+msgstr "Polokelo e feta"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:599
+#, fuzzy
+msgid "Storage spike: a folder grows by"
+msgstr "Tlolo ya polokelo: foldara e gola ka"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:641
+#, fuzzy
+msgid "Submit feedback"
+msgstr "Fa maikutlo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:227
+#, fuzzy
+msgid "Sudden growth alerts: {0} A drive fuller than {1}% also alerts. Change these in Settings."
+msgstr "Ditemošo tša kgolo ya bjako: {0} Draefe ye e tletšego go feta {1}% le yona e a temoša. Di fetoše go Dipeakanyo."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/SupportWindow.swift:79
+#, fuzzy
+msgid "Tell us what's wrong. We reply by email."
+msgstr "Re botše gore go fošagetše eng. Re araba ka imeile."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:695 Sources/ResourceMonitor/MainWindow.swift:526 Sources/ResourceMonitor/MainWindow.swift:708 Sources/ResourceMonitor/MetricsView.swift:150
+#, fuzzy
+msgid "Temperature"
+msgstr "Themphereitšha"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:714
+#, fuzzy
+msgid "Thank you for the feedback, and for your continued trust and support! If you're feeling generous, a review on TrustRadius or Capterra helps other people find us."
+msgstr "Re a leboga ka maikutlo, le ka go tšwela pele o re tshepa le go re thekga! Ge o ikwa o le mogau, tekolo go TrustRadius goba Capterra e thuša batho ba bangwe go re hwetša."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:268
+#, fuzzy
+msgid "Thank you. {0}"
+msgstr "Re a leboga. {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:18
+#, fuzzy
+msgid "That email address doesn't look right."
+msgstr "Aterese yeo ya imeile ga e bonagale e nepagetše."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:19
+#, fuzzy
+msgid "That email address doesn't look right. Fix it or leave it empty."
+msgstr "Aterese yeo ya imeile ga e bonagale e nepagetše. E lokiše goba o e tlogele e se na selo."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:16
+#, fuzzy
+msgid "That message is too long. Please shorten it."
+msgstr "Molaetša woo o telele kudu. Hle o khutšofatše."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:66
+#, fuzzy
+msgid "The CPU screen lists what is busy right now, so you can see which app is using the processor. Quitting or restarting it brings the CPU use down."
+msgstr "Sekirini sa CPU se lokeletša seo se swaregilego bjale, gore o bone gore ke app efe yeo e šomišago porosesa. Go e tswalela goba go e thoma gape go theoša tšhomišo ya CPU."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:50
+#, fuzzy
+msgid "The Disks screen shows the biggest folders on this drive, so you can see what grew."
+msgstr "Sekirini sa Disiki se bontšha difoldara tše kgolo kudu go draefe ye, gore o bone seo se godilego."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:63
+#, fuzzy
+msgid "The Memory screen lists every app by the memory it uses now, biggest first. Quitting or restarting the biggest ones frees memory."
+msgstr "Sekirini sa Memori se lokeletša app ye nngwe le ye nngwe ka memori yeo e e šomišago bjale, ye kgolo kudu pele. Go tswalela goba go thoma gape tše kgolo go lokolla memori."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:640
+#, fuzzy
+msgid "The app is asked to quit. Unsaved work may be lost in:"
+msgstr "App e kgopelwa gore e tswalelwe. Mošomo wo o sa bolokwago o ka lahlega go:"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:207 Sources/ResourceMonitor/AppDelegate.swift:583
+#, fuzzy
+msgid "The app's data folder can't be written. Changes last until you quit."
+msgstr "Foldara ya data ya app e ka se ngwalelwe. Diphetogo di dula go fihlela o tswalela app."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:659
+#, fuzzy
+msgid "The full code is public under the GNU AGPL 3.0, so anyone can check what the app does."
+msgstr "Khoute ka moka e bulegetše bohle ka fase ga GNU AGPL 3.0, ka gona mang le mang a ka lekola seo app e se dirago."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:241
+#, fuzzy
+msgid "The last {0} reading"
+msgid_plural "The last {0} readings"
+msgstr[0] "Palo e {0} ya mafelelo"
+msgstr[1] "Dipalo tše {0} tša mafelelo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:642
+#, fuzzy
+msgid "The process and every process it started stop at once. All unsaved work may be lost in:"
+msgstr "Tshepedišo le ditshepedišo ka moka tšeo e di thomilego di ema ka pela. Mošomo ka moka wo o sa bolokwago o ka lahlega go:"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessKiller.swift:37
+#, fuzzy
+msgid "The process had already ended or restarted, so nothing was done."
+msgstr "Tshepedišo e be e šetše e fedile goba e thomile gape, ka gona ga go selo se se dirilwego."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:641
+#, fuzzy
+msgid "The process stops at once. All unsaved work may be lost in:"
+msgstr "Tshepedišo e ema ka pela. Mošomo ka moka wo o sa bolokwago o ka lahlega go:"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:616
+#, fuzzy
+msgid "The warning lists the windows that may lose unsaved work. \"Don't show this again\" in it turns this off."
+msgstr "Temošo e lokeletša mafesetere ao a ka lahlegelwago ke mošomo wo o sa bolokwago. \"O se bontšhe se gape\" ka go yona e a e tima."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:604
+#, fuzzy
+msgid "There are no network alerts."
+msgstr "Ga go ditemošo tša neteweke."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:43
+#, fuzzy
+msgid "There are no network alerts. The Network screen shows who uses the network now. What macOS doesn't count per app, such as very short connections, is under \"Everything else\"."
+msgstr "Ga go ditemošo tša neteweke. Sekirini sa Neteweke se bontšha gore ke mang yo a šomišago neteweke bjale. Seo macOS e sa se balego ka app, bjalo ka dikgokagano tše kopana kudu, se ka fase ga \"Tše dingwe ka moka\"."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:602
+#, fuzzy
+msgid "These are parts of macOS. Ending them could make your Mac stop working, so the app doesn't do it."
+msgstr "Tše ke dikarolo tša macOS. Go di fetša go ka dira gore Mac ya gago e emiše go šoma, ka gona app ga e dire bjalo."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:762
+#, fuzzy
+msgid "These show in the menu bar while the display mode is Menu bar readout. Changes take effect at once."
+msgstr "Tše di bonagala bareng ya menyu ge mokgwa wa pontšho e le Dinomoro bareng ya menyu. Diphetogo di šoma ka pela."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:756
+#, fuzzy
+msgid "This Mac doesn't report GPU use the app can read."
+msgstr "Mac ye ga e bege tšhomišo ya GPU yeo app e ka e balago."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:759
+#, fuzzy
+msgid "This Mac doesn't report a temperature the app can read."
+msgstr "Mac ye ga e bege themphereitšha yeo app e ka e balago."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:69
+#, fuzzy
+msgid "This alert is from an older version: the app no longer gives network alerts. The Network screen shows the current download and upload speed."
+msgstr "Temošo ye e tšwa kgatišong ya kgale: app ga e sa fe ditemošo tša neteweke. Sekirini sa Neteweke se bontšha lebelo la bjale la go taonelouta le go romela."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:656
+#, fuzzy
+msgid "This also ends the programs it started:"
+msgstr "Se gape se fetša mananeo ao e a thomilego:"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:957
+#, fuzzy
+msgid "This copy can't update itself (it was built without the update signing key). Check for updates opens the releases page."
+msgstr "Kopi ye e ka se ipshafatše (e agilwe ntle le senotlelo sa go saena dimpshafatšo). Lekola dimpshafatšo e bula letlakala la dikgatišo."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:903
+#, fuzzy
+msgid "This copy was built on your own Mac, so it wasn't security scanned. Release builds are."
+msgstr "Kopi ye e agilwe go Mac ya gago, ka gona ga se ya hlahlobja tšhireletšo. Dikgatišo tša semmušo di a hlahlobja."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:60
+#, fuzzy
+msgid "This drive is nearly full. The Disks screen lists its folders by size, biggest first, so you can find what to clean up or move."
+msgstr "Draefe ye e nyakile go tlala. Sekirini sa Disiki se lokeletša difoldara tša yona ka bogolo, ye kgolo kudu pele, gore o hwetše seo o ka se hlwekišago goba wa se šuthiša."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:334
+#, fuzzy
+msgid "This folder can't be read. macOS asks for Full Disk Access to show some folders."
+msgstr "Foldara ye e ka se balwe. macOS e kgopela Full Disk Access go bontšha difoldara tše dingwe."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1026
+#, fuzzy
+msgid ""
+"This helps us fix crashes and see which features people use. It never sends file, folder or app names, anything you type, or any personal or financial information.\n"
+"\n"
+"The app is open source, so anyone can check the code: {0}\n"
+"\n"
+"You can change this later in the menu."
+msgstr ""
+"Se se re thuša go lokiša go wa ga app le go bona gore batho ba šomiša dikarolo dife. Ga go mohla se romelago maina a difaele, difoldara goba di-app, se sengwe le se sengwe seo o se thaepago, goba tshedimošo efe goba efe ya gago ya botho goba ya ditšhelete.\n"
+"\n"
+"App ke ya khoute ye e bulegilego, ka gona mang le mang a ka lekola khoute: {0}\n"
+"\n"
+"O ka fetoša se ka morago ka gare ga menyu."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:601
+#, fuzzy
+msgid "This is Mecres Resource Monitor itself. To close it, choose Quit from its menu."
+msgstr "Ye ke Mecres Resource Monitor ka bo yona. Go e tswalela, kgetha Tšwa menyung ya yona."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:603
+#, fuzzy
+msgid "This process isn't running any more."
+msgstr "Tshepedišo ye ga e sa šoma."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:66
+#, fuzzy
+msgid "This removes your email and ticket list from this device. Tickets already sent are not deleted."
+msgstr "Se se tloša imeile ya gago le lenaneo la dithekethe sedirišweng se. Dithekethe tšeo di šetšego di romilwe ga di phumolwe."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:119
+#, fuzzy
+msgid "Tick a drive to monitor it: turned-off drives leave the screens, the readouts and the alerts. New drives start on."
+msgstr "Swaya draefe go e lekodišiša: di-draefe tše di timilwego di tloga dikirining, dinomorong le ditemošong. Di-draefe tše mpsha di thoma di butšwe."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:177
+#, fuzzy
+msgid "Ticket #{0}"
+msgstr "Thekethe #{0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:164
+#, fuzzy
+msgid "Time shown"
+msgstr "Nako ye e bontšhwago"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:63
+#, fuzzy
+msgid "To answer, reply to our email."
+msgstr "Go araba, araba imeile ya rena."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:57
+#, fuzzy
+msgid "To see which folder grew and which app caused it, give Mecres Resource Monitor Full Disk Access (System Settings > Privacy & Security > Full Disk Access). The app never changes any setting on your Mac. Its source code is public at {0} and is scanned with Semgrep before every release."
+msgstr "Go bona gore ke foldara efe yeo e godilego le gore ke app efe yeo e e bakilego, fa Mecres Resource Monitor Full Disk Access (System Settings > Privacy & Security > Full Disk Access). App ga e fetoše peakanyo efe goba efe go Mac ya gago. Khoute ya yona e bulegetše bohle go {0} gomme e hlahlobja ka Semgrep pele ga kgatišo ye nngwe le ye nngwe."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:128
+#, fuzzy
+msgid "Top CPU"
+msgstr "CPU ya godimo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:131
+#, fuzzy
+msgid "Top memory"
+msgstr "Memori ya godimo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:141
+#, fuzzy
+msgid "Top memory by app"
+msgstr "Memori ya godimo ka app"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:149
+#, fuzzy
+msgid "Top network"
+msgstr "Neteweke ya godimo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:58 Sources/MonitorCore/Alerts.swift:95
+#, fuzzy
+msgid "Total"
+msgstr "Palomoka"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:270
+#, fuzzy
+msgid "Undo"
+msgstr "Dirolla"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:27
+#, fuzzy
+msgid "Unknown app"
+msgstr "App ye e sa tsebjego"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:261
+#, fuzzy
+msgid "Unread."
+msgstr "Ga e a balwa."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:302
+#, fuzzy
+msgid "Up {0} since {1}"
+msgstr "E oketšegile ka {0} go tloga ka {1}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:651
+#, fuzzy
+msgid "Updates"
+msgstr "Dimpshafatšo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:362
+#, fuzzy
+msgid "Updates every {0} s"
+msgstr "E mpshafatša metsotswana ye mengwe le ye mengwe ye {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:68 Sources/MonitorCore/Usage.swift:380
+#, fuzzy
+msgid "Used most"
+msgstr "E šomišitše kudu"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:137 Sources/ResourceMonitor/ProcessPane.swift:143
+#, fuzzy
+msgid "User"
+msgstr "Modiriši"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:70 Sources/MonitorCore/Usage.swift:392
+#, fuzzy
+msgid "Uses most"
+msgstr "E šomiša kudu"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:898
+#, fuzzy
+msgid "Version {0} (beta)"
+msgstr "Kgatišo {0} (beta)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:898
+#, fuzzy
+msgid "Version {0} (stable)"
+msgstr "Kgatišo {0} (ye e tsepamego)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:163
+#, fuzzy
+msgid "View"
+msgstr "Lebelela"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:660
+#, fuzzy
+msgid "View source code"
+msgstr "Lebelela khoute ya mothopo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:57 Sources/MonitorCore/Alerts.swift:95 Sources/MonitorCore/Episode.swift:108
+#, fuzzy
+msgid "Volume"
+msgstr "Bolumo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/SupportStore.swift:13
+#, fuzzy
+msgid "Waiting for you"
+msgstr "E go letile"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:615
+#, fuzzy
+msgid "Warn before ending a process"
+msgstr "Temoša pele o fetša tshepedišo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:108
+#, fuzzy
+msgid "We can't be reached right now. It's kept on this Mac and is sent by itself once the connection is back."
+msgstr "Ga re fihlelelwe bjale. E bolokilwe go Mac ye gomme e tla iromela ge kgokagano e boa."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:111
+#, fuzzy
+msgid "We couldn't confirm that this request reached us. Please check it and send it again."
+msgstr "Ga se ra kgona go netefatša gore kgopelo ye e re fihletše. Hle e lekole gomme o e romele gape."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:60
+#, fuzzy
+msgid "We need your email because our replies go there. They also appear in My tickets."
+msgstr "Re nyaka imeile ya gago ka gobane dikarabo tša rena di ya gona. Di tšwelela gape go Dithekethe tša ka."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:715
+#, fuzzy
+msgid "We're sorry it isn't working well for you. Details in the feedback window help us fix it."
+msgstr "Re maswabi gore ga e go šomele gabotse. Dintlha lefesetereng la maikutlo di re thuša go e lokiša."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:88
+#, fuzzy
+msgid "We're sorry it isn't working well. Tell us what's wrong."
+msgstr "Re maswabi gore ga e šome gabotse. Re botše gore go fošagetše eng."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:121
+#, fuzzy
+msgid "Web pages (Safari and other apps)"
+msgstr "Matlakala a wepe (Safari le di-app tše dingwe)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:39
+#, fuzzy
+msgid "Welcome to Mecres Resource Monitor"
+msgstr "O amogetšwe go Mecres Resource Monitor"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:420
+#, fuzzy
+msgid "What added to it"
+msgstr "Ke eng seo se okeditšego go yona"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:137
+#, fuzzy
+msgid "What is your feedback about?"
+msgstr "Maikutlo a gago a mabapi le eng?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:419
+#, fuzzy
+msgid "What took the space"
+msgstr "Ke eng seo se tšerego sekgoba"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:397
+#, fuzzy
+msgid "What you can do"
+msgstr "Seo o ka se dirago"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:422
+#, fuzzy
+msgid "Who used it"
+msgstr "Ke mang yo a e šomišitšego"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:551
+#, fuzzy
+msgid "Widget and sidebar show"
+msgstr "Wijete le bara ya ka thoko di bontšha"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:570
+#, fuzzy
+msgid "Width"
+msgstr "Bophara"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:63 Sources/MonitorCore/Episode.swift:103 Sources/MonitorCore/Episode.swift:139
+#, fuzzy
+msgid "Written by"
+msgstr "E ngwadilwe ke"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Spike.swift:67
+#, fuzzy
+msgid "Written by {0}."
+msgstr "E ngwadilwe ke {0}."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:200
+#, fuzzy
+msgid "You"
+msgstr "Wena"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1000
+#, fuzzy
+msgid "You can drag the widget again."
+msgstr "O ka goga wijete gape."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:76
+#, fuzzy
+msgid "You can send another request in {0} min."
+msgstr "O ka romela kgopelo ye nngwe ka morago ga metsotso ye {0}."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:64
+#, fuzzy
+msgid "You have no support tickets yet."
+msgstr "Ga o sa na dithekethe tša thekgo."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/SupportWindow.swift:96 Sources/ResourceMonitor/SupportWindow.swift:102
+#, fuzzy
+msgid "Your email"
+msgstr "Imeile ya gago"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:151
+#, fuzzy
+msgid "Your email (optional, only if you'd like a reply)"
+msgstr "Imeile ya gago (ga e gapeletšwe, feela ge o nyaka karabo)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:156
+#, fuzzy
+msgid "Your email, optional"
+msgstr "Imeile ya gago, ga e gapeletšwe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:149
+#, fuzzy
+msgid "Your feedback"
+msgstr "Maikutlo a gago"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:157
+#, fuzzy
+msgid "Your folders"
+msgstr "Difoldara tša gago"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/GraphView.swift:173
+#, fuzzy
+msgid "Your limit"
+msgstr "Mollwane wa gago"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/SupportWindow.swift:94
+#, fuzzy
+msgid "Your message"
+msgstr "Molaetša wa gago"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:640
+#, fuzzy
+msgid "Your requests and our replies."
+msgstr "Dikgopelo tša gago le dikarabo tša rena."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:112
+#, fuzzy
+msgid "Your support request couldn't be sent"
+msgstr "Kgopelo ya gago ya thekgo ga se ya kgona go romelwa"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:114
+#, fuzzy
+msgid "Your support request was sent"
+msgstr "Kgopelo ya gago ya thekgo e romilwe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:113
+#, fuzzy
+msgid "Your text is kept. Open Contact support to send it again."
+msgstr "Sengwalwa sa gago se bolokilwe. Bula Ikgokaganye le thekgo go se romela gape."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:108
+#, fuzzy
+msgid "alert above {0}%"
+msgstr "temoša ge e feta {0}%"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:113
+#, fuzzy
+msgid "alert above {0}% for 1 minute"
+msgstr "temoša ge e feta {0}% motsotso o 1"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:114
+#, fuzzy
+msgid "all processor cores together"
+msgstr "dikhore ka moka tša porosesa mmogo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:637 Sources/MonitorCore/ProcessTree.swift:655
+#, fuzzy
+msgid "and {0} more"
+msgid_plural "and {0} more"
+msgstr[0] "le e tee ye nngwe ya {0}"
+msgstr[1] "le tše dingwe tše {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:218
+#, fuzzy
+msgctxt "delete data"
+msgid "Clear"
+msgstr "Phumola"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:41
+#, fuzzy
+msgctxt "feedback category"
+msgid "Other"
+msgstr "Tše dingwe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:142
+#, fuzzy
+msgid "free of {0}"
+msgstr "ye e lokologilego go {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:52 Sources/ResourceMonitor/AppDelegate.swift:687 Sources/ResourceMonitor/DisksPane.swift:88 Sources/ResourceMonitor/WelcomeWindow.swift:197
+#, fuzzy
+msgctxt "free space"
+msgid "Free"
+msgstr "Ye e lokologilego"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:121
+#, fuzzy
+msgid "graphics processor busy"
+msgstr "porosesa ya diswantšho e swaregile"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:193
+#, fuzzy
+msgctxt "key"
+msgid "Delete"
+msgstr "Delete"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:193
+#, fuzzy
+msgctxt "key"
+msgid "Shift-Delete"
+msgstr "Shift-Delete"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:612
+#, fuzzy
+msgid "macOS couldn't end this process (error {0})."
+msgstr "macOS ga se ya kgona go fetša tshepedišo ye (phošo {0})."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:26
+#, fuzzy
+msgid "macOS needed more memory than was free"
+msgstr "macOS e be e nyaka memori ye ntši go feta ye e bego e lokologile"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Episode.swift:157
+#, fuzzy
+msgid "macOS needed more memory than was free."
+msgstr "macOS e be e nyaka memori ye ntši go feta ye e bego e lokologile."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Episode.swift:11
+#, fuzzy
+msgid "macOS swap files"
+msgstr "Difaele tša swap tša macOS"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:677 Sources/ResourceMonitor/WelcomeWindow.swift:198
+#, fuzzy
+msgctxt "memory"
+msgid "Free"
+msgstr "Ye e lokologilego"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:110
+#, fuzzy
+msgctxt "memory"
+msgid "free"
+msgstr "ye e lokologilego"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:571
+#, fuzzy
+msgctxt "monitor"
+msgid "Display"
+msgstr "Pontšho"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:85
+#, fuzzy
+msgctxt "monitor this drive"
+msgid "Monitor"
+msgstr "Lekodišiša"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:130
+#, fuzzy
+msgctxt "network"
+msgid "down"
+msgstr "fase"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:138
+#, fuzzy
+msgctxt "network speed"
+msgid "Down"
+msgstr "Fase"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:139
+#, fuzzy
+msgctxt "network speed"
+msgid "Up"
+msgstr "Godimo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:21 Sources/ResourceMonitor/TicketsWindow.swift:153
+#, fuzzy
+msgctxt "open a ticket"
+msgid "Open"
+msgstr "Bula"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:98
+#, fuzzy
+msgctxt "part of the total"
+msgid "Share"
+msgstr "Seabe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:443
+#, fuzzy
+msgid "peak {0}"
+msgstr "ntlhora {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:53
+#, fuzzy
+msgctxt "right now"
+msgid "Now"
+msgstr "Bjale"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:568
+#, fuzzy
+msgctxt "screen edge"
+msgid "Edge"
+msgstr "Thoko"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:569
+#, fuzzy
+msgctxt "screen edge"
+msgid "Left"
+msgstr "Le letshadi"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:569
+#, fuzzy
+msgctxt "screen edge"
+msgid "Right"
+msgstr "Le letona"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:180
+#, fuzzy
+msgctxt "sidebar heading"
+msgid "Monitor"
+msgstr "Tekodišišo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:94
+#, fuzzy
+msgid "started by macOS or a program that has closed"
+msgstr "e thomilwe ke macOS goba lenaneo leo le šetšego le tswaletšwe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:92
+#, fuzzy
+msgid "started by {0}"
+msgstr "e thomilwe ke {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:93
+#, fuzzy
+msgid "started by {0}, now closed"
+msgstr "e thomilwe ke {0}, bjale e tswaletšwe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/SupportStore.swift:12
+#, fuzzy
+msgctxt "ticket status"
+msgid "Open"
+msgstr "E bulegile"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:87
+#, fuzzy
+msgctxt "used space"
+msgid "Used"
+msgstr "Ye e šomišitšwego"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:416
+#, fuzzy
+msgid "{0} (app or package)"
+msgstr "{0} (app goba sephuthelwana)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1038
+#, fuzzy
+msgid "{0} (development build)"
+msgstr "{0} (kgatišo ya tlhabollo)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Snapshot.swift:97
+#, fuzzy
+msgid "{0} B"
+msgstr "{0} B"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:380 Sources/MonitorCore/Snapshot.swift:94 Sources/ResourceMonitor/WelcomeWindow.swift:199 Sources/ResourceMonitor/WelcomeWindow.swift:199
+#, fuzzy
+msgid "{0} GB"
+msgstr "{0} GB"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Snapshot.swift:96
+#, fuzzy
+msgid "{0} KB"
+msgstr "{0} KB"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:379 Sources/MonitorCore/Snapshot.swift:95
+#, fuzzy
+msgid "{0} MB"
+msgstr "{0} MB"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Snapshot.swift:102
+#, fuzzy
+msgid "{0} Mbps"
+msgstr "{0} Mbps"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Snapshot.swift:93
+#, fuzzy
+msgid "{0} TB"
+msgstr "{0} TB"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:520
+#, fuzzy
+msgid "{0} free"
+msgstr "{0} ye e lokologilego"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:409 Sources/ResourceMonitor/MetricsView.swift:183
+#, fuzzy
+msgid "{0} free of {1}"
+msgstr "{0} ye e lokologilego go {1}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:492
+#, fuzzy
+msgid "{0} grew"
+msgstr "{0} e godile"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:21
+#, fuzzy
+msgid "{0} grew by {1} in {2}"
+msgstr "{0} e godile ka {1} ka gare ga {2}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:29
+#, fuzzy
+msgid "{0} in a row"
+msgstr "{0} ka tatelano"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:337
+#, fuzzy
+msgid "{0} in {1} items."
+msgid_plural "{0} in {1} items."
+msgstr[0] "{0} go selo se {1}."
+msgstr[1] "{0} go dilo tše {1}."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:500
+#, fuzzy
+msgid "{0} is nearly full"
+msgstr "{0} e nyakile go tlala"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:600
+#, fuzzy
+msgid "{0} is part of macOS. Ending it would log you out or stop your Mac, so the app doesn't do it."
+msgstr "{0} ke karolo ya macOS. Go e fetša go ka go ntšha goba gwa emiša Mac ya gago, ka gona app ga e dire bjalo."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:18
+#, fuzzy
+msgid "{0} is {1} full"
+msgstr "{0} e tletše {1}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Snapshot.swift:120
+#, fuzzy
+msgid "{0} minute"
+msgid_plural "{0} minutes"
+msgstr[0] "motsotso o {0}"
+msgstr[1] "metsotso ye {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:405
+#, fuzzy
+msgid "{0} moved over the network"
+msgstr "{0} e fetišitšwe ka neteweke"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:521
+#, fuzzy
+msgid "{0} of memory was free"
+msgstr "{0} ya memori e be e lokologile"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:110
+#, fuzzy
+msgid "{0} of {1} in use"
+msgstr "{0} go {1} e a šomišwa"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:140
+#, fuzzy
+msgid "{0} of {1} in use ({2})"
+msgstr "{0} go {1} e a šomišwa ({2})"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Episode.swift:145 Sources/MonitorCore/ProcessTree.swift:654
+#, fuzzy
+msgid "{0} process"
+msgid_plural "{0} processes"
+msgstr[0] "tshepedišo e {0}"
+msgstr[1] "ditshepedišo tše {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:118
+#, fuzzy
+msgid "{0} request is waiting to be sent."
+msgid_plural "{0} requests are waiting to be sent."
+msgstr[0] "Kgopelo e {0} e letile go romelwa."
+msgstr[1] "Dikgopelo tše {0} di letile go romelwa."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Snapshot.swift:119 Sources/ResourceMonitor/MainWindow.swift:587
+#, fuzzy
+msgid "{0} second"
+msgid_plural "{0} seconds"
+msgstr[0] "motsotswana o {0}"
+msgstr[1] "metsotswana ye {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:399
+#, fuzzy
+msgid "{0} since {1}. {2} free then, {3} now"
+msgstr "{0} go tloga ka {1}. {2} e be e lokologile ka nako yeo, {3} bjale"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:136
+#, fuzzy
+msgid "{0} system processes aren't shown: macOS needs admin rights for them."
+msgid_plural "{0} system processes aren't shown: macOS needs admin rights for them."
+msgstr[0] "Tshepedišo ya sistimi e {0} ga e bontšhwe: macOS e nyaka ditokelo tša molaodi go e bontšha."
+msgstr[1] "Ditshepedišo tša sistimi tše {0} ga di bontšhwe: macOS e nyaka ditokelo tša molaodi go di bontšha."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:130
+#, fuzzy
+msgid "{0} up"
+msgstr "{0} godimo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:686 Sources/ResourceMonitor/MetricsView.swift:168 Sources/ResourceMonitor/WelcomeWindow.swift:199 Sources/ResourceMonitor/WelcomeWindow.swift:199
+#, fuzzy
+msgid "{0} used"
+msgstr "{0} e šomišitšwe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:205
+#, fuzzy
+msgid "{0} {1} full"
+msgstr "{0} {1} e tletše"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:24
+#, fuzzy
+msgid "{0}, grew by {1}"
+msgstr "{0}, e godile ka {1}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Starters.swift:224
+#, fuzzy
+msgid "{0}, now closed"
+msgstr "{0}, bjale e tswaletšwe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Starters.swift:223
+#, fuzzy
+msgid "{0}, through a program that has closed"
+msgstr "{0}, ka lenaneo leo le šetšego le tswaletšwe"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:31
+#, fuzzy
+msgid "{0}, wrote {1} in this time"
+msgstr "{0}, e ngwadile {1} nakong ye"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:30
+#, fuzzy
+msgid "{0}, {1} free"
+msgstr "{0}, {1} ye e lokologilego"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MacStyle.swift:43
+#, fuzzy
+msgid "{0}, {1} unread"
+msgstr "{0}, {1} tše di sa balwago"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:82 Sources/ResourceMonitor/WelcomeWindow.swift:83
+#, fuzzy
+msgid "{0}. {1}"
+msgstr "{0}. {1}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/GraphView.swift:100
+#, fuzzy
+msgid "{0}. {1}. {2}: {3}"
+msgstr "{0}. {1}. {2}: {3}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:393
+#, fuzzy
+msgid "{0}:"
+msgstr "{0}:"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:323
+#, fuzzy
+msgid "{0}: folders by size"
+msgstr "{0}: difoldara ka bogolo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:376
+#, fuzzy
+msgid "{0}: {1}."
+msgstr "{0}: {1}."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:681
+#, fuzzy
+msgid "↑ Up"
+msgstr "↑ Godimo"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:680
+#, fuzzy
+msgid "↓ Down"
+msgstr "↓ Fase"

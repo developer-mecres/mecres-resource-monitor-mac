@@ -51,6 +51,15 @@ final class ReadoutView: NSView {
 
     override var isFlipped: Bool { true }
 
+    /// Right to left (Arabic, Hebrew, Persian, Urdu): each row is mirrored,
+    /// the name on the right and the number on the left. The panel itself
+    /// stays where the user put it.
+    private var rtl: Bool { userInterfaceLayoutDirection == .rightToLeft }
+
+    private func mx(_ r: NSRect) -> NSRect {
+        rtl ? NSRect(x: bounds.width - r.maxX, y: r.minY, width: r.width, height: r.height) : r
+    }
+
     /// The section under a point of this view; `.all` on empty space.
     func topic(at p: NSPoint) -> HoverTopic {
         var y: CGFloat = 8
@@ -106,7 +115,7 @@ final class ReadoutView: NSView {
         NSColor(white: 1, alpha: 0.16).setFill()
         NSRect(x: 0, y: bar.minY, width: bar.width, height: 1).fill()
         let iconR = NSRect(x: ReadoutView.pad, y: bar.midY - 14, width: 28, height: 28)
-        NSApp.applicationIconImage?.draw(in: iconR, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+        NSApp.applicationIconImage?.draw(in: mx(iconR), from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
         let x = iconR.maxX + 8
         let w = max(bar.width - x - ReadoutView.pad, 0)
         draw("Mecres", in: NSRect(x: x, y: bar.midY - 16, width: w, height: 16),
@@ -120,10 +129,10 @@ final class ReadoutView: NSView {
     private func draw(_ s: String, in r: NSRect, font: NSFont, color: NSColor, right: Bool) -> CGFloat {
         let para = NSMutableParagraphStyle()
         para.lineBreakMode = .byTruncatingTail
-        para.alignment = right ? .right : .left
+        para.alignment = right != rtl ? .right : .left
         let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color, .paragraphStyle: para]
         let size = (s as NSString).size(withAttributes: attrs)
-        let box = NSRect(x: r.minX, y: r.midY - size.height / 2, width: r.width, height: size.height)
+        let box = mx(NSRect(x: r.minX, y: r.midY - size.height / 2, width: r.width, height: size.height))
         (s as NSString).draw(with: box, options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], attributes: attrs)
         return min(size.width, r.width)
     }

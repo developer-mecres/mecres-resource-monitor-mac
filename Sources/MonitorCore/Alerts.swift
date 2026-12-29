@@ -2,6 +2,9 @@
 // Each rule fires once when crossed, re-arms only after the value falls back
 // to its limit, and then waits out a cool-down. A plain value type owned by
 // the main actor: nothing here can race.
+//
+// Titles and detail labels are kept in English (AlertText.swift translates
+// them when shown); the sizes in them are in the user's language.
 
 public enum AlertKind: String, Codable, Sendable {
     case memory, cpu, storage
@@ -76,20 +79,20 @@ public struct AlertEngine {
             let pct = s.memPercent
             if crossed("mem", pct > Double(cfg.memLimit), now, 0) {
                 out.append(Alert(kind: .memory, at: now,
-                    title: "Memory use is \(Format.percent(pct)), over your \(cfg.memLimit)% limit",
-                    details: [Detail("Free RAM", Format.bytes(s.memFree)), Detail("In use", Format.bytes(s.memUsed))]))
+                    title: L10n.fill(AlertText.memoryTitle, [Format.percent(pct), cfg.memLimit]),
+                    details: [Detail(N_("Free RAM"), Format.bytes(s.memFree)), Detail(N_("In use"), Format.bytes(s.memUsed))]))
             }
         }
         if cfg.cpuAlert, crossed("cpu", s.cpuPercent > Double(cfg.cpuLimit), now, AlertLimits.cpuSustainSecs) {
-            out.append(Alert(kind: .cpu, at: now, title: "CPU above \(cfg.cpuLimit)% for 1 minute",
+            out.append(Alert(kind: .cpu, at: now, title: L10n.fill(AlertText.cpuTitle, [cfg.cpuLimit]),
                 details: [Detail("Now", Format.percent(s.cpuPercent))]))
         }
         if cfg.diskAlert {
             for v in s.volumes {
                 let pct = v.usedPercent
                 if crossed("disk:\(v.id)", pct > Double(cfg.diskLimit), now, 0) {
-                    out.append(Alert(kind: .storage, at: now, title: "\(v.label) is \(Format.percent(pct)) full",
-                        details: [Detail("Volume", v.label), Detail("Free", Format.bytes(v.free)), Detail("Total", Format.bytes(v.total))],
+                    out.append(Alert(kind: .storage, at: now, title: L10n.fill(AlertText.storageTitle, [v.label, Format.percent(pct)]),
+                        details: [Detail(N_("Volume"), v.label), Detail("Free", Format.bytes(v.free)), Detail(N_("Total"), Format.bytes(v.total))],
                         drive: v.label))
                 }
             }
@@ -97,12 +100,12 @@ public struct AlertEngine {
         if cfg.memSpike {
             let drop = memDrop(now, s.memFree)
             if crossed("mem_spike", drop >= AlertLimits.memSpikeBytes, now, 0) {
-                out.append(Alert(kind: .memorySpike, at: now, title: "Free RAM fell by \(Format.bytes(drop)) in 1 minute",
-                    details: [Detail("Free RAM now", Format.bytes(s.memFree))]))
+                out.append(Alert(kind: .memorySpike, at: now, title: L10n.fill(AlertText.memSpikeTitle, [Format.bytes(drop)]),
+                    details: [Detail(N_("Free RAM now"), Format.bytes(s.memFree))]))
             }
         }
         if cfg.cpuSpike, crossed("cpu_spike", cpuSpiking(now), now, 0) {
-            out.append(Alert(kind: .cpuSpike, at: now, title: "CPU jumped by 50 points and stayed up",
+            out.append(Alert(kind: .cpuSpike, at: now, title: AlertText.cpuSpikeTitle,
                 details: [Detail("Now", Format.percent(s.cpuPercent))]))
         }
         return out

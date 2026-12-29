@@ -377,7 +377,7 @@ public struct UsageHistory: Sendable {
             // The current minute, or the last one while this has just begun.
             let live = now.secs >= UsageHistory.fineSecs / 2 ? busy(cores) : []
             guard let top = live.first ?? fine.last?.cpuApps.first else { return nil }
-            return Detail("Used most", "\(name(top.app)), \(Format.percent(top.amount))")
+            return Detail(N_("Used most"), "\(name(top.app)), \(Format.percent(top.amount))")
         }
         // Compared with two minutes ago, so a jump just now is seen whole.
         if let before = fine.count >= 2 ? fine[fine.count - 2] : fine.last {
@@ -385,11 +385,11 @@ public struct UsageHistory: Sendable {
             var grew: [Int: Double] = [:]
             for (app, mem) in memNow { grew[app] = mem - (was[app] ?? 0) }
             if let top = UsageHistory.biggest(grew, min: 1024 * UsageHistory.mb, keep: 1).first {
-                return Detail("Grew most", "\(name(top.app)), +\(Format.bytes(UInt64(top.amount)))")
+                return Detail(N_("Grew most"), "\(name(top.app)), +\(Format.bytes(UInt64(top.amount)))")
             }
         }
         guard let top = UsageHistory.biggest(memNow, min: UsageHistory.memMin, keep: 1).first else { return nil }
-        return Detail("Uses most", "\(name(top.app)), \(Format.bytes(UInt64(top.amount)))")
+        return Detail(N_("Uses most"), "\(name(top.app)), \(Format.bytes(UInt64(top.amount)))")
     }
 
     // MARK: The file

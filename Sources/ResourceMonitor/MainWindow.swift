@@ -43,17 +43,17 @@ enum Page: Int, CaseIterable {
 
     var title: String {
         switch self {
-        case .overview: return "Overview"
-        case .activity: return "Activity"
-        case .memory: return "Memory"
-        case .cpu: return "CPU"
-        case .gpu: return "GPU"
-        case .network: return "Network"
-        case .disks: return "Disks"
-        case .display: return "Display modes"
-        case .settings: return "Settings"
-        case .help: return "Help and support"
-        case .about: return "About"
+        case .overview: return L("Overview")
+        case .activity: return L("Activity")
+        case .memory: return L("Memory")
+        case .cpu: return L("CPU")
+        case .gpu: return L("GPU")
+        case .network: return L("Network")
+        case .disks: return L("Disks")
+        case .display: return L("Display modes")
+        case .settings: return L("Settings")
+        case .help: return L("Help and support")
+        case .about: return L("About")
         }
     }
 
@@ -177,7 +177,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
         navStack.spacing = 2
         navStack.edgeInsets = NSEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
         navStack.translatesAutoresizingMaskIntoConstraints = false
-        let section = NSTextField(labelWithString: "Monitor")
+        let section = NSTextField(labelWithString: LC("sidebar heading\u{4}Monitor"))
         section.font = .systemFont(ofSize: 11, weight: .semibold)
         section.textColor = Mock.muted
         navStack.addArrangedSubview(section)
@@ -239,10 +239,12 @@ final class MainWindow: NSObject, NSWindowDelegate {
         metrics.navigate = { [weak self] p in self?.show(p) }
         activity.onAction = { [weak self] a in self?.suggestionAction(a) }
         activity.hasFullDiskAccess = { [weak host] in host?.hasFullDiskAccess ?? false }
-        displayButton = NSButton(title: "Display modes", target: self, action: #selector(openDisplay))
+        displayButton = NSButton(title: L("Display modes"), target: self, action: #selector(openDisplay))
         displayButton.bezelStyle = .rounded
         refreshNote.font = .systemFont(ofSize: 13)
         refreshNote.textColor = Mock.muted
+        refreshNote.lineBreakMode = .byTruncatingTail
+        refreshNote.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         for v in [displayButton, refreshNote, activity.titleView] as [NSView] {
             v.translatesAutoresizingMaskIntoConstraints = false
             panel.addSubview(v)
@@ -252,6 +254,8 @@ final class MainWindow: NSObject, NSWindowDelegate {
             displayButton.centerYAnchor.constraint(equalTo: pageTitle.centerYAnchor),
             refreshNote.trailingAnchor.constraint(equalTo: displayButton.leadingAnchor, constant: -12),
             refreshNote.centerYAnchor.constraint(equalTo: pageTitle.centerYAnchor),
+            // A long translation is cut short rather than run into the title.
+            refreshNote.leadingAnchor.constraint(greaterThanOrEqualTo: pageTitle.trailingAnchor, constant: 12),
             activity.titleView.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -28),
             activity.titleView.centerYAnchor.constraint(equalTo: pageTitle.centerYAnchor),
         ])
@@ -355,7 +359,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
         cpuPane.update(data)
         netPane.update(data)
         disksPane.update(data)
-        refreshNote.stringValue = "Updates every \(data.refreshSecs) s"
+        refreshNote.stringValue = L("Updates every {0} s", data.refreshSecs)
     }
 
     /// Called on every reading. Only the screen that shows does any work,
@@ -367,7 +371,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
         case .cpu: cpuPane.refresh()
         case .network: netPane.refresh()
         // A pause that ran out: the button says Pause again.
-        case .settings: pauseButton.title = host?.alertsPaused == true ? "Resume alerts" : "Pause alerts for 1 hour"
+        case .settings: pauseButton.title = host?.alertsPaused == true ? L("Resume alerts") : L("Pause alerts for 1 hour")
         default: break
         }
     }
@@ -396,9 +400,11 @@ final class MainWindow: NSObject, NSWindowDelegate {
     }
 
     private func head(_ s: String) -> NSTextField {
-        let t = NSTextField(labelWithString: s)
+        // Wraps, so a long translation stays inside the screen.
+        let t = NSTextField(wrappingLabelWithString: s)
         t.font = .systemFont(ofSize: 15, weight: .semibold)
         t.textColor = Mock.text
+        t.preferredMaxLayoutWidth = 560
         return t
     }
 
@@ -441,6 +447,9 @@ final class MainWindow: NSObject, NSWindowDelegate {
             self?.sync()
         }
         let b = NSButton(checkboxWithTitle: title, target: a, action: #selector(Action.fire(_:)))
+        // A long translation is cut short with "..." and shown whole on hover.
+        b.lineBreakMode = .byTruncatingTail
+        b.toolTip = title
         checks[key] = b
         return b
     }
@@ -500,21 +509,21 @@ final class MainWindow: NSObject, NSWindowDelegate {
         tempNote = note("")
         readoutNote = note("")
         // Display
-        var modeViews: [NSView] = [head("How do you want to see your numbers?")]
+        var modeViews: [NSView] = [head(L("How do you want to see your numbers?"))]
         let modes: [(DisplayMode, String, String)] = [
-            (.widget, "Desktop widget", "A small panel you can drag anywhere."),
-            (.taskbar, "Menu bar readout", "One or two numbers in the menu bar."),
-            (.sidebar, "Floating sidebar", "A panel along the left or right edge. It floats over windows; macOS can't reserve the space."),
+            (.widget, L("Desktop widget"), L("A small panel you can drag anywhere.")),
+            (.taskbar, L("Menu bar readout"), L("One or two numbers in the menu bar.")),
+            (.sidebar, L("Floating sidebar"), L("A panel along the left or right edge. It floats over windows; macOS can't reserve the space.")),
         ]
-        defer { modeViews.append(button("See previews of each") { [weak self] in self?.host?.showWelcome() }) }
+        defer { modeViews.append(button(L("See previews of each")) { [weak self] in self?.host?.showWelcome() }) }
         for (m, title, desc) in modes {
             let a = target { [weak self] _ in self?.host?.change { $0.displayMode = m; $0.displayChosen = true } }
             let r = NSButton(radioButtonWithTitle: title, target: a, action: #selector(Action.fire(_:)))
             radios[m] = r
             modeViews.append(row([r, note(desc)]))
         }
-        let metricsList: [(Metric, String)] = [(.cpu, "CPU"), (.ram, "Memory"), (.net, "Network"), (.disk, "Disk"),
-                                               (.gpu, "GPU"), (.temp, "Temperature")]
+        let metricsList: [(Metric, String)] = [(.cpu, L("CPU")), (.ram, L("Memory")), (.net, L("Network")), (.disk, L("Disk")),
+                                               (.gpu, L("GPU")), (.temp, L("Temperature"))]
         let tbChecks = metricsList.map { m, name in
             check("tb_\(m.rawValue)", name) { s, _ in Picks.toggle(&s.taskbarMetrics, m) }
         }
@@ -539,94 +548,99 @@ final class MainWindow: NSObject, NSWindowDelegate {
         modePreview.widthAnchor.constraint(equalToConstant: 460).isActive = true
         modePreview.heightAnchor.constraint(equalToConstant: 240).isActive = true
         showSection = form([
-            head("Widget and sidebar show"),
+            head(L("Widget and sidebar show")),
             row(showChecks),
-            note("Network is off by default."),
+            note(L("Network is off by default.")),
         ])
         widgetSection = form([
-            head("Desktop widget"),
-            check("ontop", "Always on top") { s, on in s.widgetOnTop = on },
-            check("click", "Click-through (Control-Option-Command-M turns it off)") { s, on in s.widgetClickThrough = on },
-            row([NSTextField(labelWithString: "Opacity"), popup("opacity", ["100%", "85%", "70%", "50%"]) { s, i in s.widgetOpacity = [100, 85, 70, 50][i] }]),
+            head(L("Desktop widget")),
+            check("ontop", L("Always on top")) { s, on in s.widgetOnTop = on },
+            check("click", L("Click-through (Control-Option-Command-M turns it off)")) { s, on in s.widgetClickThrough = on },
+            row([NSTextField(labelWithString: L("Opacity")), popup("opacity", ["100%", "85%", "70%", "50%"]) { s, i in s.widgetOpacity = [100, 85, 70, 50][i] }]),
         ])
         barSection = form([
-            head("Menu bar readout shows (pick up to two)"),
+            head(L("Menu bar readout shows (pick up to two)")),
             row(tbChecks),
             readoutNote,
         ])
         sideSection = form([
-            head("Floating sidebar"),
-            row([NSTextField(labelWithString: "Edge"), popup("edge", ["Left", "Right"]) { s, i in s.sidebarEdge = i == 0 ? .left : .right },
-                 NSTextField(labelWithString: "Width"), popup("width", ["180", "240", "300", "360"]) { s, i in s.sidebarWidth = [180, 240, 300, 360][i] },
-                 NSTextField(labelWithString: "Display"), popup("monitor", ["Main display"]) { s, i in s.sidebarMonitor = i }]),
+            head(L("Floating sidebar")),
+            row([NSTextField(labelWithString: LC("screen edge\u{4}Edge")),
+                 popup("edge", [LC("screen edge\u{4}Left"), LC("screen edge\u{4}Right")]) { s, i in s.sidebarEdge = i == 0 ? .left : .right },
+                 NSTextField(labelWithString: L("Width")), popup("width", ["180", "240", "300", "360"]) { s, i in s.sidebarWidth = [180, 240, 300, 360][i] },
+                 NSTextField(labelWithString: LC("monitor\u{4}Display")), popup("monitor", [L("Main display")]) { s, i in s.sidebarMonitor = i }]),
         ])
         forms[.display] = form(modeViews + [modePreview, gap(), widgetSection, barSection, sideSection, showSection])
 
         // Settings
-        pauseButton = button("Pause alerts for 1 hour") { [weak self] in self?.host?.toggleAlertPause() }
-        blockedButton = button("Notifications are off in System Settings...") { [weak self] in
+        pauseButton = button(L("Pause alerts for 1 hour")) { [weak self] in self?.host?.toggleAlertPause() }
+        blockedButton = button(L("Notifications are off in System Settings...")) { [weak self] in
             self?.host?.openSystemSettingsNotifications()
         }
         blockedButton.isHidden = true
         forms[.settings] = form([
-            head("General"),
-            row([NSTextField(labelWithString: "Refresh every"),
-                 popup("refresh", ["1 second", "3 seconds", "5 seconds", "10 seconds"]) { s, i in s.refreshSecs = refreshChoices[i] }]),
-            check("login", "Open at login") { s, on in s.startWithOS = on },
-            row([NSTextField(labelWithString: "Menu bar icon shows"),
+            head(L("General")),
+            // The language is the one macOS gives this app; there is no picker here.
+            note(L("Language: {0}", L10n.shared.language.native)),
+            note(L("Change it in System Settings > General > Language & Region > Applications")),
+            row([NSTextField(labelWithString: L("Refresh every")),
+                 popup("refresh", refreshChoices.map { LN("{0} second", "{0} seconds", $0) }) { s, i in s.refreshSecs = refreshChoices[i] }]),
+            check("login", L("Open at login")) { s, on in s.startWithOS = on },
+            row([NSTextField(labelWithString: L("Menu bar icon shows")),
                  popup("tray", MainWindow.trayChoices.map(\.1)) { s, i in s.trayShows = MainWindow.trayChoices[i].0 }]),
-            check("notify", "Show alert notifications") { s, on in s.notifications = on },
+            check("notify", L("Show alert notifications")) { s, on in s.notifications = on },
             blockedButton,
-            gap(), head("Alerts"),
-            row([check("mem", "Memory above") { s, on in s.memAlert = on }, number("memLimit", 10...99) { s, v in s.memLimit = Int(v) }, NSTextField(labelWithString: "%")]),
-            row([check("cpu", "CPU above") { s, on in s.cpuAlert = on }, number("cpuLimit", 50...100) { s, v in s.cpuLimit = Int(v) }, NSTextField(labelWithString: "% for 1 minute")]),
-            row([check("disk", "Storage above") { s, on in s.diskAlert = on }, number("diskLimit", 50...99) { s, v in s.diskLimit = Int(v) }, NSTextField(labelWithString: "% full")]),
-            row([check("spike", "Storage spike: a folder grows by") { s, on in s.storageSpike = on },
-                 number("spikeGB", 0.5...100, step: 0.5) { s, v in s.spikeGB = v }, NSTextField(labelWithString: "GB within"),
-                 popup("window", ["30 seconds", "1 minute", "5 minutes"]) { s, i in s.spikeWindowSecs = spikeWindows[i] }]),
-            check("memSpike", "Memory spike (free RAM falls 3 GB in a minute)") { s, on in s.memSpike = on },
-            check("cpuSpike", "CPU spike (jumps 50 points and stays up)") { s, on in s.cpuSpike = on },
-            note("There are no network alerts."),
+            gap(), head(L("Alerts")),
+            // The control sits inside the sentence, so the words around it are
+            // translated as short pieces.
+            row([check("mem", L("Memory above")) { s, on in s.memAlert = on }, number("memLimit", 10...99) { s, v in s.memLimit = Int(v) }, NSTextField(labelWithString: "%")]),
+            row([check("cpu", L("CPU above")) { s, on in s.cpuAlert = on }, number("cpuLimit", 50...100) { s, v in s.cpuLimit = Int(v) }, NSTextField(labelWithString: L("% for 1 minute"))]),
+            row([check("disk", L("Storage above")) { s, on in s.diskAlert = on }, number("diskLimit", 50...99) { s, v in s.diskLimit = Int(v) }, NSTextField(labelWithString: L("% full"))]),
+            row([check("spike", L("Storage spike: a folder grows by")) { s, on in s.storageSpike = on },
+                 number("spikeGB", 0.5...100, step: 0.5) { s, v in s.spikeGB = v }, NSTextField(labelWithString: L("GB within")),
+                 popup("window", spikeWindows.map { Format.window($0) }) { s, i in s.spikeWindowSecs = spikeWindows[i] }]),
+            check("memSpike", L("Memory spike (free RAM falls 3 GB in a minute)")) { s, on in s.memSpike = on },
+            check("cpuSpike", L("CPU spike (jumps 50 points and stays up)")) { s, on in s.cpuSpike = on },
+            note(L("There are no network alerts.")),
             pauseButton,
-            gap(), head("Drives to monitor"),
-            note("Choose which drives to monitor on the Disks screen: tick or untick each drive there. Turned-off drives leave "
-                 + "the screens, the readouts and the alerts. New drives start on."),
-            button("Choose drives on the Disks screen", symbol: "internaldrive") { [weak self] in self?.show(.disks) },
-            gap(), head("More to show"),
-            check("gpu", "Show GPU") { s, on in s.setShowGPU(on) },
+            gap(), head(L("Drives to monitor")),
+            note(L("Choose which drives to monitor on the Disks screen: tick or untick each drive there. Turned-off drives leave the screens, the readouts and the alerts. New drives start on.")),
+            button(L("Choose drives on the Disks screen"), symbol: "internaldrive") { [weak self] in self?.show(.disks) },
+            gap(), head(L("More to show")),
+            check("gpu", L("Show GPU")) { s, on in s.setShowGPU(on) },
             gpuNote,
-            check("temp", "Show temperature") { s, on in s.setShowTemp(on) },
+            check("temp", L("Show temperature")) { s, on in s.setShowTemp(on) },
             tempNote,
-            gap(), head("Processes"),
-            check("killWarn", "Warn before ending a process") { s, on in s.killWarning = on },
-            note("The warning lists the windows that may lose unsaved work. \"Don't show this again\" in it turns this off."),
-            gap(), head("Privacy"),
-            check("share", "Share usage and diagnostic data") { s, on in
+            gap(), head(L("Processes")),
+            check("killWarn", L("Warn before ending a process")) { s, on in s.killWarning = on },
+            note(L("The warning lists the windows that may lose unsaved work. \"Don't show this again\" in it turns this off.")),
+            gap(), head(L("Privacy")),
+            check("share", L("Share usage and diagnostic data")) { s, on in
                 s.shareData = on
                 // A clear choice here also answers the EU/UK question.
                 if s.consent != .unknown || on { s.consent = on ? .granted : .denied }
             },
-            note("Never sent: file, folder or app names, anything you type, or any personal or financial information."),
+            note(L("Never sent: file, folder or app names, anything you type, or any personal or financial information.")),
         ])
 
         // Help and support
         rateText.preferredMaxLayoutWidth = 520
         // The two rating buttons: small, in one row, with coloured faces.
         let rateButtons = [true, false].map { liked -> NSButton in
-            let b = button(liked ? "Happy" : "Angry") { [weak self] in self?.rated(liked) }
+            let b = button(liked ? L("Happy") : L("Angry")) { [weak self] in self?.rated(liked) }
             b.image = Face.image(happy: liked)
             b.imagePosition = .imageLeading
             return b
         }
-        ticketsButton = button("My tickets", symbol: "tray") { [weak self] in self?.host?.showTickets() }
+        ticketsButton = button(L("My tickets"), symbol: "tray") { [weak self] in self?.host?.showTickets() }
         forms[.help] = form([
-            head("Get help"),
-            row([button("Contact support", symbol: "lifepreserver") { [weak self] in self?.host?.showSupport() },
-                 note("Send a support request. We reply by email.")]),
-            row([ticketsButton, note("Your requests and our replies.")]),
-            row([button("Submit feedback", symbol: "bubble.left") { [weak self] in self?.host?.showFeedback() },
-                 note("Ideas, bugs, anything you'd change.")]),
-            gap(), head("How is Mecres Resource Monitor working for you?"),
+            head(L("Get help")),
+            row([button(L("Contact support"), symbol: "lifepreserver") { [weak self] in self?.host?.showSupport() },
+                 note(L("Send a support request. We reply by email."))]),
+            row([ticketsButton, note(L("Your requests and our replies."))]),
+            row([button(L("Submit feedback"), symbol: "bubble.left") { [weak self] in self?.host?.showFeedback() },
+                 note(L("Ideas, bugs, anything you'd change."))]),
+            gap(), head(L("How is Mecres Resource Monitor working for you?")),
             row(rateButtons),
             rateText,
         ])
@@ -634,17 +648,17 @@ final class MainWindow: NSObject, NSWindowDelegate {
         // About
         forms[.about] = form([
             aboutHeader(),
-            gap(), head("Updates"),
-            check("autoUpdate", "Install updates automatically") { s, on in s.autoUpdate = on },
-            check("beta", "Get beta versions") { s, on in s.beta = on },
-            button("Check for updates") { [weak self] in self?.host?.checkForUpdates() },
+            gap(), head(L("Updates")),
+            check("autoUpdate", L("Install updates automatically")) { s, on in s.autoUpdate = on },
+            check("beta", L("Get beta versions")) { s, on in s.beta = on },
+            button(L("Check for updates")) { [weak self] in self?.host?.checkForUpdates() },
             note(host?.updateNote ?? ""),
-            gap(), head("Security", symbol: "lock.shield"),
+            gap(), head(L("Security"), symbol: "lock.shield"),
             note(host?.scanText ?? ""),
-            gap(), head("Open source"),
-            note("The full code is public under the GNU AGPL 3.0, so anyone can check what the app does."),
-            button("View source code") { [weak self] in if let h = self?.host { h.openLink(h.repoURL) } },
-            button("Privacy policy") { [weak self] in self?.host?.openLink("https://mecres.com/privacy-resource-monitor") },
+            gap(), head(L("Open source")),
+            note(L("The full code is public under the GNU AGPL 3.0, so anyone can check what the app does.")),
+            button(L("View source code")) { [weak self] in if let h = self?.host { h.openLink(h.repoURL) } },
+            button(L("Privacy policy")) { [weak self] in self?.host?.openLink("https://mecres.com/privacy-resource-monitor") },
             gap(),
             note("\u{a9} 2026 Mecres LLC"),
         ])
@@ -681,7 +695,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
     }
 
     static func ticketsTitle(_ unread: Int) -> String {
-        unread > 0 ? "My tickets (\(unread))" : "My tickets"
+        unread > 0 ? L("My tickets ({0})", unread) : L("My tickets")
     }
 
     /// The unread badge, on Help and support and its My tickets button.
@@ -691,14 +705,14 @@ final class MainWindow: NSObject, NSWindowDelegate {
         for b in navButtons where b.page == .help { b.badge = n }
     }
 
-    static let trayChoices: [(TrayShows, String)] = [(.cpu, "CPU"), (.ram, "Memory"), (.net, "Network"), (.temp, "Temperature"),
-                                                     (.iconOnly, "Mecres icon")]
+    static let trayChoices: [(TrayShows, String)] = [(.cpu, L("CPU")), (.ram, L("Memory")), (.net, L("Network")), (.temp, L("Temperature")),
+                                                     (.iconOnly, L("Mecres icon"))]
 
     private func rated(_ liked: Bool) {
         FeedbackWindow.show(liked: liked) // Nothing is sent until it closes.
         rateText.stringValue = liked
-            ? "Thank you for the feedback, and for your continued trust and support! If you're feeling generous, a review on TrustRadius or Capterra helps other people find us."
-            : "We're sorry it isn't working well for you. Details in the feedback window help us fix it."
+            ? L("Thank you for the feedback, and for your continued trust and support! If you're feeling generous, a review on TrustRadius or Capterra helps other people find us.")
+            : L("We're sorry it isn't working well for you. Details in the feedback window help us fix it.")
     }
 
     /// Puts every control in step with the settings. A number box being
@@ -711,7 +725,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
         barSection.isHidden = c.displayMode != .taskbar
         sideSection.isHidden = c.displayMode != .sidebar
         showSection.isHidden = c.displayMode == .taskbar
-        pauseButton.title = host?.alertsPaused == true ? "Resume alerts" : "Pause alerts for 1 hour"
+        pauseButton.title = host?.alertsPaused == true ? L("Resume alerts") : L("Pause alerts for 1 hour")
         if page == .settings { blockedButton.isHidden = !(host?.notificationsBlocked ?? false) }
         let on: [String: Bool] = [
             "ontop": c.widgetOnTop, "click": c.widgetClickThrough, "login": c.startWithOS, "notify": c.notifications,
@@ -738,14 +752,14 @@ final class MainWindow: NSObject, NSWindowDelegate {
         checks["gpu"]?.isEnabled = gpuOK || c.showGPU
         checks["temp"]?.isEnabled = tempOK || c.showTemp
         gpuNote.stringValue = gpuOK
-            ? "Adds a GPU screen and a GPU graph on Overview, and GPU to the widget and sidebar. Off by default."
-            : "This Mac doesn't report GPU use the app can read."
+            ? L("Adds a GPU screen and a GPU graph on Overview, and GPU to the widget and sidebar. Off by default.")
+            : L("This Mac doesn't report GPU use the app can read.")
         tempNote.stringValue = tempOK
-            ? "Adds a temperature graph on Overview, and temperature to the widget, the sidebar and the menu bar. Off by default."
-            : "This Mac doesn't report a temperature the app can read."
+            ? L("Adds a temperature graph on Overview, and temperature to the widget, the sidebar and the menu bar. Off by default.")
+            : L("This Mac doesn't report a temperature the app can read.")
         readoutNote.stringValue = c.displayMode == .taskbar
-            ? "Changes show in the menu bar at once."
-            : "These show in the menu bar while the display mode is Menu bar readout. Changes take effect at once."
+            ? L("Changes show in the menu bar at once.")
+            : L("These show in the menu bar while the display mode is Menu bar readout. Changes take effect at once.")
         if let t = popups["tray"], t.numberOfItems > 3 { t.item(at: 3)?.isHidden = !(c.showTemp && tempOK) }
         for b in navButtons where b.page == .gpu { b.isHidden = !(c.showGPU && gpuOK) }
         if page == .gpu && !(c.showGPU && gpuOK) { show(.overview) }
@@ -757,7 +771,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
             let n = max(NSScreen.screens.count, 1)
             if p.numberOfItems != n {
                 p.removeAllItems()
-                p.addItems(withTitles: (0..<n).map { $0 == 0 ? "Main display" : "Display \($0 + 1)" })
+                p.addItems(withTitles: (0..<n).map { $0 == 0 ? L("Main display") : L("Display {0}", $0 + 1) })
             }
             // A display that's gone shows as the main one, where the sidebar goes.
             p.selectItem(at: c.sidebarMonitor < n ? c.sidebarMonitor : 0)

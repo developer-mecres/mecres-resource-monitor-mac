@@ -2,6 +2,7 @@
 // a blue marker, and the white main panel.
 
 import AppKit
+import MonitorCore
 
 enum Mock {
     static let windowBG = NSColor(srgbRed: 0xEC / 255, green: 0xEC / 255, blue: 0xEE / 255, alpha: 1)
@@ -39,7 +40,7 @@ final class NavButton: NSButton {
     /// Unread support replies; 0 shows nothing.
     var badge = 0 {
         didSet {
-            setAccessibilityLabel(badge > 0 ? "\(page.title), \(badge) unread" : page.title)
+            setAccessibilityLabel(badge > 0 ? L("{0}, {1} unread", page.title, badge) : page.title)
             needsDisplay = true
         }
     }
@@ -72,26 +73,36 @@ final class NavButton: NSButton {
             Mock.accent.withAlphaComponent(0.35).setStroke()
             NSBezierPath(roundedRect: r.insetBy(dx: 0.5, dy: 0.5), xRadius: 6, yRadius: 6).stroke()
         }
+        // Right to left: the marker, icon and name start at the right edge,
+        // the badge sits on the left.
+        let rtl = userInterfaceLayoutDirection == .rightToLeft
+        func lead(_ x: CGFloat, _ w: CGFloat) -> CGFloat { rtl ? r.maxX - x - w : r.minX + x }
         if isCurrent {
             Mock.accent.setFill()
-            NSBezierPath(roundedRect: NSRect(x: 0, y: r.midY - 8, width: 3, height: 16), xRadius: 1.5, yRadius: 1.5).fill()
+            NSBezierPath(roundedRect: NSRect(x: lead(0, 3), y: r.midY - 8, width: 3, height: 16), xRadius: 1.5, yRadius: 1.5).fill()
         }
-        NavButton.icon(page, in: NSRect(x: 10, y: r.midY - 8, width: 16, height: 16))
+        NavButton.icon(page, in: NSRect(x: lead(10, 16), y: r.midY - 8, width: 16, height: 16))
+        let n = "\(badge)" as NSString
+        let small: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 11, weight: .semibold),
+                                                    .foregroundColor: NSColor.white]
+        let badgeSize = n.size(withAttributes: small)
+        let badgeW = max(16, badgeSize.width + 8)
+        // A long name is cut short with "..." before the badge.
+        let para = NSMutableParagraphStyle()
+        para.lineBreakMode = .byTruncatingTail
+        para.alignment = rtl ? .right : .left
         let attrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 14, weight: isCurrent ? .semibold : .regular),
-                                                    .foregroundColor: hovering && !isCurrent ? Mock.accent : Mock.text]
+                                                    .foregroundColor: hovering && !isCurrent ? Mock.accent : Mock.text,
+                                                    .paragraphStyle: para]
         let s = page.title as NSString
-        let h = s.size(withAttributes: attrs).height
-        s.draw(at: NSPoint(x: 36, y: r.midY - h / 2), withAttributes: attrs)
+        let h = ceil(s.size(withAttributes: attrs).height) + 1
+        let room = max(r.width - 36 - (badge > 0 ? badgeW + 16 : 8), 10)
+        s.draw(in: NSRect(x: lead(36, room), y: r.midY - h / 2, width: room, height: h), withAttributes: attrs)
         if badge > 0 {
-            let n = "\(badge)" as NSString
-            let small: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 11, weight: .semibold),
-                                                        .foregroundColor: NSColor.white]
-            let size = n.size(withAttributes: small)
-            let w = max(16, size.width + 8)
-            let dot = NSRect(x: r.maxX - w - 8, y: r.midY - 8, width: w, height: 16)
+            let dot = NSRect(x: rtl ? r.minX + 8 : r.maxX - badgeW - 8, y: r.midY - 8, width: badgeW, height: 16)
             Mock.accent.setFill()
             NSBezierPath(roundedRect: dot, xRadius: 8, yRadius: 8).fill()
-            n.draw(at: NSPoint(x: dot.midX - size.width / 2, y: dot.midY - size.height / 2), withAttributes: small)
+            n.draw(at: NSPoint(x: dot.midX - badgeSize.width / 2, y: dot.midY - badgeSize.height / 2), withAttributes: small)
         }
         if window?.firstResponder === self {
             NSColor.keyboardFocusIndicatorColor.setStroke()
@@ -292,7 +303,7 @@ enum Face {
             mouth.stroke()
             return true
         }
-        img.accessibilityDescription = happy ? "Happy" : "Angry"
+        img.accessibilityDescription = happy ? L("Happy") : L("Angry")
         return img
     }
 }
@@ -337,7 +348,8 @@ final class NumberBox: NSObject, NSTextFieldDelegate {
         stepper.action = #selector(stepped)
     }
 
-    private static func text(_ v: Double) -> String { String(format: "%g", v) }
+    /// With the language's decimal separator; typing either "," or "." works.
+    private static func text(_ v: Double) -> String { LNumG(v) }
 
     private var typed: Double? {
         let s = field.stringValue.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)

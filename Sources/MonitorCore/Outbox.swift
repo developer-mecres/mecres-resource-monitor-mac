@@ -105,17 +105,17 @@ public enum OutboxRules {
 }
 
 public enum OutboxText {
-    public static let kept = "We can't be reached right now. It's kept on this Mac and is sent by itself once the connection is back."
-    public static let privacy = "If it can't be sent right away, it is kept on this Mac until it is, for at most 7 days."
-    public static let supportPrivacy = "If it can't be sent right away, it is kept on this Mac, for at most 30 days."
-    public static let draft = "We couldn't confirm that this request reached us. Please check it and send it again."
-    public static let refusedTitle = "Your support request couldn't be sent"
-    public static let refusedBody = "Your text is kept. Open Contact support to send it again."
-    public static let sentTitle = "Your support request was sent"
+    public static let kept = L("We can't be reached right now. It's kept on this Mac and is sent by itself once the connection is back.")
+    public static let privacy = L("If it can't be sent right away, it is kept on this Mac until it is, for at most 7 days.")
+    public static let supportPrivacy = L("If it can't be sent right away, it is kept on this Mac, for at most 30 days.")
+    public static let draft = L("We couldn't confirm that this request reached us. Please check it and send it again.")
+    public static let refusedTitle = L("Your support request couldn't be sent")
+    public static let refusedBody = L("Your text is kept. Open Contact support to send it again.")
+    public static let sentTitle = L("Your support request was sent")
 
     /// For the ticket list. Empty when nothing waits.
     public static func waiting(_ n: Int) -> String {
-        n == 0 ? "" : n == 1 ? "1 request is waiting to be sent." : "\(n) requests are waiting to be sent."
+        n == 0 ? "" : LN("{0} request is waiting to be sent.", "{0} requests are waiting to be sent.", n)
     }
 }
 

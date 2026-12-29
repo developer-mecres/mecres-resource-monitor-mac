@@ -204,7 +204,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         DistributedNotificationCenter.default().addObserver(self, selector: #selector(showActivityFromOtherCopy),
                                                             name: AppDelegate.showActivityNote, object: nil)
         if !saved {
-            notifier.post(title: "Settings can't be saved", body: "The app's data folder can't be written. Changes last until you quit.", entryID: nil)
+            notifier.post(title: L("Settings can't be saved"), body: L("The app's data folder can't be written. Changes last until you quit."), entryID: nil)
         }
         // Take a first reading now so the first numbers shown are real (CPU
         // and network need two readings), then the first tick in half a second.
@@ -266,14 +266,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     /// A menu bar app shows no main menu, but macOS only runs Command-X, C,
     /// V, A and Z in text fields through an Edit menu's key equivalents.
     private func installEditMenu() {
-        let edit = NSMenu(title: "Edit")
-        edit.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
-        edit.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "Z") // Capital: with Shift.
+        let edit = NSMenu(title: L("Edit"))
+        edit.addItem(withTitle: L("Undo"), action: Selector(("undo:")), keyEquivalent: "z")
+        edit.addItem(withTitle: L("Redo"), action: Selector(("redo:")), keyEquivalent: "Z") // Capital: with Shift.
         edit.addItem(.separator())
-        edit.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        edit.addItem(withTitle: L("Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: L("Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: L("Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: L("Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         let main = NSMenu()
         // The first item is where macOS puts the app's own menu.
         for submenu in [NSMenu(), edit] {
@@ -373,7 +373,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
                 let memory = a.kind.filter == ChartMetric.memory.filter
                 if memory || a.kind.filter == ChartMetric.cpu.filter, let c = usage.cause(memory: memory, cores: AppDelegate.cores) {
                     e.details.insert(c, at: 0)
-                    why = "\(c.label): \(c.value)."
+                    why = L("{0}: {1}.", AlertText.label(c.label), AlertText.value(c.value))
                 }
                 nextID += 1
                 if a.kind == .storageSpike, let i = infos.firstIndex(where: { $0.label == a.drive }) {
@@ -396,7 +396,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
                 if newest.kind == .storageSpike, let id = lastID {
                     noteSpike(id, more: more, now: s.at) // Its cause is known within seconds.
                 } else {
-                    notifier.post(title: newest.title, body: AppDelegate.noteText(why, more: more), entryID: lastID)
+                    notifier.post(title: AlertText.title(newest.kind, newest.title), body: AppDelegate.noteText(why, more: more), entryID: lastID)
                 }
             }
             main?.activity.show(entries)
@@ -464,7 +464,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     /// The text under a notification's title.
     private static func noteText(_ why: String?, more: Int) -> String {
         let why = why.map { "\($0) " } ?? ""
-        return more > 0 ? "\(why)And \(more) more. Click to see details." : "\(why)Click to see details."
+        // English always says "And 1 more"; other languages get their plural forms.
+        return why + (more > 0 ? LN("And {0} more. Click to see details.", "And {0} more. Click to see details.", more)
+                               : L("Click to see details."))
     }
 
     /// Adds a spike to the alert it goes on from. False when that alert is
@@ -534,7 +536,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         spikeNote = nil
         guard let e = entries.first(where: { $0.id == id }) else { return }
         let why = episodes.first { $0.entry == id }?.line
-        notifier.post(title: e.title, body: AppDelegate.noteText(why, more: n.more), entryID: id)
+        notifier.post(title: AlertText.title(e.kind, e.title), body: AppDelegate.noteText(why, more: n.more), entryID: id)
     }
 
     // MARK: GPU and temperature
@@ -578,7 +580,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         settingsDate = Store.settingsModified()
         if !ok && !toldSaveFailed {
             toldSaveFailed = true
-            notifier.post(title: "Settings can't be saved", body: "The app's data folder can't be written. Changes last until you quit.", entryID: nil)
+            notifier.post(title: L("Settings can't be saved"), body: L("The app's data folder can't be written. Changes last until you quit."), entryID: nil)
         }
     }
 
@@ -615,7 +617,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     }
 
     private func lines() -> [ReadoutLine] {
-        guard let s = last else { return [ReadoutLine(text: "Reading...", level: 0), ReadoutLine(text: "", level: 0, kind: .brand)] }
+        guard let s = last else { return [ReadoutLine(text: L("Reading..."), level: 0), ReadoutLine(text: "", level: 0, kind: .brand)] }
         let metrics = cfg.visible(cfg.displayMode == .sidebar ? cfg.sidebarMetrics : cfg.widgetMetrics)
         // A line between each part, and the Mecres bar at the bottom.
         var out: [ReadoutLine] = []
@@ -635,7 +637,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
                 return l
             }
         }
-        if metrics.isEmpty { out.append(ReadoutLine(text: "Nothing picked. Pick under Display.", level: 0)) }
+        if metrics.isEmpty { out.append(ReadoutLine(text: L("Nothing picked. Pick under Display."), level: 0)) }
         out.append(ReadoutLine(text: "", level: 0, kind: .brand))
         return out
     }
@@ -651,15 +653,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         if compact {
             // The menu bar readout: only the numbers, each with its short name.
             switch m {
-            case .cpu: return [ReadoutLine(text: "CPU \(Format.percent(s.cpuPercent))", level: level(s.cpuPercent, cfg.cpuLimit, color))]
-            case .ram: return [ReadoutLine(text: "RAM \(Format.percent(s.memPercent))", level: level(s.memPercent, cfg.memLimit, color))]
+            case .cpu: return [ReadoutLine(text: L("CPU {0}", Format.percent(s.cpuPercent)), level: level(s.cpuPercent, cfg.cpuLimit, color))]
+            case .ram: return [ReadoutLine(text: L("RAM {0}", Format.percent(s.memPercent)), level: level(s.memPercent, cfg.memLimit, color))]
             case .net: return [ReadoutLine(text: "\u{2193}\(Format.mbps(s.netDownBps))", level: 0)]
             case .disk:
                 guard let v = s.volumes.max(by: { $0.usedPercent < $1.usedPercent }) else { return [] }
-                return [ReadoutLine(text: "Disk \(Format.percent(v.usedPercent))", level: level(v.usedPercent, cfg.diskLimit, color))]
+                return [ReadoutLine(text: L("Disk {0}", Format.percent(v.usedPercent)), level: level(v.usedPercent, cfg.diskLimit, color))]
             case .gpu:
                 guard let g = s.gpuPercent else { return [] }
-                return [ReadoutLine(text: "GPU \(Format.percent(g))", level: 0)]
+                return [ReadoutLine(text: L("GPU {0}", Format.percent(g)), level: 0)]
             case .temp:
                 guard let t = s.tempC else { return [] }
                 return [ReadoutLine(text: Format.temp(t), level: 0)]
@@ -669,28 +671,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         // value on the right, so nothing is cut off even 180 points wide.
         switch m {
         case .cpu:
-            return [ReadoutLine(text: "CPU", right: Format.percent(s.cpuPercent), level: level(s.cpuPercent, cfg.cpuLimit, color), kind: .label)]
+            return [ReadoutLine(text: L("CPU"), right: Format.percent(s.cpuPercent), level: level(s.cpuPercent, cfg.cpuLimit, color), kind: .label)]
         case .ram:
-            return [ReadoutLine(text: "Memory", right: Format.percent(s.memPercent), level: level(s.memPercent, cfg.memLimit, color), kind: .label),
-                    ReadoutLine(text: "Free", right: Format.bytes(s.memFree), level: 0, kind: .sub)]
+            return [ReadoutLine(text: L("Memory"), right: Format.percent(s.memPercent), level: level(s.memPercent, cfg.memLimit, color), kind: .label),
+                    ReadoutLine(text: LC("memory\u{4}Free"), right: Format.bytes(s.memFree), level: 0, kind: .sub)]
         case .net:
-            return [ReadoutLine(text: "Network", level: 0, kind: .label),
-                    ReadoutLine(text: "\u{2193} Down", right: Format.mbps(s.netDownBps), level: 0),
-                    ReadoutLine(text: "\u{2191} Up", right: Format.mbps(s.netUpBps), level: 0)]
+            return [ReadoutLine(text: L("Network"), level: 0, kind: .label),
+                    ReadoutLine(text: L("\u{2193} Down"), right: Format.mbps(s.netDownBps), level: 0),
+                    ReadoutLine(text: L("\u{2191} Up"), right: Format.mbps(s.netUpBps), level: 0)]
         case .disk:
-            var out = [ReadoutLine(text: "Disks", level: 0, kind: .label)]
-            if s.volumes.isEmpty { out.append(ReadoutLine(text: "None monitored", level: 0, kind: .sub)) }
+            var out = [ReadoutLine(text: L("Disks"), level: 0, kind: .label)]
+            if s.volumes.isEmpty { out.append(ReadoutLine(text: L("None monitored"), level: 0, kind: .sub)) }
             for v in s.volumes {
-                out.append(ReadoutLine(text: v.label, right: "\(Format.percent(v.usedPercent)) used", level: level(v.usedPercent, cfg.diskLimit, color)))
-                out.append(ReadoutLine(text: "Free", right: Format.bytes(v.free), level: 0, kind: .sub))
+                out.append(ReadoutLine(text: v.label, right: L("{0} used", Format.percent(v.usedPercent)), level: level(v.usedPercent, cfg.diskLimit, color)))
+                out.append(ReadoutLine(text: LC("free space\u{4}Free"), right: Format.bytes(v.free), level: 0, kind: .sub))
             }
             return out
         case .gpu:
             guard let g = s.gpuPercent else { return [] }
-            return [ReadoutLine(text: "GPU", right: Format.percent(g), level: 0, kind: .label)]
+            return [ReadoutLine(text: L("GPU"), right: Format.percent(g), level: 0, kind: .label)]
         case .temp:
             guard let t = s.tempC else { return [] }
-            return [ReadoutLine(text: "Temperature", right: Format.temp(t), level: 0, kind: .label)]
+            return [ReadoutLine(text: L("Temperature"), right: Format.temp(t), level: 0, kind: .label)]
         }
     }
 
@@ -738,8 +740,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     /// the numbers.
     private func updateTip(_ button: NSStatusBarButton) {
         guard let s = last else { return }
-        var tip = "Mecres Resource Monitor\nCPU \(Format.percent(s.cpuPercent))  Memory \(Format.percent(s.memPercent))"
-        if let p = pausedUntil, p > s.at { tip += "\nAlerts paused" }
+        var tip = "Mecres Resource Monitor\n" + L("CPU {0}  Memory {1}", Format.percent(s.cpuPercent), Format.percent(s.memPercent))
+        if let p = pausedUntil, p > s.at { tip += "\n" + L("Alerts paused") }
         guard tip != shownTip else { return }
         shownTip = tip
         button.toolTip = nil
@@ -826,16 +828,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         let c = cfg
         let mode: String
         switch c.displayMode {
-        case .widget: mode = "Showing as: desktop widget."
-        case .taskbar: mode = "Showing as: menu bar readout."
-        case .sidebar: mode = "Showing as: floating sidebar."
+        case .widget: mode = L("Showing as: desktop widget.")
+        case .taskbar: mode = L("Showing as: menu bar readout.")
+        case .sidebar: mode = L("Showing as: floating sidebar.")
         }
-        let spike = c.storageSpike ? "On: alert when a folder grows by \(String(format: "%g", c.spikeGB)) GB within \(Format.window(c.spikeWindowSecs))." : "Off."
+        let spike = c.storageSpike
+            ? L("On: alert when a folder grows by {0} GB within {1}.", LNumG(c.spikeGB), Format.window(c.spikeWindowSecs))
+            : L("Off.")
         w.update(ViewData(snap: last, hist: hist, showGPU: c.showGPU && gpuAvailable, showTemp: c.showTemp && tempAvailable,
                           memLimit: c.memLimit, cpuLimit: c.cpuLimit, diskLimit: c.diskLimit,
-                          modeText: "\(mode) Change it under Display.", spikeText: spike, refreshSecs: c.refreshSecs,
+                          modeText: mode + " " + L("Change it under Display."), spikeText: spike, refreshSecs: c.refreshSecs,
                           memOn: c.memAlert, cpuOn: c.cpuAlert, diskOn: c.diskAlert,
-                          recent: entries.prefix(3).map { ($0.title, $0.at) }))
+                          recent: entries.prefix(3).map { (AlertText.title($0.kind, $0.title), $0.at) }))
     }
 
     @objc private func showActivityFromOtherCopy() { openMain(.overview) }
@@ -891,11 +895,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     }
     func openLink(_ s: String) { open(s) }
     func openSettingsFile() { if let u = Store.settingsURL { NSWorkspace.shared.open(u) } }
-    var versionText: String { "Version \(version) (\(cfg.beta ? "beta" : "stable"))" }
+    var versionText: String { cfg.beta ? L("Version {0} (beta)", version) : L("Version {0} (stable)", version) }
     var scanText: String {
         (Bundle.main.infoDictionary?["MRMSemgrepDate"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-            .map { "Security scanned with Semgrep. This version was scanned on \($0) before release. No high-risk findings." }
-            ?? "This copy was built on your own Mac, so it wasn't security scanned. Release builds are."
+            .map { L("Security scanned with Semgrep. This version was scanned on {0} before release. No high-risk findings.",
+                     AppDelegate.localDate($0)) }
+            ?? L("This copy was built on your own Mac, so it wasn't security scanned. Release builds are.")
+    }
+
+    /// The scan date the release build writes ("19 Dec 2026"), in the
+    /// user's language; as written for English or when it doesn't parse.
+    static func localDate(_ s: String) -> String {
+        let tag = L10n.shared.language.tag
+        guard tag != "en" else { return s }
+        let parse = DateFormatter()
+        parse.locale = Locale(identifier: "en_US_POSIX")
+        parse.dateFormat = "d MMM yyyy"
+        guard let d = parse.date(from: s) else { return s }
+        let out = DateFormatter()
+        out.locale = Locale(identifier: tag)
+        out.dateStyle = .long
+        out.timeStyle = .none
+        return out.string(from: d)
     }
     var feedbackURL: String { "\(AppDelegate.repo)/issues/new?labels=feedback" }
     func showFeedback() { FeedbackWindow.show() }
@@ -933,9 +954,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     }
     var updateNote: String {
         guard updater.isSetUp else {
-            return "This copy can't update itself (it was built without the update signing key). Check for updates opens the releases page."
+            return L("This copy can't update itself (it was built without the update signing key). Check for updates opens the releases page.")
         }
-        return "New versions come from GitHub Releases. Each one is checked against Mecres's signature before it's installed."
+        return L("New versions come from GitHub Releases. Each one is checked against Mecres's signature before it's installed.")
     }
 
     // MARK: System events
@@ -974,9 +995,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         cfg.widgetClickThrough.toggle()
         save()
         apply(old)
-        notifier.post(title: cfg.widgetClickThrough ? "Click-through is on" : "Click-through is off",
-                      body: cfg.widgetClickThrough ? "Clicks go to the window under the widget. Press Control-Option-Command-M to turn it off."
-                                                   : "You can drag the widget again.", entryID: nil)
+        notifier.post(title: cfg.widgetClickThrough ? L("Click-through is on") : L("Click-through is off"),
+                      body: cfg.widgetClickThrough ? L("Clicks go to the window under the widget. Press Control-Option-Command-M to turn it off.")
+                                                   : L("You can drag the widget again."), entryID: nil)
     }
 
     private func syncLoginItem() {
@@ -1001,17 +1022,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     private func askConsent() -> Bool {
         NSApp.activate(ignoringOtherApps: true)
         let a = NSAlert()
-        a.messageText = "Share usage and diagnostic data?"
-        a.informativeText = """
-            This helps us fix crashes and see which features people use. It never sends file, folder or app names, \
-            anything you type, or any personal or financial information.
-
-            The app is open source, so anyone can check the code: \(AppDelegate.repo)
-
-            You can change this later in the menu.
-            """
-        a.addButton(withTitle: "Share data") // First button: the default, picked by Return.
-        a.addButton(withTitle: "Don't share")
+        a.messageText = L("Share usage and diagnostic data?")
+        a.informativeText = L("This helps us fix crashes and see which features people use. It never sends file, folder or app names, anything you type, or any personal or financial information.\n\nThe app is open source, so anyone can check the code: {0}\n\nYou can change this later in the menu.", AppDelegate.repo)
+        a.addButton(withTitle: L("Share data")) // First button: the default, picked by Return.
+        a.addButton(withTitle: L("Don't share"))
         return a.runModal() == .alertFirstButtonReturn
     }
 
@@ -1021,7 +1035,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
     }
 
     private var version: String {
-        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "2026.12.19 (development build)"
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? L("{0} (development build)", "2026.12.19")
     }
 
     private func open(_ s: String) {
@@ -1057,13 +1071,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, MainWi
         m.autoenablesItems = false
         themeMenu(m)
         let unread = SupportData.load().unreadCount
-        m.addItem(themed("Open Mecres Resource Monitor", "gauge") { [weak self] in self?.openMain(.overview) })
-        m.addItem(themed(unread > 0 ? "Help and support (\(unread))" : "Help and support", "lifepreserver") { [weak self] in
+        m.addItem(themed(L("Open Mecres Resource Monitor"), "gauge") { [weak self] in self?.openMain(.overview) })
+        m.addItem(themed(unread > 0 ? L("Help and support ({0})", unread) : L("Help and support"), "lifepreserver") { [weak self] in
             self?.openMain(.help)
         })
-        m.addItem(themed("About", "info.circle") { [weak self] in self?.openMain(.about) })
+        m.addItem(themed(L("About"), "info.circle") { [weak self] in self?.openMain(.about) })
         m.addItem(.separator())
-        m.addItem(themed("Exit", "power") { NSApp.terminate(nil) })
+        m.addItem(themed(L("Exit"), "power") { NSApp.terminate(nil) })
         return m
     }
 

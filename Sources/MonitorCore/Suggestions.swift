@@ -40,43 +40,34 @@ public enum Suggestions {
 
     /// What the Network tab says where the others show an alert.
     public static let network = Suggestion(
-        text: "There are no network alerts. The Network screen shows who uses the network now. What macOS doesn't "
-            + "count per app, such as very short connections, is under \"Everything else\".",
-        button: "Open Network", action: .openNetwork)
+        text: L("There are no network alerts. The Network screen shows who uses the network now. What macOS doesn't count per app, such as very short connections, is under \"Everything else\"."),
+        button: L("Open Network"), action: .openNetwork)
 
     public static func forEntry(_ e: Entry, hasFullDiskAccess: Bool) -> Suggestion {
         switch e.kind {
         case .storageSpike:
             guard lacksSource(e) else {
-                return Suggestion(text: "The Disks screen shows the biggest folders on this drive, so you can see what grew.",
-                                  button: "Open Disks", action: .openDisks)
+                return Suggestion(text: L("The Disks screen shows the biggest folders on this drive, so you can see what grew."),
+                                  button: L("Open Disks"), action: .openDisks)
             }
             if hasFullDiskAccess {
-                return Suggestion(text: "Full Disk Access is on, so new alerts can name the folder. Naming the exact app that wrote "
-                                      + "the files needs Apple's Endpoint Security permission, which the app doesn't have yet, so it "
-                                      + "names the app that most likely did it. The Disks screen shows the biggest folders now.",
-                                  button: "Open Disks", action: .openDisks)
+                return Suggestion(text: L("Full Disk Access is on, so new alerts can name the folder. Naming the exact app that wrote the files needs Apple's Endpoint Security permission, which the app doesn't have yet, so it names the app that most likely did it. The Disks screen shows the biggest folders now."),
+                                  button: L("Open Disks"), action: .openDisks)
             }
-            return Suggestion(text: "To see which folder grew and which app caused it, give Mecres Resource Monitor Full Disk Access "
-                                  + "(System Settings > Privacy & Security > Full Disk Access). The app never changes any setting on "
-                                  + "your Mac. Its source code is public at \(repo) and is scanned with Semgrep before every release.",
-                              button: "Open Full Disk Access settings", action: .openFullDiskAccess)
+            return Suggestion(text: L("To see which folder grew and which app caused it, give Mecres Resource Monitor Full Disk Access (System Settings > Privacy & Security > Full Disk Access). The app never changes any setting on your Mac. Its source code is public at {0} and is scanned with Semgrep before every release.", repo),
+                              button: L("Open Full Disk Access settings"), action: .openFullDiskAccess)
         case .storage:
-            return Suggestion(text: "This drive is nearly full. The Disks screen lists its folders by size, biggest first, so you "
-                                  + "can find what to clean up or move.",
-                              button: "Open Disks", action: .openDisks)
+            return Suggestion(text: L("This drive is nearly full. The Disks screen lists its folders by size, biggest first, so you can find what to clean up or move."),
+                              button: L("Open Disks"), action: .openDisks)
         case .memory, .memorySpike:
-            return Suggestion(text: "The Memory screen lists every app by the memory it uses now, biggest first. Quitting or "
-                                  + "restarting the biggest ones frees memory.",
-                              button: "Open Memory", action: .openMemory)
+            return Suggestion(text: L("The Memory screen lists every app by the memory it uses now, biggest first. Quitting or restarting the biggest ones frees memory."),
+                              button: L("Open Memory"), action: .openMemory)
         case .cpu, .cpuSpike:
-            return Suggestion(text: "The CPU screen lists what is busy right now, so you can see which app is using the processor. "
-                                  + "Quitting or restarting it brings the CPU use down.",
-                              button: "Open CPU", action: .openCPU)
+            return Suggestion(text: L("The CPU screen lists what is busy right now, so you can see which app is using the processor. Quitting or restarting it brings the CPU use down."),
+                              button: L("Open CPU"), action: .openCPU)
         case .network:
-            return Suggestion(text: "This alert is from an older version: the app no longer gives network alerts. The Network "
-                                  + "screen shows the current download and upload speed.",
-                              button: "Open Network", action: .openNetwork)
+            return Suggestion(text: L("This alert is from an older version: the app no longer gives network alerts. The Network screen shows the current download and upload speed."),
+                              button: L("Open Network"), action: .openNetwork)
         }
     }
 }

@@ -51,13 +51,17 @@ final class ThemedMenuRow: NSView {
             Mock.selected.setFill()
             NSBezierPath(roundedRect: bounds.insetBy(dx: 5, dy: 1), xRadius: 6, yRadius: 6).fill()
         }
+        // Right to left (Arabic, Hebrew, Persian, Urdu): icon and text from the right edge.
+        let rtl = userInterfaceLayoutDirection == .rightToLeft
         if let img = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
             .withSymbolConfiguration(.init(paletteColors: [Mock.accent])) {
-            img.draw(in: NSRect(x: 14, y: bounds.midY - img.size.height / 2, width: img.size.width, height: img.size.height))
+            let x = rtl ? bounds.maxX - 14 - img.size.width : 14
+            img.draw(in: NSRect(x: x, y: bounds.midY - img.size.height / 2, width: img.size.width, height: img.size.height))
         }
         let attrs: [NSAttributedString.Key: Any] = [.font: ThemedMenuRow.font, .foregroundColor: Mock.text]
-        let h = (title as NSString).size(withAttributes: attrs).height
-        (title as NSString).draw(at: NSPoint(x: 40, y: bounds.midY - h / 2), withAttributes: attrs)
+        let size = (title as NSString).size(withAttributes: attrs)
+        let x = rtl ? bounds.maxX - 40 - size.width : 40
+        (title as NSString).draw(at: NSPoint(x: x, y: bounds.midY - size.height / 2), withAttributes: attrs)
     }
 }
 

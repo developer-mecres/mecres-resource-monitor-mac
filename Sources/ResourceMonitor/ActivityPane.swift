@@ -63,7 +63,7 @@ final class AlertCell: NSView {
     var entry: Entry? {
         didSet {
             if let e = entry {
-                let parts = [GraphView.text(e.at, GraphView.dayAndClock), e.title, ActivityLog.reason(e)]
+                let parts = [GraphView.text(e.at, GraphView.dayAndClock), AlertText.title(e.kind, e.title), ActivityLog.reason(e)]
                 setAccessibilityLabel(parts.filter { !$0.isEmpty }.joined(separator: ", "))
             }
             needsDisplay = true
@@ -84,16 +84,21 @@ final class AlertCell: NSView {
         guard let e = entry else { return }
         let small = NSFont.systemFont(ofSize: 11), strong = NSFont.systemFont(ofSize: 13, weight: .semibold)
         let r = bounds.insetBy(dx: 6, dy: 0)
+        // Right to left: the time on the right, the amount on the left.
+        let rtl = userInterfaceLayoutDirection == .rightToLeft
+        func mx(_ b: NSRect) -> NSRect { rtl ? NSRect(x: r.minX + r.maxX - b.maxX, y: b.minY, width: b.width, height: b.height) : b }
+        let lead: NSTextAlignment = rtl ? .right : .left
         let first = NSRect(x: r.minX, y: r.minY + 6, width: r.width, height: 18)
         let when = GraphView.text(e.at, GraphView.dayAndClock)
         let tw = max(LineText.width(when, small), 84)
-        LineText.draw(when, small, Mock.muted, in: NSRect(x: r.minX, y: first.minY, width: tw, height: 18))
+        LineText.draw(when, small, Mock.muted, in: mx(NSRect(x: r.minX, y: first.minY, width: tw, height: 18)), lead)
         let amount = ActivityLog.amount(e) ?? ""
         let aw = LineText.width(amount, strong)
-        LineText.draw(amount, strong, Mock.text, in: first, .right)
+        LineText.draw(amount, strong, Mock.text, in: first, rtl ? .left : .right)
         let x = r.minX + tw + 10
-        LineText.draw(ActivityLog.shortTitle(e), strong, Mock.text, in: NSRect(x: x, y: first.minY, width: r.maxX - x - aw - 8, height: 18))
-        LineText.draw(ActivityLog.reason(e), small, Mock.muted, in: NSRect(x: x, y: first.maxY + 1, width: r.maxX - x, height: 16))
+        LineText.draw(ActivityLog.shortTitle(e), strong, Mock.text,
+                      in: mx(NSRect(x: x, y: first.minY, width: r.maxX - x - aw - 8, height: 18)), lead)
+        LineText.draw(ActivityLog.reason(e), small, Mock.muted, in: mx(NSRect(x: x, y: first.maxY + 1, width: r.maxX - x, height: 16)), lead)
     }
 }
 
@@ -156,12 +161,12 @@ final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         ranges.selectedSegment = 0
         ranges.target = self
         ranges.action = #selector(rangeChanged)
-        ranges.setAccessibilityLabel("Time shown")
+        ranges.setAccessibilityLabel(L("Time shown"))
         ranges.translatesAutoresizingMaskIntoConstraints = false
         drivePopup.target = self
         drivePopup.action = #selector(driveChanged)
         drivePopup.isHidden = true
-        drivePopup.setAccessibilityLabel("Drive")
+        drivePopup.setAccessibilityLabel(L("Drive"))
         titleView.addArrangedSubview(drivePopup)
         let rule = NSBox()
         rule.boxType = .separator
@@ -178,7 +183,7 @@ final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         table.style = .plain
         table.intercellSpacing = .zero
         table.columnAutoresizingStyle = .lastColumnOnlyAutoresizingStyle
-        table.setAccessibilityLabel("Alerts")
+        table.setAccessibilityLabel(L("Alerts"))
         listScroll.documentView = table
         listScroll.hasVerticalScroller = true
         listScroll.borderType = .lineBorder
@@ -325,7 +330,7 @@ final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
             let was = driveKey
             drives = now
             drivePopup.removeAllItems()
-            drivePopup.addItems(withTitles: ["All drives"] + now)
+            drivePopup.addItems(withTitles: [L("All drives")] + now)
             drivePopup.selectItem(at: was.flatMap { now.firstIndex(of: $0) }.map { $0 + 1 } ?? 0)
         }
         drivePopup.isHidden = tab != .disk || drives.count < 2
@@ -372,7 +377,7 @@ final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
                 return
             }
             details.textStorage?.setAttributedString(NSAttributedString(
-                string: shown.isEmpty ? "No \(tab.label) alerts yet. Alerts you get show up here." : "Pick an alert to see its details.",
+                string: shown.isEmpty ? ActivityPane.noAlerts(tab) : L("Pick an alert to see its details."),
                 attributes: [.font: body, .foregroundColor: Mock.muted]))
             setTip(nil)
             return
@@ -382,18 +387,28 @@ final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
             s.append(NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: c]))
         }
         let strong = NSFont.systemFont(ofSize: 13, weight: .semibold)
-        add(e.title + "\n", strong, Mock.text)
+        add(AlertText.title(e.kind, e.title) + "\n", strong, Mock.text)
         add(GraphView.text(e.at, GraphView.dayAndClock) + "\n\n", body, Mock.muted)
         for d in e.details {
-            add(d.label + ": ", body, Mock.muted)
-            add(d.value + "\n", body, Mock.text)
+            add(L("{0}:", AlertText.label(d.label)) + " ", body, Mock.muted)
+            add(AlertText.value(d.value) + "\n", body, Mock.text)
         }
         let tip = Suggestions.forEntry(e, hasFullDiskAccess: hasFullDiskAccess())
-        add("\nWhat you can do\n", strong, Mock.text)
+        add("\n" + L("What you can do") + "\n", strong, Mock.text)
         add(tip.text, body, Mock.text)
         details.textStorage?.setAttributedString(s)
         details.scroll(.zero)
         setTip(tip)
+    }
+
+    /// One whole sentence per tab, so each language can word it its own way.
+    private static func noAlerts(_ m: ChartMetric) -> String {
+        switch m {
+        case .disk: return L("No Disk alerts yet. Alerts you get show up here.")
+        case .memory: return L("No Memory alerts yet. Alerts you get show up here.")
+        case .cpu: return L("No CPU alerts yet. Alerts you get show up here.")
+        case .network: return L("No Network alerts yet. Alerts you get show up here.")
+        }
     }
 
     private func setTip(_ t: Suggestion?) {
@@ -418,7 +433,12 @@ final class ActivityPane: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         if !button.isHidden && !view.bounds.contains(b) { return "the button is outside" }
         if !button.isHidden && b.intersects(d) { return "the button covers the details" }
         if d.height < 60 { return "only \(Int(d.height)) points for the details" }
-        if let last = tabs.last, last.convert(last.bounds, to: view).maxX > ranges.frame.minX { return "the tabs and ranges overlap" }
+        if let last = tabs.last {
+            // Right to left, the tabs are on the right and the ranges on the left.
+            let t = last.convert(last.bounds, to: view)
+            let overlap = view.userInterfaceLayoutDirection == .rightToLeft ? t.minX < ranges.frame.maxX : t.maxX > ranges.frame.minX
+            if overlap { return "the tabs and ranges overlap" }
+        }
         return nil
     }
 }

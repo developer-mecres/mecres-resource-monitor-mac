@@ -1,0 +1,1908 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Mecres Resource Monitor\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: Sources/ResourceMonitor/MainWindow.swift:597
+msgid "% for 1 minute"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:598
+msgid "% full"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:48
+msgid "24 hours"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:49
+msgid "7 days"
+msgstr ""
+
+#: Sources/ResourceMonitor/WelcomeWindow.swift:20
+msgid "A panel along a screen edge"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:516
+msgid "A panel along the left or right edge. It floats over windows; macOS can't reserve the space."
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:415
+msgid "A row with a number in brackets opens to show its processes."
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:412
+msgid "A row with a number in brackets opens to show its processes. {0} processes belong to macOS or other users; macOS shows their memory only to admin rights, so they have no number."
+msgid_plural "A row with a number in brackets opens to show its processes. {0} processes belong to macOS or other users; macOS shows their memory only to admin rights, so they have no number."
+msgstr[0] ""
+msgstr[1] ""
+
+#: Sources/ResourceMonitor/WelcomeWindow.swift:17
+msgid "A small panel on your desktop with CPU, memory and disk. Drag it anywhere. It can stay on top of other windows, be see-through, and let clicks pass through to what's under it."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:514
+msgid "A small panel you can drag anywhere."
+msgstr ""
+
+#: Sources/ResourceMonitor/WelcomeWindow.swift:16
+msgid "A small panel you drag anywhere"
+msgstr ""
+
+#: Sources/ResourceMonitor/WelcomeWindow.swift:21
+msgid "A tall panel along the left or right edge of a screen. It floats above windows. macOS has no way to reserve screen space, so a maximized window can go under it."
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:1078 Sources/ResourceMonitor/MainWindow.swift:56
+msgid "About"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:47
+msgid "Activity"
+msgstr ""
+
+#: Sources/ResourceMonitor/HoverCard.swift:155
+msgid "Adding up..."
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:344
+msgid "Adding up... {0} in {1} items so far, now {2}."
+msgid_plural "Adding up... {0} in {1} items so far, now {2}."
+msgstr[0] ""
+msgstr[1] ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:347
+msgid "Adding up... {0} in {1} items so far."
+msgid_plural "Adding up... {0} in {1} items so far."
+msgstr[0] ""
+msgstr[1] ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:136
+msgid "Address"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:755
+msgid "Adds a GPU screen and a GPU graph on Overview, and GPU to the widget and sidebar. Off by default."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:758
+msgid "Adds a temperature graph on Overview, and temperature to the widget, the sidebar and the menu bar. Off by default."
+msgstr ""
+
+#: Sources/ResourceMonitor/ActivityPane.swift:186 Sources/ResourceMonitor/MainWindow.swift:593 Sources/ResourceMonitor/MetricsView.swift:195
+msgid "Alerts"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:744
+msgid "Alerts paused"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:124
+msgid "All apps together"
+msgstr ""
+
+#: Sources/ResourceMonitor/ActivityPane.swift:333
+msgid "All drives"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:138
+msgid "All processor cores together"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:219
+msgid "All within your limits"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:65 Sources/MonitorCore/Episode.swift:147
+msgid "Also writing"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:557
+msgid "Always on top"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:468
+msgid "And {0} more. Click to see details."
+msgid_plural "And {0} more. Click to see details."
+msgstr[0] ""
+msgstr[1] ""
+
+#: Sources/ResourceMonitor/MacStyle.swift:306 Sources/ResourceMonitor/MainWindow.swift:630
+msgid "Angry"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:193
+msgid "Asks the app to quit"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:413
+msgid "At {0}"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:120 Sources/ResourceMonitor/TicketsWindow.swift:184
+msgid "Back"
+msgstr ""
+
+#: Sources/ResourceMonitor/WelcomeWindow.swift:198
+msgid "Backup"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:61 Sources/MonitorCore/Episode.swift:93 Sources/MonitorCore/Episode.swift:95
+msgid "Because of"
+msgstr ""
+
+#: Sources/ResourceMonitor/HoverCard.swift:154
+msgid "Biggest apps"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:23 Sources/ResourceMonitor/AppDelegate.swift:674 Sources/ResourceMonitor/MainWindow.swift:49 Sources/ResourceMonitor/MainWindow.swift:525
+msgid "CPU"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:597
+msgid "CPU above"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:503
+msgid "CPU above {0}%"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:17
+msgid "CPU above {0}% for 1 minute"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:507
+msgid "CPU jumped by 50 points"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:20
+msgid "CPU jumped by 50 points and stayed up"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:413
+msgid "CPU peaked at {0}"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:603
+msgid "CPU spike (jumps 50 points and stays up)"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:656 Sources/ResourceMonitor/MetricsView.swift:201 Sources/ResourceMonitor/WelcomeWindow.swift:184
+msgid "CPU {0}"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:743
+msgid "CPU {0}  Memory {1}"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:150
+msgid "CPU, average of its sensors"
+msgstr ""
+
+#: Sources/ResourceMonitor/FeedbackWindow.swift:20 Sources/ResourceMonitor/ProcessKiller.swift:28 Sources/ResourceMonitor/SupportWindow.swift:20 Sources/ResourceMonitor/TicketsWindow.swift:217
+msgid "Cancel"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:60 Sources/MonitorCore/Episode.swift:91 Sources/MonitorCore/Episode.swift:105
+msgid "Cause"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:522
+msgid "Cause not found"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:585
+msgid "Change it in System Settings > General > Language & Region > Applications"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:840
+msgid "Change it under Display."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:761
+msgid "Changes show in the menu bar at once."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:654
+msgid "Check for updates"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:608
+msgid "Choose drives on the Disks screen"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:607
+msgid "Choose which drives to monitor on the Disks screen: tick or untick each drive there. Turned-off drives leave the screens, the readouts and the alerts. New drives start on."
+msgstr ""
+
+#: Sources/MonitorCore/Support.swift:65
+msgid "Clear my support data"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:38 Sources/ResourceMonitor/DisksPane.swift:317
+msgid "Click a drive to see its folders by size."
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:469
+msgid "Click to see details."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:558
+msgid "Click-through (Control-Option-Command-M turns it off)"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:998
+msgid "Click-through is off"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:998
+msgid "Click-through is on"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:999
+msgid "Clicks go to the window under the widget. Press Control-Option-Command-M to turn it off."
+msgstr ""
+
+#: Sources/ResourceMonitor/FeedbackWindow.swift:267 Sources/ResourceMonitor/SupportWindow.swift:242 Sources/ResourceMonitor/TicketsWindow.swift:20
+msgid "Close"
+msgstr ""
+
+#: Sources/ResourceMonitor/FeedbackWindow.swift:28
+msgid "Closing this window without sending sends just your rating."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:638 Sources/ResourceMonitor/SupportWindow.swift:60 Sources/ResourceMonitor/SupportWindow.swift:76
+msgid "Contact support"
+msgstr ""
+
+#: Sources/ResourceMonitor/TicketsWindow.swift:88
+msgid "Conversation"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:274
+msgid "Copy"
+msgstr ""
+
+#: Sources/MonitorCore/Support.swift:68
+msgid "Couldn't load this ticket. Try again later."
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:33
+msgid "Couldn't name the folder"
+msgstr ""
+
+#: Sources/MonitorCore/Support.swift:62 Sources/ResourceMonitor/FeedbackWindow.swift:270
+msgid "Couldn't send it. Check your internet connection and try again."
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:273
+msgid "Cut"
+msgstr ""
+
+#: Sources/MonitorCore/Feedback.swift:39
+msgid "Design or ease of use"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:514 Sources/ResourceMonitor/MainWindow.swift:556 Sources/ResourceMonitor/WelcomeWindow.swift:16
+msgid "Desktop widget"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:21 Sources/ResourceMonitor/MainWindow.swift:525 Sources/ResourceMonitor/MetricsView.swift:142
+msgid "Disk"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:661
+msgid "Disk {0}"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:683 Sources/ResourceMonitor/MainWindow.swift:52 Sources/ResourceMonitor/WelcomeWindow.swift:198
+msgid "Disks"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:53 Sources/ResourceMonitor/MainWindow.swift:242
+msgid "Display modes"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:774
+msgid "Display {0}"
+msgstr ""
+
+#: Sources/ResourceMonitor/HoverCard.swift:184
+msgid "Documents"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:1028
+msgid "Don't share"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessKiller.swift:30
+msgid "Don't show this again"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:353
+msgid "Double-click a folder to open it."
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:302
+msgid "Down {0} since {1}"
+msgstr ""
+
+#: Sources/ResourceMonitor/HoverCard.swift:183
+msgid "Downloads"
+msgstr ""
+
+#: Sources/ResourceMonitor/HoverCard.swift:159
+msgid "Downloads and Documents need Full Disk Access."
+msgstr ""
+
+#: Sources/ResourceMonitor/ActivityPane.swift:169 Sources/ResourceMonitor/DisksPane.swift:86
+msgid "Drive"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:94 Sources/ResourceMonitor/DisksPane.swift:118 Sources/ResourceMonitor/MetricsView.swift:180
+msgid "Drives"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:606
+msgid "Drives to monitor"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:269 Sources/ResourceMonitor/WelcomeWindow.swift:163
+msgid "Edit"
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:481
+msgid "End task"
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:646
+msgid "End these {0} tasks?"
+msgid_plural "End these {0} tasks?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: Sources/MonitorCore/ProcessTree.swift:646
+msgid "End this task?"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:170
+msgid "Every app by memory, biggest first"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:171
+msgid "Every process by CPU, busiest first"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:421
+msgid "Every process. 100% is the whole Mac, all cores together."
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:122
+msgid "Everything else"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:1080
+msgid "Exit"
+msgstr ""
+
+#: Sources/MonitorCore/Feedback.swift:38
+msgid "Feature request"
+msgstr ""
+
+#: Sources/ResourceMonitor/WelcomeWindow.swift:163
+msgid "File"
+msgstr ""
+
+#: Sources/MonitorCore/DiskUsage.swift:76
+msgid "Files in this folder"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:516 Sources/ResourceMonitor/MainWindow.swift:567 Sources/ResourceMonitor/WelcomeWindow.swift:20
+msgid "Floating sidebar"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:62 Sources/MonitorCore/Episode.swift:98 Sources/ResourceMonitor/DisksPane.swift:96
+msgid "Folder"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:107
+msgid "Folders by size"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:55 Sources/MonitorCore/Alerts.swift:83 Sources/ResourceMonitor/MetricsView.swift:139
+msgid "Free RAM"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:493
+msgid "Free RAM fell"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:19
+msgid "Free RAM fell by {0} in 1 minute"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:59 Sources/MonitorCore/Alerts.swift:104
+msgid "Free RAM now"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:397
+msgid "Free space grew by {0}"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:398
+msgid "Free space hardly changed"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:397
+msgid "Free space shrank by {0}"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:32
+msgid "From how much each app wrote during this time. Naming the exact app needs Endpoint Security permission"
+msgstr ""
+
+#: Sources/MonitorCore/Suggestions.swift:54
+msgid "Full Disk Access is on, so new alerts can name the folder. Naming the exact app that wrote the files needs Apple's Endpoint Security permission, which the app doesn't have yet, so it names the app that most likely did it. The Disks screen shows the biggest folders now."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:600
+msgid "GB within"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:692 Sources/ResourceMonitor/MainWindow.swift:50 Sources/ResourceMonitor/MainWindow.swift:526 Sources/ResourceMonitor/MetricsView.swift:147
+msgid "GPU"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:123
+msgid "GPU use"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:664
+msgid "GPU {0}"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:582
+msgid "General"
+msgstr ""
+
+#: Sources/MonitorCore/Feedback.swift:40
+msgid "General comment"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:653
+msgid "Get beta versions"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:637
+msgid "Get help"
+msgstr ""
+
+#: Sources/ResourceMonitor/FeedbackWindow.swift:87
+msgid "Glad to hear it. What do you like, or what would make it better?"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:147
+msgid "Graphics processor busy"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:69 Sources/MonitorCore/Usage.swift:388
+msgid "Grew most"
+msgstr ""
+
+#: Sources/ResourceMonitor/MacStyle.swift:306 Sources/ResourceMonitor/MainWindow.swift:630
+msgid "Happy"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:1075 Sources/ResourceMonitor/MainWindow.swift:55
+msgid "Help and support"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:1075
+msgid "Help and support ({0})"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:421
+msgid "Highest use"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:512 Sources/ResourceMonitor/WelcomeWindow.swift:60
+msgid "How do you want to see your numbers?"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:643
+msgid "How is Mecres Resource Monitor working for you?"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:66 Sources/MonitorCore/Episode.swift:148
+msgid "How we know"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:642
+msgid "Ideas, bugs, anything you'd change."
+msgstr ""
+
+#: Sources/ResourceMonitor/FeedbackWindow.swift:111
+msgid "Ideas, bugs, anything you'd change. We read every message."
+msgstr ""
+
+#: Sources/MonitorCore/Outbox.swift:109
+msgid "If it can't be sent right away, it is kept on this Mac until it is, for at most 7 days."
+msgstr ""
+
+#: Sources/MonitorCore/Outbox.swift:110
+msgid "If it can't be sent right away, it is kept on this Mac, for at most 30 days."
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:56 Sources/MonitorCore/Alerts.swift:83
+msgid "In use"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:652
+msgid "Install updates automatically"
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:482
+msgid "Kill process"
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:483
+msgid "Kill process tree"
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:647
+msgid "Kill these {0} processes?"
+msgid_plural "Kill these {0} processes?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: Sources/MonitorCore/ProcessTree.swift:647
+msgid "Kill this process?"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:584
+msgid "Language: {0}"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:223
+msgid "Last alert, {0}"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:47
+msgid "Last hour"
+msgstr ""
+
+#: Sources/MonitorCore/Episode.swift:156
+msgid "Likely because {0} needed more memory."
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:64 Sources/MonitorCore/Episode.swift:146
+msgid "Likely written by"
+msgstr ""
+
+#: Sources/MonitorCore/Spike.swift:68
+msgid "Likely {0}."
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:25
+msgid "Likely {0}: its memory use grew by {1}"
+msgstr ""
+
+#: Sources/ResourceMonitor/TicketsWindow.swift:179
+msgid "Loading..."
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:611
+msgid "Mac needs admin rights to end this process."
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:120
+msgid "Mac operating system"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:571 Sources/ResourceMonitor/MainWindow.swift:774
+msgid "Main display"
+msgstr ""
+
+#: Sources/ResourceMonitor/HoverCard.swift:129 Sources/ResourceMonitor/HoverCard.swift:150
+msgid "Measuring..."
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:417
+msgid "Measuring... CPU use needs two readings."
+msgstr ""
+
+#: Sources/MonitorCore/Support.swift:67
+msgid "Mecres Support"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:709
+msgid "Mecres icon"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:22 Sources/ResourceMonitor/AppDelegate.swift:676 Sources/ResourceMonitor/MainWindow.swift:48 Sources/ResourceMonitor/MainWindow.swift:525
+msgid "Memory"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:596
+msgid "Memory above"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:496
+msgid "Memory over your {0}% limit"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:602
+msgid "Memory spike (free RAM falls 3 GB in a minute)"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:401
+msgid "Memory use fell by {0}"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:401
+msgid "Memory use grew by {0}"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:402
+msgid "Memory use hardly changed"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:16
+msgid "Memory use is {0}, over your {1}% limit"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:198
+msgid "Memory {0}"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:219
+msgid "Memory, CPU and drives are fine."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:589
+msgid "Menu bar icon shows"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:515 Sources/ResourceMonitor/WelcomeWindow.swift:18
+msgid "Menu bar readout"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:562
+msgid "Menu bar readout shows (pick up to two)"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:405
+msgid "Monitor {0}"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:609
+msgid "More to show"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:413
+msgid "Mostly {0}, at {1}"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:635 Sources/ResourceMonitor/MainWindow.swift:698 Sources/ResourceMonitor/TicketsWindow.swift:13 Sources/ResourceMonitor/TicketsWindow.swift:50
+msgid "My tickets"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:698
+msgid "My tickets ({0})"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:135 Sources/ResourceMonitor/ProcessPane.swift:141
+msgid "Name"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:24 Sources/ResourceMonitor/AppDelegate.swift:679 Sources/ResourceMonitor/MainWindow.swift:51 Sources/ResourceMonitor/MainWindow.swift:525
+msgid "Network"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:553
+msgid "Network is off by default."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:623
+msgid "Never sent: file, folder or app names, anything you type, or any personal or financial information."
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:959
+msgid "New versions come from GitHub Releases. Each one is checked against Mecres's signature before it's installed."
+msgstr ""
+
+#: Sources/ResourceMonitor/WelcomeWindow.swift:91
+msgid "Next"
+msgstr ""
+
+#: Sources/ResourceMonitor/ActivityPane.swift:409
+msgid "No CPU alerts yet. Alerts you get show up here."
+msgstr ""
+
+#: Sources/ResourceMonitor/ActivityPane.swift:407
+msgid "No Disk alerts yet. Alerts you get show up here."
+msgstr ""
+
+#: Sources/ResourceMonitor/ActivityPane.swift:408
+msgid "No Memory alerts yet. Alerts you get show up here."
+msgstr ""
+
+#: Sources/ResourceMonitor/ActivityPane.swift:410
+msgid "No Network alerts yet. Alerts you get show up here."
+msgstr ""
+
+#: Sources/ResourceMonitor/GraphView.swift:150
+msgid "No app stood out."
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:142
+msgid "No drives monitored"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:190
+msgid "No drives monitored. Turn them on on the Disks screen."
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:405
+msgid "No network use"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:496 Sources/ResourceMonitor/ProcessPane.swift:505
+msgid "No number"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:407
+msgid "No program is using the network right now."
+msgstr ""
+
+#: Sources/ResourceMonitor/HoverCard.swift:155
+msgid "None found"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:684
+msgid "None monitored"
+msgstr ""
+
+#: Sources/ResourceMonitor/HoverCard.swift:132 Sources/ResourceMonitor/HoverCard.swift:143
+msgid "Not available"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:28
+msgid "Not found yet"
+msgstr ""
+
+#: Sources/ResourceMonitor/HoverCard.swift:129
+msgid "Nothing busy"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:640
+msgid "Nothing picked. Pick under Display."
+msgstr ""
+
+#: Sources/ResourceMonitor/HoverCard.swift:150
+msgid "Nothing transferring"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:577
+msgid "Notifications are off in System Settings..."
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessKiller.swift:76
+msgid "OK"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:837
+msgid "Off."
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:836
+msgid "On: alert when a folder grows by {0} GB within {1}."
+msgstr ""
+
+#: Sources/ResourceMonitor/WelcomeWindow.swift:18
+msgid "One or two numbers in the menu bar"
+msgstr ""
+
+#: Sources/ResourceMonitor/WelcomeWindow.swift:19
+msgid "One or two numbers in the menu bar, next to the clock, such as CPU and memory. It takes no room on your desktop. Click it for the menu and the main window."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:515
+msgid "One or two numbers in the menu bar."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:559
+msgid "Opacity"
+msgstr ""
+
+#: Sources/MonitorCore/Suggestions.swift:67
+msgid "Open CPU"
+msgstr ""
+
+#: Sources/MonitorCore/Suggestions.swift:51 Sources/MonitorCore/Suggestions.swift:55 Sources/MonitorCore/Suggestions.swift:61
+msgid "Open Disks"
+msgstr ""
+
+#: Sources/MonitorCore/Suggestions.swift:58
+msgid "Open Full Disk Access settings"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:1074
+msgid "Open Mecres Resource Monitor"
+msgstr ""
+
+#: Sources/MonitorCore/Suggestions.swift:64
+msgid "Open Memory"
+msgstr ""
+
+#: Sources/MonitorCore/Suggestions.swift:44 Sources/MonitorCore/Suggestions.swift:70
+msgid "Open Network"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:588
+msgid "Open at login"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:658
+msgid "Open source"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:450
+msgid "Other apps freed"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:198 Sources/ResourceMonitor/MetricsView.swift:201 Sources/ResourceMonitor/MetricsView.swift:205
+msgid "Over your {0}% limit"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:46
+msgid "Overview"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:142
+msgid "PID"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:461
+msgid "Part of macOS"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:275
+msgid "Paste"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:374 Sources/ResourceMonitor/MainWindow.swift:576 Sources/ResourceMonitor/MainWindow.swift:728
+msgid "Pause alerts for 1 hour"
+msgstr ""
+
+#: Sources/ResourceMonitor/TicketsWindow.swift:148
+msgid "Pick a ticket to read it."
+msgstr ""
+
+#: Sources/ResourceMonitor/ActivityPane.swift:380
+msgid "Pick an alert to see its details."
+msgstr ""
+
+#: Sources/ResourceMonitor/WelcomeWindow.swift:63
+msgid "Pick one to see what it looks like. You can change it any time on the Display screen."
+msgstr ""
+
+#: Sources/MonitorCore/Support.swift:17
+msgid "Please add your email so we can reply."
+msgstr ""
+
+#: Sources/MonitorCore/Feedback.swift:18
+msgid "Please write a few words first."
+msgstr ""
+
+#: Sources/MonitorCore/Support.swift:15
+msgid "Please write your message first."
+msgstr ""
+
+#: Sources/ResourceMonitor/FeedbackWindow.swift:159
+msgid "Pressing Send sends this text, the category, the email, your rating if you gave one, the app version and your macOS version, over HTTPS to Mecres. Nothing else about you or your Mac is sent. {0}"
+msgstr ""
+
+#: Sources/MonitorCore/Support.swift:61
+msgid "Pressing Send sends your message, email, app version and macOS version to Mecres."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:617
+msgid "Privacy"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:661
+msgid "Privacy policy"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcReader.swift:219
+msgid "Process {0}"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:614
+msgid "Processes"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:154
+msgid "Processes by CPU"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:154
+msgid "Processes by memory"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:422
+msgid "Processes using more than 1% of the CPU. Tick Show all processes to see every one. 100% is the whole Mac, all cores together."
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:154
+msgid "Programs using the network"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:172
+msgid "Programs with open connections, their speed and who they talk to"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:657 Sources/ResourceMonitor/WelcomeWindow.swift:184
+msgid "RAM {0}"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:338
+msgid "Read at {0}."
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:121
+msgid "Reading the GPU..."
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:102
+msgid "Reading your Mac..."
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:317
+msgid "Reading your drives..."
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:620
+msgid "Reading..."
+msgstr ""
+
+#: Sources/ResourceMonitor/GraphView.swift:88
+msgid "Recording what each app uses. The graph appears here within a few minutes."
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:271
+msgid "Redo"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:586
+msgid "Refresh every"
+msgstr ""
+
+#: Sources/MonitorCore/SupportStore.swift:14
+msgid "Resolved"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:374 Sources/ResourceMonitor/MainWindow.swift:728
+msgid "Resume alerts"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:656
+msgid "Security"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:901
+msgid "Security scanned with Semgrep. This version was scanned on {0} before release. No high-risk findings."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:518
+msgid "See previews of each"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:276
+msgid "Select All"
+msgstr ""
+
+#: Sources/ResourceMonitor/FeedbackWindow.swift:19 Sources/ResourceMonitor/SupportWindow.swift:19
+msgid "Send"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:639
+msgid "Send a support request. We reply by email."
+msgstr ""
+
+#: Sources/ResourceMonitor/FeedbackWindow.swift:65 Sources/ResourceMonitor/FeedbackWindow.swift:93
+msgid "Send feedback"
+msgstr ""
+
+#: Sources/ResourceMonitor/FeedbackWindow.swift:236 Sources/ResourceMonitor/SupportWindow.swift:194
+msgid "Sending..."
+msgstr ""
+
+#: Sources/ResourceMonitor/FeedbackWindow.swift:268
+msgid "Sent. Thank you, it helps us a lot."
+msgstr ""
+
+#: Sources/MonitorCore/Support.swift:71
+msgid "Sent. Your ticket number is {0}."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:54
+msgid "Settings"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:207 Sources/ResourceMonitor/AppDelegate.swift:583
+msgid "Settings can't be saved"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:493
+msgid "Several"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:1027
+msgid "Share data"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:618
+msgid "Share usage and diagnostic data"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:1025
+msgid "Share usage and diagnostic data?"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:610
+msgid "Show GPU"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:591
+msgid "Show alert notifications"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:198
+msgid "Show all processes"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:123
+msgid "Show in Finder"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:612
+msgid "Show temperature"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:831
+msgid "Showing as: desktop widget."
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:833
+msgid "Showing as: floating sidebar."
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:832
+msgid "Showing as: menu bar readout."
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:463
+msgid "Signed by Apple"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:463
+msgid "Signed by developer team {0}"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:406
+msgid "Since {0}. {1} downloaded, {2} uploaded"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:403
+msgid "Since {0}. {1} in use then, {2} of {3} now"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:97
+msgid "Size"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:332
+msgid "Sizes from {0}. Checking again..."
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:423
+msgid "Some folders couldn't be read"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:351
+msgid "Some folders couldn't be read; their sizes count only what could be. Full Disk Access lets the app read them."
+msgstr ""
+
+#: Sources/MonitorCore/Feedback.swift:36
+msgid "Something isn't working"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:450
+msgid "Space freed"
+msgstr ""
+
+#: Sources/MonitorCore/Feedback.swift:37
+msgid "Speed or battery"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:408
+msgid "Speeds need two readings. +2 means two more addresses."
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:67 Sources/MonitorCore/Episode.swift:107
+msgid "Spikes"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:466
+msgid "Started by: {0}"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:340
+msgid "Stopped after {0} items, so the sizes are a lower bound."
+msgid_plural "Stopped after {0} items, so the sizes are a lower bound."
+msgstr[0] ""
+msgstr[1] ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:327
+msgid "Stopped when you left this screen."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:598
+msgid "Storage above"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:599
+msgid "Storage spike: a folder grows by"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:641
+msgid "Submit feedback"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:227
+msgid "Sudden growth alerts: {0} A drive fuller than {1}% also alerts. Change these in Settings."
+msgstr ""
+
+#: Sources/ResourceMonitor/SupportWindow.swift:79
+msgid "Tell us what's wrong. We reply by email."
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:695 Sources/ResourceMonitor/MainWindow.swift:526 Sources/ResourceMonitor/MainWindow.swift:708 Sources/ResourceMonitor/MetricsView.swift:150
+msgid "Temperature"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:714
+msgid "Thank you for the feedback, and for your continued trust and support! If you're feeling generous, a review on TrustRadius or Capterra helps other people find us."
+msgstr ""
+
+#: Sources/ResourceMonitor/FeedbackWindow.swift:268
+msgid "Thank you. {0}"
+msgstr ""
+
+#: Sources/MonitorCore/Support.swift:18
+msgid "That email address doesn't look right."
+msgstr ""
+
+#: Sources/MonitorCore/Feedback.swift:19
+msgid "That email address doesn't look right. Fix it or leave it empty."
+msgstr ""
+
+#: Sources/MonitorCore/Support.swift:16
+msgid "That message is too long. Please shorten it."
+msgstr ""
+
+#: Sources/MonitorCore/Suggestions.swift:66
+msgid "The CPU screen lists what is busy right now, so you can see which app is using the processor. Quitting or restarting it brings the CPU use down."
+msgstr ""
+
+#: Sources/MonitorCore/Suggestions.swift:50
+msgid "The Disks screen shows the biggest folders on this drive, so you can see what grew."
+msgstr ""
+
+#: Sources/MonitorCore/Suggestions.swift:63
+msgid "The Memory screen lists every app by the memory it uses now, biggest first. Quitting or restarting the biggest ones frees memory."
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:640
+msgid "The app is asked to quit. Unsaved work may be lost in:"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:207 Sources/ResourceMonitor/AppDelegate.swift:583
+msgid "The app's data folder can't be written. Changes last until you quit."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:659
+msgid "The full code is public under the GNU AGPL 3.0, so anyone can check what the app does."
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:241
+msgid "The last {0} reading"
+msgid_plural "The last {0} readings"
+msgstr[0] ""
+msgstr[1] ""
+
+#: Sources/MonitorCore/ProcessTree.swift:642
+msgid "The process and every process it started stop at once. All unsaved work may be lost in:"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessKiller.swift:37
+msgid "The process had already ended or restarted, so nothing was done."
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:641
+msgid "The process stops at once. All unsaved work may be lost in:"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:616
+msgid "The warning lists the windows that may lose unsaved work. \"Don't show this again\" in it turns this off."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:604
+msgid "There are no network alerts."
+msgstr ""
+
+#: Sources/MonitorCore/Suggestions.swift:43
+msgid "There are no network alerts. The Network screen shows who uses the network now. What macOS doesn't count per app, such as very short connections, is under \"Everything else\"."
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:602
+msgid "These are parts of macOS. Ending them could make your Mac stop working, so the app doesn't do it."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:762
+msgid "These show in the menu bar while the display mode is Menu bar readout. Changes take effect at once."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:756
+msgid "This Mac doesn't report GPU use the app can read."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:759
+msgid "This Mac doesn't report a temperature the app can read."
+msgstr ""
+
+#: Sources/MonitorCore/Suggestions.swift:69
+msgid "This alert is from an older version: the app no longer gives network alerts. The Network screen shows the current download and upload speed."
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:656
+msgid "This also ends the programs it started:"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:957
+msgid "This copy can't update itself (it was built without the update signing key). Check for updates opens the releases page."
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:903
+msgid "This copy was built on your own Mac, so it wasn't security scanned. Release builds are."
+msgstr ""
+
+#: Sources/MonitorCore/Suggestions.swift:60
+msgid "This drive is nearly full. The Disks screen lists its folders by size, biggest first, so you can find what to clean up or move."
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:334
+msgid "This folder can't be read. macOS asks for Full Disk Access to show some folders."
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:1026
+msgid ""
+"This helps us fix crashes and see which features people use. It never sends file, folder or app names, anything you type, or any personal or financial information.\n"
+"\n"
+"The app is open source, so anyone can check the code: {0}\n"
+"\n"
+"You can change this later in the menu."
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:601
+msgid "This is Mecres Resource Monitor itself. To close it, choose Quit from its menu."
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:603
+msgid "This process isn't running any more."
+msgstr ""
+
+#: Sources/MonitorCore/Support.swift:66
+msgid "This removes your email and ticket list from this device. Tickets already sent are not deleted."
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:119
+msgid "Tick a drive to monitor it: turned-off drives leave the screens, the readouts and the alerts. New drives start on."
+msgstr ""
+
+#: Sources/ResourceMonitor/TicketsWindow.swift:177
+msgid "Ticket #{0}"
+msgstr ""
+
+#: Sources/ResourceMonitor/ActivityPane.swift:164
+msgid "Time shown"
+msgstr ""
+
+#: Sources/MonitorCore/Support.swift:63
+msgid "To answer, reply to our email."
+msgstr ""
+
+#: Sources/MonitorCore/Suggestions.swift:57
+msgid "To see which folder grew and which app caused it, give Mecres Resource Monitor Full Disk Access (System Settings > Privacy & Security > Full Disk Access). The app never changes any setting on your Mac. Its source code is public at {0} and is scanned with Semgrep before every release."
+msgstr ""
+
+#: Sources/ResourceMonitor/HoverCard.swift:128
+msgid "Top CPU"
+msgstr ""
+
+#: Sources/ResourceMonitor/HoverCard.swift:131
+msgid "Top memory"
+msgstr ""
+
+#: Sources/ResourceMonitor/HoverCard.swift:141
+msgid "Top memory by app"
+msgstr ""
+
+#: Sources/ResourceMonitor/HoverCard.swift:149
+msgid "Top network"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:58 Sources/MonitorCore/Alerts.swift:95
+msgid "Total"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:270
+msgid "Undo"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:27
+msgid "Unknown app"
+msgstr ""
+
+#: Sources/ResourceMonitor/TicketsWindow.swift:261
+msgid "Unread."
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:302
+msgid "Up {0} since {1}"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:651
+msgid "Updates"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:362
+msgid "Updates every {0} s"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:68 Sources/MonitorCore/Usage.swift:380
+msgid "Used most"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:137 Sources/ResourceMonitor/ProcessPane.swift:143
+msgid "User"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:70 Sources/MonitorCore/Usage.swift:392
+msgid "Uses most"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:898
+msgid "Version {0} (beta)"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:898
+msgid "Version {0} (stable)"
+msgstr ""
+
+#: Sources/ResourceMonitor/WelcomeWindow.swift:163
+msgid "View"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:660
+msgid "View source code"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:57 Sources/MonitorCore/Alerts.swift:95 Sources/MonitorCore/Episode.swift:108
+msgid "Volume"
+msgstr ""
+
+#: Sources/MonitorCore/SupportStore.swift:13
+msgid "Waiting for you"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:615
+msgid "Warn before ending a process"
+msgstr ""
+
+#: Sources/MonitorCore/Outbox.swift:108
+msgid "We can't be reached right now. It's kept on this Mac and is sent by itself once the connection is back."
+msgstr ""
+
+#: Sources/MonitorCore/Outbox.swift:111
+msgid "We couldn't confirm that this request reached us. Please check it and send it again."
+msgstr ""
+
+#: Sources/MonitorCore/Support.swift:60
+msgid "We need your email because our replies go there. They also appear in My tickets."
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:715
+msgid "We're sorry it isn't working well for you. Details in the feedback window help us fix it."
+msgstr ""
+
+#: Sources/ResourceMonitor/FeedbackWindow.swift:88
+msgid "We're sorry it isn't working well. Tell us what's wrong."
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:121
+msgid "Web pages (Safari and other apps)"
+msgstr ""
+
+#: Sources/ResourceMonitor/WelcomeWindow.swift:39
+msgid "Welcome to Mecres Resource Monitor"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:420
+msgid "What added to it"
+msgstr ""
+
+#: Sources/ResourceMonitor/FeedbackWindow.swift:137
+msgid "What is your feedback about?"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:419
+msgid "What took the space"
+msgstr ""
+
+#: Sources/ResourceMonitor/ActivityPane.swift:397
+msgid "What you can do"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:422
+msgid "Who used it"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:551
+msgid "Widget and sidebar show"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:570
+msgid "Width"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:63 Sources/MonitorCore/Episode.swift:103 Sources/MonitorCore/Episode.swift:139
+msgid "Written by"
+msgstr ""
+
+#: Sources/MonitorCore/Spike.swift:67
+msgid "Written by {0}."
+msgstr ""
+
+#: Sources/ResourceMonitor/TicketsWindow.swift:200
+msgid "You"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:1000
+msgid "You can drag the widget again."
+msgstr ""
+
+#: Sources/MonitorCore/Support.swift:76
+msgid "You can send another request in {0} min."
+msgstr ""
+
+#: Sources/MonitorCore/Support.swift:64
+msgid "You have no support tickets yet."
+msgstr ""
+
+#: Sources/ResourceMonitor/SupportWindow.swift:96 Sources/ResourceMonitor/SupportWindow.swift:102
+msgid "Your email"
+msgstr ""
+
+#: Sources/ResourceMonitor/FeedbackWindow.swift:151
+msgid "Your email (optional, only if you'd like a reply)"
+msgstr ""
+
+#: Sources/ResourceMonitor/FeedbackWindow.swift:156
+msgid "Your email, optional"
+msgstr ""
+
+#: Sources/ResourceMonitor/FeedbackWindow.swift:149
+msgid "Your feedback"
+msgstr ""
+
+#: Sources/ResourceMonitor/HoverCard.swift:157
+msgid "Your folders"
+msgstr ""
+
+#: Sources/ResourceMonitor/GraphView.swift:173
+msgid "Your limit"
+msgstr ""
+
+#: Sources/ResourceMonitor/SupportWindow.swift:94
+msgid "Your message"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:640
+msgid "Your requests and our replies."
+msgstr ""
+
+#: Sources/MonitorCore/Outbox.swift:112
+msgid "Your support request couldn't be sent"
+msgstr ""
+
+#: Sources/MonitorCore/Outbox.swift:114
+msgid "Your support request was sent"
+msgstr ""
+
+#: Sources/MonitorCore/Outbox.swift:113
+msgid "Your text is kept. Open Contact support to send it again."
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:108
+msgid "alert above {0}%"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:113
+msgid "alert above {0}% for 1 minute"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:114
+msgid "all processor cores together"
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:637 Sources/MonitorCore/ProcessTree.swift:655
+msgid "and {0} more"
+msgid_plural "and {0} more"
+msgstr[0] ""
+msgstr[1] ""
+
+#: Sources/ResourceMonitor/TicketsWindow.swift:218
+msgctxt "delete data"
+msgid "Clear"
+msgstr ""
+
+#: Sources/MonitorCore/Feedback.swift:41
+msgctxt "feedback category"
+msgid "Other"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:142
+msgid "free of {0}"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:52 Sources/ResourceMonitor/AppDelegate.swift:687 Sources/ResourceMonitor/DisksPane.swift:88 Sources/ResourceMonitor/WelcomeWindow.swift:197
+msgctxt "free space"
+msgid "Free"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:121
+msgid "graphics processor busy"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:193
+msgctxt "key"
+msgid "Delete"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:193
+msgctxt "key"
+msgid "Shift-Delete"
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:612
+msgid "macOS couldn't end this process (error {0})."
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:26
+msgid "macOS needed more memory than was free"
+msgstr ""
+
+#: Sources/MonitorCore/Episode.swift:157
+msgid "macOS needed more memory than was free."
+msgstr ""
+
+#: Sources/MonitorCore/Episode.swift:11
+msgid "macOS swap files"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:677 Sources/ResourceMonitor/WelcomeWindow.swift:198
+msgctxt "memory"
+msgid "Free"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:110
+msgctxt "memory"
+msgid "free"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:571
+msgctxt "monitor"
+msgid "Display"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:85
+msgctxt "monitor this drive"
+msgid "Monitor"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:130
+msgctxt "network"
+msgid "down"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:138
+msgctxt "network speed"
+msgid "Down"
+msgstr ""
+
+#: Sources/ResourceMonitor/ProcessPane.swift:139
+msgctxt "network speed"
+msgid "Up"
+msgstr ""
+
+#: Sources/ResourceMonitor/TicketsWindow.swift:21 Sources/ResourceMonitor/TicketsWindow.swift:153
+msgctxt "open a ticket"
+msgid "Open"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:98
+msgctxt "part of the total"
+msgid "Share"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:443
+msgid "peak {0}"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:53
+msgctxt "right now"
+msgid "Now"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:568
+msgctxt "screen edge"
+msgid "Edge"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:569
+msgctxt "screen edge"
+msgid "Left"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:569
+msgctxt "screen edge"
+msgid "Right"
+msgstr ""
+
+#: Sources/ResourceMonitor/MainWindow.swift:180
+msgctxt "sidebar heading"
+msgid "Monitor"
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:94
+msgid "started by macOS or a program that has closed"
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:92
+msgid "started by {0}"
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:93
+msgid "started by {0}, now closed"
+msgstr ""
+
+#: Sources/MonitorCore/SupportStore.swift:12
+msgctxt "ticket status"
+msgid "Open"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:87
+msgctxt "used space"
+msgid "Used"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:416
+msgid "{0} (app or package)"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:1038
+msgid "{0} (development build)"
+msgstr ""
+
+#: Sources/MonitorCore/Snapshot.swift:97
+msgid "{0} B"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:380 Sources/MonitorCore/Snapshot.swift:94 Sources/ResourceMonitor/WelcomeWindow.swift:199 Sources/ResourceMonitor/WelcomeWindow.swift:199
+msgid "{0} GB"
+msgstr ""
+
+#: Sources/MonitorCore/Snapshot.swift:96
+msgid "{0} KB"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:379 Sources/MonitorCore/Snapshot.swift:95
+msgid "{0} MB"
+msgstr ""
+
+#: Sources/MonitorCore/Snapshot.swift:102
+msgid "{0} Mbps"
+msgstr ""
+
+#: Sources/MonitorCore/Snapshot.swift:93
+msgid "{0} TB"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:520
+msgid "{0} free"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:409 Sources/ResourceMonitor/MetricsView.swift:183
+msgid "{0} free of {1}"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:492
+msgid "{0} grew"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:21
+msgid "{0} grew by {1} in {2}"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:29
+msgid "{0} in a row"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:337
+msgid "{0} in {1} items."
+msgid_plural "{0} in {1} items."
+msgstr[0] ""
+msgstr[1] ""
+
+#: Sources/MonitorCore/Chart.swift:500
+msgid "{0} is nearly full"
+msgstr ""
+
+#: Sources/MonitorCore/ProcessTree.swift:600
+msgid "{0} is part of macOS. Ending it would log you out or stop your Mac, so the app doesn't do it."
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:18
+msgid "{0} is {1} full"
+msgstr ""
+
+#: Sources/MonitorCore/Snapshot.swift:120
+msgid "{0} minute"
+msgid_plural "{0} minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: Sources/MonitorCore/Chart.swift:405
+msgid "{0} moved over the network"
+msgstr ""
+
+#: Sources/MonitorCore/Chart.swift:521
+msgid "{0} of memory was free"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:110
+msgid "{0} of {1} in use"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:140
+msgid "{0} of {1} in use ({2})"
+msgstr ""
+
+#: Sources/MonitorCore/Episode.swift:145 Sources/MonitorCore/ProcessTree.swift:654
+msgid "{0} process"
+msgid_plural "{0} processes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: Sources/MonitorCore/Outbox.swift:118
+msgid "{0} request is waiting to be sent."
+msgid_plural "{0} requests are waiting to be sent."
+msgstr[0] ""
+msgstr[1] ""
+
+#: Sources/MonitorCore/Snapshot.swift:119 Sources/ResourceMonitor/MainWindow.swift:587
+msgid "{0} second"
+msgid_plural "{0} seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: Sources/MonitorCore/Chart.swift:399
+msgid "{0} since {1}. {2} free then, {3} now"
+msgstr ""
+
+#: Sources/ResourceMonitor/HoverCard.swift:136
+msgid "{0} system processes aren't shown: macOS needs admin rights for them."
+msgid_plural "{0} system processes aren't shown: macOS needs admin rights for them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:130
+msgid "{0} up"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:686 Sources/ResourceMonitor/MetricsView.swift:168 Sources/ResourceMonitor/WelcomeWindow.swift:199 Sources/ResourceMonitor/WelcomeWindow.swift:199
+msgid "{0} used"
+msgstr ""
+
+#: Sources/ResourceMonitor/MetricsView.swift:205
+msgid "{0} {1} full"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:24
+msgid "{0}, grew by {1}"
+msgstr ""
+
+#: Sources/MonitorCore/Starters.swift:224
+msgid "{0}, now closed"
+msgstr ""
+
+#: Sources/MonitorCore/Starters.swift:223
+msgid "{0}, through a program that has closed"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:31
+msgid "{0}, wrote {1} in this time"
+msgstr ""
+
+#: Sources/MonitorCore/AlertText.swift:30
+msgid "{0}, {1} free"
+msgstr ""
+
+#: Sources/ResourceMonitor/MacStyle.swift:43
+msgid "{0}, {1} unread"
+msgstr ""
+
+#: Sources/ResourceMonitor/WelcomeWindow.swift:82 Sources/ResourceMonitor/WelcomeWindow.swift:83
+msgid "{0}. {1}"
+msgstr ""
+
+#: Sources/ResourceMonitor/GraphView.swift:100
+msgid "{0}. {1}. {2}: {3}"
+msgstr ""
+
+#: Sources/ResourceMonitor/ActivityPane.swift:393
+msgid "{0}:"
+msgstr ""
+
+#: Sources/ResourceMonitor/DisksPane.swift:323
+msgid "{0}: folders by size"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:376
+msgid "{0}: {1}."
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:681
+msgid "↑ Up"
+msgstr ""
+
+#: Sources/ResourceMonitor/AppDelegate.swift:680
+msgid "↓ Down"
+msgstr ""

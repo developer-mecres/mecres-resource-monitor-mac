@@ -89,9 +89,9 @@ public enum ProcStart: Equatable, Sendable {
 
     public var text: String {
         switch self {
-        case .by(let app): return "started by \(app)"
-        case .closed(let name): return "started by \(name), now closed"
-        case .unknown: return "started by macOS or a program that has closed"
+        case .by(let app): return L("started by {0}", app)
+        case .closed(let name): return L("started by {0}, now closed", name)
+        case .unknown: return L("started by macOS or a program that has closed")
         }
     }
 }
@@ -117,8 +117,8 @@ public struct ProcGroup: Equatable, Sendable {
 }
 
 public enum ProcessGroups {
-    public static let systemName = "Mac operating system"
-    public static let webName = "Web pages (Safari and other apps)"
+    public static let systemName = L("Mac operating system")
+    public static let webName = L("Web pages (Safari and other apps)")
 
     static let vendorDirs = ["/Library/Application Support/", "/Library/PrivilegedHelperTools/"]
     /// Bundle id prefixes too broad to join a vendor's service to an app.
@@ -478,9 +478,9 @@ public enum KillAction: String, Sendable, CaseIterable {
 
     public var title: String {
         switch self {
-        case .endTask: return "End task"
-        case .kill: return "Kill process"
-        case .killTree: return "Kill process tree"
+        case .endTask: return L("End task")
+        case .kill: return L("Kill process")
+        case .killTree: return L("Kill process tree")
         }
     }
 
@@ -597,10 +597,10 @@ public enum KillPlanner {
     public static func message(_ r: KillRefusal) -> String {
         switch r {
         case .protectedProcess(let n):
-            return "\(n) is part of macOS. Ending it would log you out or stop your Mac, so the app doesn't do it."
-        case .ownApp: return "This is Mecres Resource Monitor itself. To close it, choose Quit from its menu."
-        case .system: return "These are parts of macOS. Ending them could make your Mac stop working, so the app doesn't do it."
-        case .gone: return "This process isn't running any more."
+            return L("{0} is part of macOS. Ending it would log you out or stop your Mac, so the app doesn't do it.", n)
+        case .ownApp: return L("This is Mecres Resource Monitor itself. To close it, choose Quit from its menu.")
+        case .system: return L("These are parts of macOS. Ending them could make your Mac stop working, so the app doesn't do it.")
+        case .gone: return L("This process isn't running any more.")
         }
     }
 
@@ -608,8 +608,8 @@ public enum KillPlanner {
     public static func errorMessage(errno e: Int32) -> String? {
         switch e {
         case 0, 3: return nil // ESRCH: it already ended.
-        case 1: return "Mac needs admin rights to end this process."
-        default: return "macOS couldn't end this process (error \(e))."
+        case 1: return L("Mac needs admin rights to end this process.")
+        default: return L("macOS couldn't end this process (error {0}).", e)
         }
     }
 
@@ -633,25 +633,27 @@ public enum KillPlanner {
         }
         if lines.isEmpty { for t in plan.targets { add(t.name) } }
         var shown = Array(lines.prefix(maxLines))
-        if lines.count > maxLines { shown.append("and \(lines.count - maxLines) more") }
+        // English always says "and 1 more"; other languages get their plural forms.
+        if lines.count > maxLines { shown.append(LN("and {0} more", "and {0} more", lines.count - maxLines)) }
         let lead: String
         switch plan.action {
-        case .endTask: lead = "The app is asked to quit. Unsaved work may be lost in:"
-        case .kill: lead = "The process stops at once. All unsaved work may be lost in:"
-        case .killTree: lead = "The process and every process it started stop at once. All unsaved work may be lost in:"
+        case .endTask: lead = L("The app is asked to quit. Unsaved work may be lost in:")
+        case .kill: lead = L("The process stops at once. All unsaved work may be lost in:")
+        case .killTree: lead = L("The process and every process it started stop at once. All unsaved work may be lost in:")
         }
         let n = plan.targets.count
-        let title = plan.action == .endTask ? (n == 1 ? "End this task?" : "End these \(n) tasks?")
-            : (n == 1 ? "Kill this process?" : "Kill these \(n) processes?")
+        let title = plan.action == .endTask
+            ? (n == 1 ? L("End this task?") : LN("End these {0} tasks?", "End these {0} tasks?", n))
+            : (n == 1 ? L("Kill this process?") : LN("Kill these {0} processes?", "Kill these {0} processes?", n))
         var body = lead + "\n\n" + shown.joined(separator: "\n")
         var also: [(name: String, count: Int)] = []
         for n in plan.background {
             if let i = also.firstIndex(where: { $0.name == n }) { also[i].count += 1 } else { also.append((n, 1)) }
         }
         if !also.isEmpty {
-            var more = also.prefix(maxLines).map { $0.count > 1 ? "\($0.name), \($0.count) processes" : $0.name }
-            if also.count > maxLines { more.append("and \(also.count - maxLines) more") }
-            body += "\n\nThis also ends the programs it started:\n" + more.joined(separator: "\n")
+            var more = also.prefix(maxLines).map { $0.count > 1 ? "\($0.name), \(LN("{0} process", "{0} processes", $0.count))" : $0.name }
+            if also.count > maxLines { more.append(LN("and {0} more", "and {0} more", also.count - maxLines)) }
+            body += "\n\n" + L("This also ends the programs it started:") + "\n" + more.joined(separator: "\n")
         }
         return (title, body)
     }

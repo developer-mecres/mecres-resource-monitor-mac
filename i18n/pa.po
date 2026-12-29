@@ -1,0 +1,2836 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Mecres Resource Monitor\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: pa\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Language-Name: Punjabi (Gurmukhi)\n"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:597
+#, fuzzy
+msgid "% for 1 minute"
+msgstr "% ਤੋਂ ਉੱਪਰ, 1 ਮਿੰਟ ਲਈ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:598
+#, fuzzy
+msgid "% full"
+msgstr "% ਭਰਨ 'ਤੇ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:48
+#, fuzzy
+msgid "24 hours"
+msgstr "24 ਘੰਟੇ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:49
+#, fuzzy
+msgid "7 days"
+msgstr "7 ਦਿਨ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:20
+#, fuzzy
+msgid "A panel along a screen edge"
+msgstr "ਸਕ੍ਰੀਨ ਦੇ ਕਿਨਾਰੇ ਇੱਕ ਪੈਨਲ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:516
+#, fuzzy
+msgid "A panel along the left or right edge. It floats over windows; macOS can't reserve the space."
+msgstr "ਖੱਬੇ ਜਾਂ ਸੱਜੇ ਕਿਨਾਰੇ ਇੱਕ ਪੈਨਲ। ਇਹ ਵਿੰਡੋਆਂ ਦੇ ਉੱਪਰ ਤੈਰਦਾ ਹੈ; macOS ਇਸ ਲਈ ਥਾਂ ਰਾਖਵੀਂ ਨਹੀਂ ਕਰ ਸਕਦਾ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:415
+#, fuzzy
+msgid "A row with a number in brackets opens to show its processes."
+msgstr "ਜਿਸ ਲਾਈਨ ਵਿੱਚ ਬਰੈਕਟ ਵਿੱਚ ਨੰਬਰ ਹੈ, ਉਸ 'ਤੇ ਕਲਿੱਕ ਕਰੋ, ਉਸਦੇ ਪ੍ਰੋਸੈਸ ਦਿਸ ਜਾਣਗੇ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:412
+#, fuzzy
+msgid "A row with a number in brackets opens to show its processes. {0} processes belong to macOS or other users; macOS shows their memory only to admin rights, so they have no number."
+msgid_plural "A row with a number in brackets opens to show its processes. {0} processes belong to macOS or other users; macOS shows their memory only to admin rights, so they have no number."
+msgstr[0] "ਜਿਸ ਲਾਈਨ ਵਿੱਚ ਬਰੈਕਟ ਵਿੱਚ ਨੰਬਰ ਹੈ, ਉਸ 'ਤੇ ਕਲਿੱਕ ਕਰੋ, ਉਸਦੇ ਪ੍ਰੋਸੈਸ ਦਿਸ ਜਾਣਗੇ। {0} ਪ੍ਰੋਸੈਸ macOS ਜਾਂ ਦੂਜੇ ਯੂਜ਼ਰ ਦਾ ਹੈ; macOS ਇਸਦੀ ਮੈਮੋਰੀ ਸਿਰਫ਼ ਐਡਮਿਨ ਅਧਿਕਾਰ ਨਾਲ ਦਿਖਾਉਂਦਾ ਹੈ, ਇਸ ਲਈ ਇਸਦਾ ਨੰਬਰ ਨਹੀਂ ਹੈ।"
+msgstr[1] "ਜਿਸ ਲਾਈਨ ਵਿੱਚ ਬਰੈਕਟ ਵਿੱਚ ਨੰਬਰ ਹੈ, ਉਸ 'ਤੇ ਕਲਿੱਕ ਕਰੋ, ਉਸਦੇ ਪ੍ਰੋਸੈਸ ਦਿਸ ਜਾਣਗੇ। {0} ਪ੍ਰੋਸੈਸ macOS ਜਾਂ ਦੂਜੇ ਯੂਜ਼ਰਾਂ ਦੇ ਹਨ; macOS ਇਹਨਾਂ ਦੀ ਮੈਮੋਰੀ ਸਿਰਫ਼ ਐਡਮਿਨ ਅਧਿਕਾਰ ਨਾਲ ਦਿਖਾਉਂਦਾ ਹੈ, ਇਸ ਲਈ ਇਹਨਾਂ ਦਾ ਨੰਬਰ ਨਹੀਂ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:17
+#, fuzzy
+msgid "A small panel on your desktop with CPU, memory and disk. Drag it anywhere. It can stay on top of other windows, be see-through, and let clicks pass through to what's under it."
+msgstr "ਡੈਸਕਟਾਪ 'ਤੇ ਇੱਕ ਛੋਟਾ ਪੈਨਲ, ਜਿਸ ਵਿੱਚ CPU, ਮੈਮੋਰੀ ਅਤੇ ਡਿਸਕ ਦਿਸਦੇ ਹਨ। ਇਸਨੂੰ ਕਿਤੇ ਵੀ ਖਿੱਚ ਕੇ ਰੱਖੋ। ਇਹ ਦੂਜੀਆਂ ਵਿੰਡੋਆਂ ਦੇ ਉੱਪਰ ਰਹਿ ਸਕਦਾ ਹੈ, ਆਰ-ਪਾਰ ਦਿਸ ਸਕਦਾ ਹੈ, ਅਤੇ ਕਲਿੱਕ ਨੂੰ ਹੇਠਾਂ ਵਾਲੀ ਚੀਜ਼ ਤੱਕ ਜਾਣ ਦੇ ਸਕਦਾ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:514
+#, fuzzy
+msgid "A small panel you can drag anywhere."
+msgstr "ਇੱਕ ਛੋਟਾ ਪੈਨਲ, ਜਿਸਨੂੰ ਕਿਤੇ ਵੀ ਖਿੱਚ ਕੇ ਰੱਖ ਸਕਦੇ ਹੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:16
+#, fuzzy
+msgid "A small panel you drag anywhere"
+msgstr "ਕਿਤੇ ਵੀ ਖਿੱਚ ਕੇ ਰੱਖਣ ਵਾਲਾ ਛੋਟਾ ਪੈਨਲ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:21
+#, fuzzy
+msgid "A tall panel along the left or right edge of a screen. It floats above windows. macOS has no way to reserve screen space, so a maximized window can go under it."
+msgstr "ਸਕ੍ਰੀਨ ਦੇ ਖੱਬੇ ਜਾਂ ਸੱਜੇ ਕਿਨਾਰੇ ਇੱਕ ਲੰਬਾ ਪੈਨਲ। ਇਹ ਵਿੰਡੋਆਂ ਦੇ ਉੱਪਰ ਤੈਰਦਾ ਹੈ। macOS ਵਿੱਚ ਸਕ੍ਰੀਨ ਦੀ ਥਾਂ ਰਾਖਵੀਂ ਕਰਨ ਦਾ ਕੋਈ ਤਰੀਕਾ ਨਹੀਂ, ਇਸ ਲਈ ਮੈਕਸੀਮਾਈਜ਼ ਕੀਤੀ ਵਿੰਡੋ ਇਸਦੇ ਹੇਠਾਂ ਜਾ ਸਕਦੀ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1078 Sources/ResourceMonitor/MainWindow.swift:56
+#, fuzzy
+msgid "About"
+msgstr "ਜਾਣਕਾਰੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:47
+#, fuzzy
+msgid "Activity"
+msgstr "ਗਤੀਵਿਧੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:155
+#, fuzzy
+msgid "Adding up..."
+msgstr "ਜੋੜ ਰਹੇ ਹਾਂ..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:344
+#, fuzzy
+msgid "Adding up... {0} in {1} items so far, now {2}."
+msgid_plural "Adding up... {0} in {1} items so far, now {2}."
+msgstr[0] "ਜੋੜ ਰਹੇ ਹਾਂ... ਹੁਣ ਤੱਕ {1} ਆਈਟਮ ਵਿੱਚ {0}, ਹੁਣ {2}।"
+msgstr[1] "ਜੋੜ ਰਹੇ ਹਾਂ... ਹੁਣ ਤੱਕ {1} ਆਈਟਮਾਂ ਵਿੱਚ {0}, ਹੁਣ {2}।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:347
+#, fuzzy
+msgid "Adding up... {0} in {1} items so far."
+msgid_plural "Adding up... {0} in {1} items so far."
+msgstr[0] "ਜੋੜ ਰਹੇ ਹਾਂ... ਹੁਣ ਤੱਕ {1} ਆਈਟਮ ਵਿੱਚ {0}।"
+msgstr[1] "ਜੋੜ ਰਹੇ ਹਾਂ... ਹੁਣ ਤੱਕ {1} ਆਈਟਮਾਂ ਵਿੱਚ {0}।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:136
+#, fuzzy
+msgid "Address"
+msgstr "ਪਤਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:755
+#, fuzzy
+msgid "Adds a GPU screen and a GPU graph on Overview, and GPU to the widget and sidebar. Off by default."
+msgstr "ਓਵਰਵਿਊ ਵਿੱਚ GPU ਸਕ੍ਰੀਨ ਅਤੇ GPU ਗ੍ਰਾਫ਼ ਜੋੜਦਾ ਹੈ, ਅਤੇ ਵਿਜੇਟ ਤੇ ਸਾਈਡਬਾਰ ਵਿੱਚ GPU ਦਿਖਾਉਂਦਾ ਹੈ। ਸ਼ੁਰੂ ਵਿੱਚ ਬੰਦ ਰਹਿੰਦਾ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:758
+#, fuzzy
+msgid "Adds a temperature graph on Overview, and temperature to the widget, the sidebar and the menu bar. Off by default."
+msgstr "ਓਵਰਵਿਊ ਵਿੱਚ ਤਾਪਮਾਨ ਦਾ ਗ੍ਰਾਫ਼ ਜੋੜਦਾ ਹੈ, ਅਤੇ ਵਿਜੇਟ, ਸਾਈਡਬਾਰ ਤੇ ਮੀਨੂ ਬਾਰ ਵਿੱਚ ਤਾਪਮਾਨ ਦਿਖਾਉਂਦਾ ਹੈ। ਸ਼ੁਰੂ ਵਿੱਚ ਬੰਦ ਰਹਿੰਦਾ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:186 Sources/ResourceMonitor/MainWindow.swift:593 Sources/ResourceMonitor/MetricsView.swift:195
+#, fuzzy
+msgid "Alerts"
+msgstr "ਅਲਰਟ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:744
+#, fuzzy
+msgid "Alerts paused"
+msgstr "ਅਲਰਟ ਰੁਕੇ ਹੋਏ ਹਨ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:124
+#, fuzzy
+msgid "All apps together"
+msgstr "ਸਾਰੀਆਂ ਐਪਾਂ ਮਿਲਾ ਕੇ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:333
+#, fuzzy
+msgid "All drives"
+msgstr "ਸਾਰੀਆਂ ਡਰਾਈਵਾਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:138
+#, fuzzy
+msgid "All processor cores together"
+msgstr "ਪ੍ਰੋਸੈਸਰ ਦੇ ਸਾਰੇ ਕੋਰ ਮਿਲਾ ਕੇ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:219
+#, fuzzy
+msgid "All within your limits"
+msgstr "ਸਭ ਕੁਝ ਤੁਹਾਡੀ ਹੱਦ ਦੇ ਅੰਦਰ ਹੈ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:65 Sources/MonitorCore/Episode.swift:147
+#, fuzzy
+msgid "Also writing"
+msgstr "ਇਹ ਵੀ ਲਿਖ ਰਹੇ ਹਨ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:557
+#, fuzzy
+msgid "Always on top"
+msgstr "ਹਮੇਸ਼ਾ ਸਭ ਤੋਂ ਉੱਪਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:468
+#, fuzzy
+msgid "And {0} more. Click to see details."
+msgid_plural "And {0} more. Click to see details."
+msgstr[0] "{0} ਹੋਰ। ਵੇਰਵੇ ਦੇਖਣ ਲਈ ਕਲਿੱਕ ਕਰੋ।"
+msgstr[1] "{0} ਹੋਰ। ਵੇਰਵੇ ਦੇਖਣ ਲਈ ਕਲਿੱਕ ਕਰੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MacStyle.swift:306 Sources/ResourceMonitor/MainWindow.swift:630
+#, fuzzy
+msgid "Angry"
+msgstr "ਨਾਰਾਜ਼"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:193
+#, fuzzy
+msgid "Asks the app to quit"
+msgstr "ਐਪ ਨੂੰ ਬੰਦ ਹੋਣ ਲਈ ਕਹਿੰਦਾ ਹੈ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:413
+#, fuzzy
+msgid "At {0}"
+msgstr "{0} 'ਤੇ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:120 Sources/ResourceMonitor/TicketsWindow.swift:184
+#, fuzzy
+msgid "Back"
+msgstr "ਵਾਪਸ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:198
+#, fuzzy
+msgid "Backup"
+msgstr "ਬੈਕਅੱਪ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:61 Sources/MonitorCore/Episode.swift:93 Sources/MonitorCore/Episode.swift:95
+#, fuzzy
+msgid "Because of"
+msgstr "ਵਜ੍ਹਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:154
+#, fuzzy
+msgid "Biggest apps"
+msgstr "ਸਭ ਤੋਂ ਵੱਡੀਆਂ ਐਪਾਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:23 Sources/ResourceMonitor/AppDelegate.swift:674 Sources/ResourceMonitor/MainWindow.swift:49 Sources/ResourceMonitor/MainWindow.swift:525
+#, fuzzy
+msgid "CPU"
+msgstr "CPU"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:597
+#, fuzzy
+msgid "CPU above"
+msgstr "CPU ਇਸ ਤੋਂ ਉੱਪਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:503
+#, fuzzy
+msgid "CPU above {0}%"
+msgstr "CPU {0}% ਤੋਂ ਉੱਪਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:17
+#, fuzzy
+msgid "CPU above {0}% for 1 minute"
+msgstr "CPU 1 ਮਿੰਟ ਤੱਕ {0}% ਤੋਂ ਉੱਪਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:507
+#, fuzzy
+msgid "CPU jumped by 50 points"
+msgstr "CPU 50 ਪੁਆਇੰਟ ਉੱਛਲਿਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:20
+#, fuzzy
+msgid "CPU jumped by 50 points and stayed up"
+msgstr "CPU 50 ਪੁਆਇੰਟ ਉੱਛਲਿਆ ਅਤੇ ਉੱਪਰ ਹੀ ਰਿਹਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:413
+#, fuzzy
+msgid "CPU peaked at {0}"
+msgstr "CPU ਸਭ ਤੋਂ ਵੱਧ {0} ਤੱਕ ਗਿਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:603
+#, fuzzy
+msgid "CPU spike (jumps 50 points and stays up)"
+msgstr "CPU ਵਿੱਚ ਅਚਾਨਕ ਉਛਾਲ (50 ਪੁਆਇੰਟ ਉੱਛਲ ਕੇ ਉੱਪਰ ਹੀ ਰਹੇ)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:656 Sources/ResourceMonitor/MetricsView.swift:201 Sources/ResourceMonitor/WelcomeWindow.swift:184
+#, fuzzy
+msgid "CPU {0}"
+msgstr "CPU {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:743
+#, fuzzy
+msgid "CPU {0}  Memory {1}"
+msgstr "CPU {0}  ਮੈਮੋਰੀ {1}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:150
+#, fuzzy
+msgid "CPU, average of its sensors"
+msgstr "CPU, ਇਸਦੇ ਸੈਂਸਰਾਂ ਦੀ ਔਸਤ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:20 Sources/ResourceMonitor/ProcessKiller.swift:28 Sources/ResourceMonitor/SupportWindow.swift:20 Sources/ResourceMonitor/TicketsWindow.swift:217
+#, fuzzy
+msgid "Cancel"
+msgstr "ਰੱਦ ਕਰੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:60 Sources/MonitorCore/Episode.swift:91 Sources/MonitorCore/Episode.swift:105
+#, fuzzy
+msgid "Cause"
+msgstr "ਕਾਰਨ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:522
+#, fuzzy
+msgid "Cause not found"
+msgstr "ਕਾਰਨ ਨਹੀਂ ਮਿਲਿਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:585
+#, fuzzy
+msgid "Change it in System Settings > General > Language & Region > Applications"
+msgstr "ਇਸਨੂੰ System Settings > General > Language & Region > Applications ਵਿੱਚ ਬਦਲੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:840
+#, fuzzy
+msgid "Change it under Display."
+msgstr "ਇਸਨੂੰ ਡਿਸਪਲੇ ਵਿੱਚ ਬਦਲੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:761
+#, fuzzy
+msgid "Changes show in the menu bar at once."
+msgstr "ਬਦਲਾਅ ਮੀਨੂ ਬਾਰ ਵਿੱਚ ਤੁਰੰਤ ਦਿਸਦੇ ਹਨ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:654
+#, fuzzy
+msgid "Check for updates"
+msgstr "ਅੱਪਡੇਟ ਦੇਖੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:608
+#, fuzzy
+msgid "Choose drives on the Disks screen"
+msgstr "ਡਿਸਕ ਸਕ੍ਰੀਨ 'ਤੇ ਡਰਾਈਵਾਂ ਚੁਣੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:607
+#, fuzzy
+msgid "Choose which drives to monitor on the Disks screen: tick or untick each drive there. Turned-off drives leave the screens, the readouts and the alerts. New drives start on."
+msgstr "ਡਿਸਕ ਸਕ੍ਰੀਨ 'ਤੇ ਚੁਣੋ ਕਿ ਕਿਹੜੀਆਂ ਡਰਾਈਵਾਂ 'ਤੇ ਨਜ਼ਰ ਰੱਖਣੀ ਹੈ: ਉੱਥੇ ਹਰ ਡਰਾਈਵ 'ਤੇ ਟਿੱਕ ਲਗਾਓ ਜਾਂ ਹਟਾਓ। ਬੰਦ ਕੀਤੀਆਂ ਡਰਾਈਵਾਂ ਸਕ੍ਰੀਨਾਂ, ਅੰਕੜਿਆਂ ਅਤੇ ਅਲਰਟਾਂ ਤੋਂ ਹਟ ਜਾਂਦੀਆਂ ਹਨ। ਨਵੀਆਂ ਡਰਾਈਵਾਂ ਚਾਲੂ ਰਹਿੰਦੀਆਂ ਹਨ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:65
+#, fuzzy
+msgid "Clear my support data"
+msgstr "ਮੇਰਾ ਸਪੋਰਟ ਡੇਟਾ ਮਿਟਾਓ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:38 Sources/ResourceMonitor/DisksPane.swift:317
+#, fuzzy
+msgid "Click a drive to see its folders by size."
+msgstr "ਕਿਸੇ ਡਰਾਈਵ 'ਤੇ ਕਲਿੱਕ ਕਰੋ, ਉਸਦੇ ਫੋਲਡਰ ਸਾਈਜ਼ ਮੁਤਾਬਕ ਦਿਸਣਗੇ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:469
+#, fuzzy
+msgid "Click to see details."
+msgstr "ਵੇਰਵੇ ਦੇਖਣ ਲਈ ਕਲਿੱਕ ਕਰੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:558
+#, fuzzy
+msgid "Click-through (Control-Option-Command-M turns it off)"
+msgstr "ਕਲਿੱਕ ਆਰ-ਪਾਰ ਜਾਣ ਦਿਓ (Control-Option-Command-M ਨਾਲ ਬੰਦ ਹੁੰਦਾ ਹੈ)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:998
+#, fuzzy
+msgid "Click-through is off"
+msgstr "ਕਲਿੱਕ ਆਰ-ਪਾਰ ਬੰਦ ਹੈ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:998
+#, fuzzy
+msgid "Click-through is on"
+msgstr "ਕਲਿੱਕ ਆਰ-ਪਾਰ ਚਾਲੂ ਹੈ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:999
+#, fuzzy
+msgid "Clicks go to the window under the widget. Press Control-Option-Command-M to turn it off."
+msgstr "ਕਲਿੱਕ ਵਿਜੇਟ ਦੇ ਹੇਠਾਂ ਵਾਲੀ ਵਿੰਡੋ 'ਤੇ ਜਾਂਦੇ ਹਨ। ਇਸਨੂੰ ਬੰਦ ਕਰਨ ਲਈ Control-Option-Command-M ਦਬਾਓ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:267 Sources/ResourceMonitor/SupportWindow.swift:242 Sources/ResourceMonitor/TicketsWindow.swift:20
+#, fuzzy
+msgid "Close"
+msgstr "ਬੰਦ ਕਰੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:28
+#, fuzzy
+msgid "Closing this window without sending sends just your rating."
+msgstr "ਬਿਨਾਂ ਭੇਜੇ ਇਹ ਵਿੰਡੋ ਬੰਦ ਕਰਨ 'ਤੇ ਸਿਰਫ਼ ਤੁਹਾਡੀ ਰੇਟਿੰਗ ਭੇਜੀ ਜਾਵੇਗੀ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:638 Sources/ResourceMonitor/SupportWindow.swift:60 Sources/ResourceMonitor/SupportWindow.swift:76
+#, fuzzy
+msgid "Contact support"
+msgstr "ਸਪੋਰਟ ਨਾਲ ਸੰਪਰਕ ਕਰੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:88
+#, fuzzy
+msgid "Conversation"
+msgstr "ਗੱਲਬਾਤ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:274
+#, fuzzy
+msgid "Copy"
+msgstr "ਕਾਪੀ ਕਰੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:68
+#, fuzzy
+msgid "Couldn't load this ticket. Try again later."
+msgstr "ਇਹ ਟਿਕਟ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:33
+#, fuzzy
+msgid "Couldn't name the folder"
+msgstr "ਫੋਲਡਰ ਦਾ ਨਾਮ ਪਤਾ ਨਹੀਂ ਲੱਗਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:62 Sources/ResourceMonitor/FeedbackWindow.swift:270
+#, fuzzy
+msgid "Couldn't send it. Check your internet connection and try again."
+msgstr "ਭੇਜਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਦੇਖੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:273
+#, fuzzy
+msgid "Cut"
+msgstr "ਕੱਟੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:39
+#, fuzzy
+msgid "Design or ease of use"
+msgstr "ਡਿਜ਼ਾਈਨ ਜਾਂ ਵਰਤਣ ਵਿੱਚ ਸੌਖ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:514 Sources/ResourceMonitor/MainWindow.swift:556 Sources/ResourceMonitor/WelcomeWindow.swift:16
+#, fuzzy
+msgid "Desktop widget"
+msgstr "ਡੈਸਕਟਾਪ ਵਿਜੇਟ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:21 Sources/ResourceMonitor/MainWindow.swift:525 Sources/ResourceMonitor/MetricsView.swift:142
+#, fuzzy
+msgid "Disk"
+msgstr "ਡਿਸਕ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:661
+#, fuzzy
+msgid "Disk {0}"
+msgstr "ਡਿਸਕ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:683 Sources/ResourceMonitor/MainWindow.swift:52 Sources/ResourceMonitor/WelcomeWindow.swift:198
+#, fuzzy
+msgid "Disks"
+msgstr "ਡਿਸਕਾਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:53 Sources/ResourceMonitor/MainWindow.swift:242
+#, fuzzy
+msgid "Display modes"
+msgstr "ਦਿਖਾਉਣ ਦੇ ਤਰੀਕੇ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:774
+#, fuzzy
+msgid "Display {0}"
+msgstr "ਡਿਸਪਲੇ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:184
+#, fuzzy
+msgid "Documents"
+msgstr "ਦਸਤਾਵੇਜ਼"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1028
+#, fuzzy
+msgid "Don't share"
+msgstr "ਸਾਂਝਾ ਨਾ ਕਰੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessKiller.swift:30
+#, fuzzy
+msgid "Don't show this again"
+msgstr "ਇਹ ਦੁਬਾਰਾ ਨਾ ਦਿਖਾਓ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:353
+#, fuzzy
+msgid "Double-click a folder to open it."
+msgstr "ਕਿਸੇ ਫੋਲਡਰ ਨੂੰ ਖੋਲ੍ਹਣ ਲਈ ਉਸ 'ਤੇ ਡਬਲ-ਕਲਿੱਕ ਕਰੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:302
+#, fuzzy
+msgid "Down {0} since {1}"
+msgstr "{1} ਤੋਂ {0} ਘੱਟ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:183
+#, fuzzy
+msgid "Downloads"
+msgstr "ਡਾਊਨਲੋਡ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:159
+#, fuzzy
+msgid "Downloads and Documents need Full Disk Access."
+msgstr "Downloads ਅਤੇ Documents ਲਈ Full Disk Access ਚਾਹੀਦੀ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:169 Sources/ResourceMonitor/DisksPane.swift:86
+#, fuzzy
+msgid "Drive"
+msgstr "ਡਰਾਈਵ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:94 Sources/ResourceMonitor/DisksPane.swift:118 Sources/ResourceMonitor/MetricsView.swift:180
+#, fuzzy
+msgid "Drives"
+msgstr "ਡਰਾਈਵਾਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:606
+#, fuzzy
+msgid "Drives to monitor"
+msgstr "ਕਿਹੜੀਆਂ ਡਰਾਈਵਾਂ 'ਤੇ ਨਜ਼ਰ ਰੱਖੀਏ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:269 Sources/ResourceMonitor/WelcomeWindow.swift:163
+#, fuzzy
+msgid "Edit"
+msgstr "ਸੋਧੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:481
+#, fuzzy
+msgid "End task"
+msgstr "ਟਾਸਕ ਬੰਦ ਕਰੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:646
+#, fuzzy
+msgid "End these {0} tasks?"
+msgid_plural "End these {0} tasks?"
+msgstr[0] "ਇਹ {0} ਟਾਸਕ ਬੰਦ ਕਰੀਏ?"
+msgstr[1] "ਇਹ {0} ਟਾਸਕ ਬੰਦ ਕਰੀਏ?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:646
+#, fuzzy
+msgid "End this task?"
+msgstr "ਇਹ ਟਾਸਕ ਬੰਦ ਕਰੀਏ?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:170
+#, fuzzy
+msgid "Every app by memory, biggest first"
+msgstr "ਮੈਮੋਰੀ ਮੁਤਾਬਕ ਸਾਰੀਆਂ ਐਪਾਂ, ਸਭ ਤੋਂ ਵੱਡੀ ਪਹਿਲਾਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:171
+#, fuzzy
+msgid "Every process by CPU, busiest first"
+msgstr "CPU ਮੁਤਾਬਕ ਸਾਰੇ ਪ੍ਰੋਸੈਸ, ਸਭ ਤੋਂ ਰੁੱਝਿਆ ਪਹਿਲਾਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:421
+#, fuzzy
+msgid "Every process. 100% is the whole Mac, all cores together."
+msgstr "ਸਾਰੇ ਪ੍ਰੋਸੈਸ। 100% ਦਾ ਮਤਲਬ ਪੂਰਾ Mac, ਸਾਰੇ ਕੋਰ ਮਿਲਾ ਕੇ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:122
+#, fuzzy
+msgid "Everything else"
+msgstr "ਬਾਕੀ ਸਭ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1080
+#, fuzzy
+msgid "Exit"
+msgstr "ਬਾਹਰ ਜਾਓ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:38
+#, fuzzy
+msgid "Feature request"
+msgstr "ਨਵੀਂ ਸਹੂਲਤ ਦੀ ਬੇਨਤੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:163
+#, fuzzy
+msgid "File"
+msgstr "ਫ਼ਾਈਲ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/DiskUsage.swift:76
+#, fuzzy
+msgid "Files in this folder"
+msgstr "ਇਸ ਫੋਲਡਰ ਦੀਆਂ ਫ਼ਾਈਲਾਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:516 Sources/ResourceMonitor/MainWindow.swift:567 Sources/ResourceMonitor/WelcomeWindow.swift:20
+#, fuzzy
+msgid "Floating sidebar"
+msgstr "ਤੈਰਦੀ ਸਾਈਡਬਾਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:62 Sources/MonitorCore/Episode.swift:98 Sources/ResourceMonitor/DisksPane.swift:96
+#, fuzzy
+msgid "Folder"
+msgstr "ਫੋਲਡਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:107
+#, fuzzy
+msgid "Folders by size"
+msgstr "ਸਾਈਜ਼ ਮੁਤਾਬਕ ਫੋਲਡਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:55 Sources/MonitorCore/Alerts.swift:83 Sources/ResourceMonitor/MetricsView.swift:139
+#, fuzzy
+msgid "Free RAM"
+msgstr "ਖਾਲੀ RAM"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:493
+#, fuzzy
+msgid "Free RAM fell"
+msgstr "ਖਾਲੀ RAM ਘਟੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:19
+#, fuzzy
+msgid "Free RAM fell by {0} in 1 minute"
+msgstr "ਖਾਲੀ RAM 1 ਮਿੰਟ ਵਿੱਚ {0} ਘਟੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:59 Sources/MonitorCore/Alerts.swift:104
+#, fuzzy
+msgid "Free RAM now"
+msgstr "ਹੁਣ ਖਾਲੀ RAM"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:397
+#, fuzzy
+msgid "Free space grew by {0}"
+msgstr "ਖਾਲੀ ਥਾਂ {0} ਵਧੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:398
+#, fuzzy
+msgid "Free space hardly changed"
+msgstr "ਖਾਲੀ ਥਾਂ ਲਗਭਗ ਨਹੀਂ ਬਦਲੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:397
+#, fuzzy
+msgid "Free space shrank by {0}"
+msgstr "ਖਾਲੀ ਥਾਂ {0} ਘਟੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:32
+#, fuzzy
+msgid "From how much each app wrote during this time. Naming the exact app needs Endpoint Security permission"
+msgstr "ਇਸ ਸਮੇਂ ਦੌਰਾਨ ਹਰ ਐਪ ਨੇ ਕਿੰਨਾ ਲਿਖਿਆ, ਉਸ ਦੇ ਆਧਾਰ 'ਤੇ। ਸਹੀ ਐਪ ਦਾ ਨਾਮ ਦੱਸਣ ਲਈ Endpoint Security ਇਜਾਜ਼ਤ ਚਾਹੀਦੀ ਹੈ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:54
+#, fuzzy
+msgid "Full Disk Access is on, so new alerts can name the folder. Naming the exact app that wrote the files needs Apple's Endpoint Security permission, which the app doesn't have yet, so it names the app that most likely did it. The Disks screen shows the biggest folders now."
+msgstr "Full Disk Access ਚਾਲੂ ਹੈ, ਇਸ ਲਈ ਨਵੇਂ ਅਲਰਟ ਫੋਲਡਰ ਦਾ ਨਾਮ ਦੱਸ ਸਕਦੇ ਹਨ। ਫ਼ਾਈਲਾਂ ਲਿਖਣ ਵਾਲੀ ਸਹੀ ਐਪ ਦਾ ਨਾਮ ਦੱਸਣ ਲਈ Apple ਦੀ Endpoint Security ਇਜਾਜ਼ਤ ਚਾਹੀਦੀ ਹੈ, ਜੋ ਇਸ ਐਪ ਕੋਲ ਅਜੇ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਇਹ ਉਸ ਐਪ ਦਾ ਨਾਮ ਦੱਸਦੀ ਹੈ ਜਿਸਨੇ ਸ਼ਾਇਦ ਇਹ ਕੀਤਾ। ਡਿਸਕ ਸਕ੍ਰੀਨ 'ਤੇ ਹੁਣ ਦੇ ਸਭ ਤੋਂ ਵੱਡੇ ਫੋਲਡਰ ਦਿਸਦੇ ਹਨ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:600
+#, fuzzy
+msgid "GB within"
+msgstr "GB, ਇੰਨੇ ਸਮੇਂ ਵਿੱਚ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:692 Sources/ResourceMonitor/MainWindow.swift:50 Sources/ResourceMonitor/MainWindow.swift:526 Sources/ResourceMonitor/MetricsView.swift:147
+#, fuzzy
+msgid "GPU"
+msgstr "GPU"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:123
+#, fuzzy
+msgid "GPU use"
+msgstr "GPU ਦੀ ਵਰਤੋਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:664
+#, fuzzy
+msgid "GPU {0}"
+msgstr "GPU {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:582
+#, fuzzy
+msgid "General"
+msgstr "ਆਮ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:40
+#, fuzzy
+msgid "General comment"
+msgstr "ਆਮ ਰਾਇ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:653
+#, fuzzy
+msgid "Get beta versions"
+msgstr "ਬੀਟਾ ਵਰਜ਼ਨ ਲਓ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:637
+#, fuzzy
+msgid "Get help"
+msgstr "ਮਦਦ ਲਓ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:87
+#, fuzzy
+msgid "Glad to hear it. What do you like, or what would make it better?"
+msgstr "ਸੁਣ ਕੇ ਚੰਗਾ ਲੱਗਾ। ਤੁਹਾਨੂੰ ਕੀ ਪਸੰਦ ਹੈ, ਜਾਂ ਕਿਹੜੀ ਚੀਜ਼ ਇਸਨੂੰ ਹੋਰ ਵਧੀਆ ਬਣਾਵੇਗੀ?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:147
+#, fuzzy
+msgid "Graphics processor busy"
+msgstr "ਗ੍ਰਾਫ਼ਿਕਸ ਪ੍ਰੋਸੈਸਰ ਕਿੰਨਾ ਰੁੱਝਿਆ ਹੈ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:69 Sources/MonitorCore/Usage.swift:388
+#, fuzzy
+msgid "Grew most"
+msgstr "ਸਭ ਤੋਂ ਵੱਧ ਵਧਿਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MacStyle.swift:306 Sources/ResourceMonitor/MainWindow.swift:630
+#, fuzzy
+msgid "Happy"
+msgstr "ਖੁਸ਼"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1075 Sources/ResourceMonitor/MainWindow.swift:55
+#, fuzzy
+msgid "Help and support"
+msgstr "ਮਦਦ ਅਤੇ ਸਪੋਰਟ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1075
+#, fuzzy
+msgid "Help and support ({0})"
+msgstr "ਮਦਦ ਅਤੇ ਸਪੋਰਟ ({0})"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:421
+#, fuzzy
+msgid "Highest use"
+msgstr "ਸਭ ਤੋਂ ਵੱਧ ਵਰਤੋਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:512 Sources/ResourceMonitor/WelcomeWindow.swift:60
+#, fuzzy
+msgid "How do you want to see your numbers?"
+msgstr "ਤੁਸੀਂ ਆਪਣੇ ਅੰਕੜੇ ਕਿਵੇਂ ਦੇਖਣਾ ਚਾਹੁੰਦੇ ਹੋ?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:643
+#, fuzzy
+msgid "How is Mecres Resource Monitor working for you?"
+msgstr "Mecres Resource Monitor ਤੁਹਾਡੇ ਲਈ ਕਿਵੇਂ ਚੱਲ ਰਿਹਾ ਹੈ?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:66 Sources/MonitorCore/Episode.swift:148
+#, fuzzy
+msgid "How we know"
+msgstr "ਸਾਨੂੰ ਕਿਵੇਂ ਪਤਾ ਲੱਗਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:642
+#, fuzzy
+msgid "Ideas, bugs, anything you'd change."
+msgstr "ਸੁਝਾਅ, ਬੱਗ, ਕੁਝ ਵੀ ਜੋ ਤੁਸੀਂ ਬਦਲਣਾ ਚਾਹੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:111
+#, fuzzy
+msgid "Ideas, bugs, anything you'd change. We read every message."
+msgstr "ਸੁਝਾਅ, ਬੱਗ, ਕੁਝ ਵੀ ਜੋ ਤੁਸੀਂ ਬਦਲਣਾ ਚਾਹੋ। ਅਸੀਂ ਹਰ ਸੁਨੇਹਾ ਪੜ੍ਹਦੇ ਹਾਂ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:109
+#, fuzzy
+msgid "If it can't be sent right away, it is kept on this Mac until it is, for at most 7 days."
+msgstr "ਜੇ ਇਹ ਤੁਰੰਤ ਨਾ ਭੇਜਿਆ ਜਾ ਸਕੇ, ਤਾਂ ਭੇਜੇ ਜਾਣ ਤੱਕ ਇਸ Mac 'ਤੇ ਵੱਧ ਤੋਂ ਵੱਧ 7 ਦਿਨ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:110
+#, fuzzy
+msgid "If it can't be sent right away, it is kept on this Mac, for at most 30 days."
+msgstr "ਜੇ ਇਹ ਤੁਰੰਤ ਨਾ ਭੇਜਿਆ ਜਾ ਸਕੇ, ਤਾਂ ਇਸ Mac 'ਤੇ ਵੱਧ ਤੋਂ ਵੱਧ 30 ਦਿਨ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:56 Sources/MonitorCore/Alerts.swift:83
+#, fuzzy
+msgid "In use"
+msgstr "ਵਰਤੋਂ ਵਿੱਚ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:652
+#, fuzzy
+msgid "Install updates automatically"
+msgstr "ਅੱਪਡੇਟ ਆਪਣੇ-ਆਪ ਇੰਸਟਾਲ ਕਰੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:482
+#, fuzzy
+msgid "Kill process"
+msgstr "ਪ੍ਰੋਸੈਸ ਜ਼ਬਰਦਸਤੀ ਬੰਦ ਕਰੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:483
+#, fuzzy
+msgid "Kill process tree"
+msgstr "ਪ੍ਰੋਸੈਸ ਟ੍ਰੀ ਜ਼ਬਰਦਸਤੀ ਬੰਦ ਕਰੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:647
+#, fuzzy
+msgid "Kill these {0} processes?"
+msgid_plural "Kill these {0} processes?"
+msgstr[0] "ਇਹ {0} ਪ੍ਰੋਸੈਸ ਜ਼ਬਰਦਸਤੀ ਬੰਦ ਕਰੀਏ?"
+msgstr[1] "ਇਹ {0} ਪ੍ਰੋਸੈਸ ਜ਼ਬਰਦਸਤੀ ਬੰਦ ਕਰੀਏ?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:647
+#, fuzzy
+msgid "Kill this process?"
+msgstr "ਇਹ ਪ੍ਰੋਸੈਸ ਜ਼ਬਰਦਸਤੀ ਬੰਦ ਕਰੀਏ?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:584
+#, fuzzy
+msgid "Language: {0}"
+msgstr "ਭਾਸ਼ਾ: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:223
+#, fuzzy
+msgid "Last alert, {0}"
+msgstr "ਪਿਛਲਾ ਅਲਰਟ, {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:47
+#, fuzzy
+msgid "Last hour"
+msgstr "ਪਿਛਲਾ ਇੱਕ ਘੰਟਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Episode.swift:156
+#, fuzzy
+msgid "Likely because {0} needed more memory."
+msgstr "ਸ਼ਾਇਦ ਇਸ ਲਈ ਕਿ {0} ਨੂੰ ਵੱਧ ਮੈਮੋਰੀ ਚਾਹੀਦੀ ਸੀ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:64 Sources/MonitorCore/Episode.swift:146
+#, fuzzy
+msgid "Likely written by"
+msgstr "ਸ਼ਾਇਦ ਇਸਨੇ ਲਿਖਿਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Spike.swift:68
+#, fuzzy
+msgid "Likely {0}."
+msgstr "ਸ਼ਾਇਦ {0}।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:25
+#, fuzzy
+msgid "Likely {0}: its memory use grew by {1}"
+msgstr "ਸ਼ਾਇਦ {0}: ਇਸਦੀ ਮੈਮੋਰੀ ਵਰਤੋਂ {1} ਵਧੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:179
+#, fuzzy
+msgid "Loading..."
+msgstr "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:611
+#, fuzzy
+msgid "Mac needs admin rights to end this process."
+msgstr "ਇਹ ਪ੍ਰੋਸੈਸ ਬੰਦ ਕਰਨ ਲਈ Mac ਨੂੰ ਐਡਮਿਨ ਅਧਿਕਾਰ ਚਾਹੀਦੇ ਹਨ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:120
+#, fuzzy
+msgid "Mac operating system"
+msgstr "Mac ਓਪਰੇਟਿੰਗ ਸਿਸਟਮ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:571 Sources/ResourceMonitor/MainWindow.swift:774
+#, fuzzy
+msgid "Main display"
+msgstr "ਮੁੱਖ ਡਿਸਪਲੇ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:129 Sources/ResourceMonitor/HoverCard.swift:150
+#, fuzzy
+msgid "Measuring..."
+msgstr "ਮਾਪ ਰਹੇ ਹਾਂ..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:417
+#, fuzzy
+msgid "Measuring... CPU use needs two readings."
+msgstr "ਮਾਪ ਰਹੇ ਹਾਂ... CPU ਵਰਤੋਂ ਲਈ ਦੋ ਰੀਡਿੰਗਾਂ ਚਾਹੀਦੀਆਂ ਹਨ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:67
+#, fuzzy
+msgid "Mecres Support"
+msgstr "Mecres ਸਪੋਰਟ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:709
+#, fuzzy
+msgid "Mecres icon"
+msgstr "Mecres ਆਈਕਨ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:22 Sources/ResourceMonitor/AppDelegate.swift:676 Sources/ResourceMonitor/MainWindow.swift:48 Sources/ResourceMonitor/MainWindow.swift:525
+#, fuzzy
+msgid "Memory"
+msgstr "ਮੈਮੋਰੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:596
+#, fuzzy
+msgid "Memory above"
+msgstr "ਮੈਮੋਰੀ ਇਸ ਤੋਂ ਉੱਪਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:496
+#, fuzzy
+msgid "Memory over your {0}% limit"
+msgstr "ਮੈਮੋਰੀ ਤੁਹਾਡੀ {0}% ਹੱਦ ਤੋਂ ਉੱਪਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:602
+#, fuzzy
+msgid "Memory spike (free RAM falls 3 GB in a minute)"
+msgstr "ਮੈਮੋਰੀ ਵਿੱਚ ਅਚਾਨਕ ਉਛਾਲ (ਖਾਲੀ RAM ਇੱਕ ਮਿੰਟ ਵਿੱਚ 3 GB ਘਟੇ)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:401
+#, fuzzy
+msgid "Memory use fell by {0}"
+msgstr "ਮੈਮੋਰੀ ਦੀ ਵਰਤੋਂ {0} ਘਟੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:401
+#, fuzzy
+msgid "Memory use grew by {0}"
+msgstr "ਮੈਮੋਰੀ ਦੀ ਵਰਤੋਂ {0} ਵਧੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:402
+#, fuzzy
+msgid "Memory use hardly changed"
+msgstr "ਮੈਮੋਰੀ ਦੀ ਵਰਤੋਂ ਲਗਭਗ ਨਹੀਂ ਬਦਲੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:16
+#, fuzzy
+msgid "Memory use is {0}, over your {1}% limit"
+msgstr "ਮੈਮੋਰੀ ਦੀ ਵਰਤੋਂ {0} ਹੈ, ਤੁਹਾਡੀ {1}% ਹੱਦ ਤੋਂ ਉੱਪਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:198
+#, fuzzy
+msgid "Memory {0}"
+msgstr "ਮੈਮੋਰੀ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:219
+#, fuzzy
+msgid "Memory, CPU and drives are fine."
+msgstr "ਮੈਮੋਰੀ, CPU ਅਤੇ ਡਰਾਈਵਾਂ ਠੀਕ ਹਨ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:589
+#, fuzzy
+msgid "Menu bar icon shows"
+msgstr "ਮੀਨੂ ਬਾਰ ਆਈਕਨ ਵਿੱਚ ਦਿਸੇ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:515 Sources/ResourceMonitor/WelcomeWindow.swift:18
+#, fuzzy
+msgid "Menu bar readout"
+msgstr "ਮੀਨੂ ਬਾਰ ਵਿੱਚ ਅੰਕੜੇ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:562
+#, fuzzy
+msgid "Menu bar readout shows (pick up to two)"
+msgstr "ਮੀਨੂ ਬਾਰ ਵਿੱਚ ਦਿਸੇ (ਵੱਧ ਤੋਂ ਵੱਧ ਦੋ ਚੁਣੋ)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:405
+#, fuzzy
+msgid "Monitor {0}"
+msgstr "{0} 'ਤੇ ਨਜ਼ਰ ਰੱਖੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:609
+#, fuzzy
+msgid "More to show"
+msgstr "ਹੋਰ ਕੀ ਦਿਖਾਈਏ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:413
+#, fuzzy
+msgid "Mostly {0}, at {1}"
+msgstr "ਜ਼ਿਆਦਾਤਰ {0}, {1} 'ਤੇ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:635 Sources/ResourceMonitor/MainWindow.swift:698 Sources/ResourceMonitor/TicketsWindow.swift:13 Sources/ResourceMonitor/TicketsWindow.swift:50
+#, fuzzy
+msgid "My tickets"
+msgstr "ਮੇਰੀਆਂ ਟਿਕਟਾਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:698
+#, fuzzy
+msgid "My tickets ({0})"
+msgstr "ਮੇਰੀਆਂ ਟਿਕਟਾਂ ({0})"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:135 Sources/ResourceMonitor/ProcessPane.swift:141
+#, fuzzy
+msgid "Name"
+msgstr "ਨਾਮ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:24 Sources/ResourceMonitor/AppDelegate.swift:679 Sources/ResourceMonitor/MainWindow.swift:51 Sources/ResourceMonitor/MainWindow.swift:525
+#, fuzzy
+msgid "Network"
+msgstr "ਨੈੱਟਵਰਕ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:553
+#, fuzzy
+msgid "Network is off by default."
+msgstr "ਨੈੱਟਵਰਕ ਸ਼ੁਰੂ ਵਿੱਚ ਬੰਦ ਰਹਿੰਦਾ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:623
+#, fuzzy
+msgid "Never sent: file, folder or app names, anything you type, or any personal or financial information."
+msgstr "ਕਦੇ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ: ਫ਼ਾਈਲ, ਫੋਲਡਰ ਜਾਂ ਐਪ ਦੇ ਨਾਮ, ਤੁਸੀਂ ਜੋ ਵੀ ਟਾਈਪ ਕਰਦੇ ਹੋ, ਜਾਂ ਕੋਈ ਵੀ ਨਿੱਜੀ ਜਾਂ ਵਿੱਤੀ ਜਾਣਕਾਰੀ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:959
+#, fuzzy
+msgid "New versions come from GitHub Releases. Each one is checked against Mecres's signature before it's installed."
+msgstr "ਨਵੇਂ ਵਰਜ਼ਨ GitHub Releases ਤੋਂ ਆਉਂਦੇ ਹਨ। ਇੰਸਟਾਲ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ ਹਰ ਵਰਜ਼ਨ ਨੂੰ Mecres ਦੇ ਦਸਤਖ਼ਤ ਨਾਲ ਜਾਂਚਿਆ ਜਾਂਦਾ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:91
+#, fuzzy
+msgid "Next"
+msgstr "ਅੱਗੇ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:409
+#, fuzzy
+msgid "No CPU alerts yet. Alerts you get show up here."
+msgstr "ਅਜੇ ਤੱਕ CPU ਦਾ ਕੋਈ ਅਲਰਟ ਨਹੀਂ। ਤੁਹਾਨੂੰ ਮਿਲਣ ਵਾਲੇ ਅਲਰਟ ਇੱਥੇ ਦਿਸਣਗੇ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:407
+#, fuzzy
+msgid "No Disk alerts yet. Alerts you get show up here."
+msgstr "ਅਜੇ ਤੱਕ ਡਿਸਕ ਦਾ ਕੋਈ ਅਲਰਟ ਨਹੀਂ। ਤੁਹਾਨੂੰ ਮਿਲਣ ਵਾਲੇ ਅਲਰਟ ਇੱਥੇ ਦਿਸਣਗੇ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:408
+#, fuzzy
+msgid "No Memory alerts yet. Alerts you get show up here."
+msgstr "ਅਜੇ ਤੱਕ ਮੈਮੋਰੀ ਦਾ ਕੋਈ ਅਲਰਟ ਨਹੀਂ। ਤੁਹਾਨੂੰ ਮਿਲਣ ਵਾਲੇ ਅਲਰਟ ਇੱਥੇ ਦਿਸਣਗੇ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:410
+#, fuzzy
+msgid "No Network alerts yet. Alerts you get show up here."
+msgstr "ਅਜੇ ਤੱਕ ਨੈੱਟਵਰਕ ਦਾ ਕੋਈ ਅਲਰਟ ਨਹੀਂ। ਤੁਹਾਨੂੰ ਮਿਲਣ ਵਾਲੇ ਅਲਰਟ ਇੱਥੇ ਦਿਸਣਗੇ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/GraphView.swift:150
+#, fuzzy
+msgid "No app stood out."
+msgstr "ਕੋਈ ਐਪ ਵੱਖਰੀ ਨਜ਼ਰ ਨਹੀਂ ਆਈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:142
+#, fuzzy
+msgid "No drives monitored"
+msgstr "ਕਿਸੇ ਡਰਾਈਵ 'ਤੇ ਨਜ਼ਰ ਨਹੀਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:190
+#, fuzzy
+msgid "No drives monitored. Turn them on on the Disks screen."
+msgstr "ਕਿਸੇ ਡਰਾਈਵ 'ਤੇ ਨਜ਼ਰ ਨਹੀਂ ਰੱਖੀ ਜਾ ਰਹੀ। ਡਿਸਕ ਸਕ੍ਰੀਨ 'ਤੇ ਇਹਨਾਂ ਨੂੰ ਚਾਲੂ ਕਰੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:405
+#, fuzzy
+msgid "No network use"
+msgstr "ਨੈੱਟਵਰਕ ਦੀ ਵਰਤੋਂ ਨਹੀਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:496 Sources/ResourceMonitor/ProcessPane.swift:505
+#, fuzzy
+msgid "No number"
+msgstr "ਕੋਈ ਨੰਬਰ ਨਹੀਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:407
+#, fuzzy
+msgid "No program is using the network right now."
+msgstr "ਇਸ ਵੇਲੇ ਕੋਈ ਪ੍ਰੋਗਰਾਮ ਨੈੱਟਵਰਕ ਨਹੀਂ ਵਰਤ ਰਿਹਾ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:155
+#, fuzzy
+msgid "None found"
+msgstr "ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:684
+#, fuzzy
+msgid "None monitored"
+msgstr "ਕਿਸੇ 'ਤੇ ਨਜ਼ਰ ਨਹੀਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:132 Sources/ResourceMonitor/HoverCard.swift:143
+#, fuzzy
+msgid "Not available"
+msgstr "ਉਪਲਬਧ ਨਹੀਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:28
+#, fuzzy
+msgid "Not found yet"
+msgstr "ਅਜੇ ਤੱਕ ਨਹੀਂ ਮਿਲਿਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:129
+#, fuzzy
+msgid "Nothing busy"
+msgstr "ਕੁਝ ਵੀ ਰੁੱਝਿਆ ਨਹੀਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:640
+#, fuzzy
+msgid "Nothing picked. Pick under Display."
+msgstr "ਕੁਝ ਨਹੀਂ ਚੁਣਿਆ। ਡਿਸਪਲੇ ਵਿੱਚ ਚੁਣੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:150
+#, fuzzy
+msgid "Nothing transferring"
+msgstr "ਕੁਝ ਵੀ ਟ੍ਰਾਂਸਫ਼ਰ ਨਹੀਂ ਹੋ ਰਿਹਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:577
+#, fuzzy
+msgid "Notifications are off in System Settings..."
+msgstr "System Settings ਵਿੱਚ ਸੂਚਨਾਵਾਂ ਬੰਦ ਹਨ..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessKiller.swift:76
+#, fuzzy
+msgid "OK"
+msgstr "ਠੀਕ ਹੈ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:837
+#, fuzzy
+msgid "Off."
+msgstr "ਬੰਦ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:836
+#, fuzzy
+msgid "On: alert when a folder grows by {0} GB within {1}."
+msgstr "ਚਾਲੂ: ਕੋਈ ਫੋਲਡਰ {1} ਵਿੱਚ {0} GB ਵਧੇ ਤਾਂ ਅਲਰਟ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:18
+#, fuzzy
+msgid "One or two numbers in the menu bar"
+msgstr "ਮੀਨੂ ਬਾਰ ਵਿੱਚ ਇੱਕ ਜਾਂ ਦੋ ਨੰਬਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:19
+#, fuzzy
+msgid "One or two numbers in the menu bar, next to the clock, such as CPU and memory. It takes no room on your desktop. Click it for the menu and the main window."
+msgstr "ਮੀਨੂ ਬਾਰ ਵਿੱਚ ਘੜੀ ਦੇ ਕੋਲ ਇੱਕ ਜਾਂ ਦੋ ਨੰਬਰ, ਜਿਵੇਂ CPU ਅਤੇ ਮੈਮੋਰੀ। ਡੈਸਕਟਾਪ 'ਤੇ ਕੋਈ ਥਾਂ ਨਹੀਂ ਲੈਂਦਾ। ਮੀਨੂ ਅਤੇ ਮੁੱਖ ਵਿੰਡੋ ਲਈ ਇਸ 'ਤੇ ਕਲਿੱਕ ਕਰੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:515
+#, fuzzy
+msgid "One or two numbers in the menu bar."
+msgstr "ਮੀਨੂ ਬਾਰ ਵਿੱਚ ਇੱਕ ਜਾਂ ਦੋ ਨੰਬਰ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:559
+#, fuzzy
+msgid "Opacity"
+msgstr "ਪਾਰਦਰਸ਼ਤਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:67
+#, fuzzy
+msgid "Open CPU"
+msgstr "CPU ਖੋਲ੍ਹੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:51 Sources/MonitorCore/Suggestions.swift:55 Sources/MonitorCore/Suggestions.swift:61
+#, fuzzy
+msgid "Open Disks"
+msgstr "ਡਿਸਕ ਖੋਲ੍ਹੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:58
+#, fuzzy
+msgid "Open Full Disk Access settings"
+msgstr "Full Disk Access ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1074
+#, fuzzy
+msgid "Open Mecres Resource Monitor"
+msgstr "Mecres Resource Monitor ਖੋਲ੍ਹੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:64
+#, fuzzy
+msgid "Open Memory"
+msgstr "ਮੈਮੋਰੀ ਖੋਲ੍ਹੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:44 Sources/MonitorCore/Suggestions.swift:70
+#, fuzzy
+msgid "Open Network"
+msgstr "ਨੈੱਟਵਰਕ ਖੋਲ੍ਹੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:588
+#, fuzzy
+msgid "Open at login"
+msgstr "ਲੌਗਇਨ ਕਰਨ 'ਤੇ ਖੋਲ੍ਹੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:658
+#, fuzzy
+msgid "Open source"
+msgstr "ਓਪਨ ਸੋਰਸ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:450
+#, fuzzy
+msgid "Other apps freed"
+msgstr "ਹੋਰ ਐਪਾਂ ਨੇ ਖਾਲੀ ਕੀਤੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:198 Sources/ResourceMonitor/MetricsView.swift:201 Sources/ResourceMonitor/MetricsView.swift:205
+#, fuzzy
+msgid "Over your {0}% limit"
+msgstr "ਤੁਹਾਡੀ {0}% ਹੱਦ ਤੋਂ ਉੱਪਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:46
+#, fuzzy
+msgid "Overview"
+msgstr "ਓਵਰਵਿਊ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:142
+#, fuzzy
+msgid "PID"
+msgstr "PID"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:461
+#, fuzzy
+msgid "Part of macOS"
+msgstr "macOS ਦਾ ਹਿੱਸਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:275
+#, fuzzy
+msgid "Paste"
+msgstr "ਪੇਸਟ ਕਰੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:374 Sources/ResourceMonitor/MainWindow.swift:576 Sources/ResourceMonitor/MainWindow.swift:728
+#, fuzzy
+msgid "Pause alerts for 1 hour"
+msgstr "1 ਘੰਟੇ ਲਈ ਅਲਰਟ ਰੋਕੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:148
+#, fuzzy
+msgid "Pick a ticket to read it."
+msgstr "ਪੜ੍ਹਨ ਲਈ ਕੋਈ ਟਿਕਟ ਚੁਣੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:380
+#, fuzzy
+msgid "Pick an alert to see its details."
+msgstr "ਵੇਰਵੇ ਦੇਖਣ ਲਈ ਕੋਈ ਅਲਰਟ ਚੁਣੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:63
+#, fuzzy
+msgid "Pick one to see what it looks like. You can change it any time on the Display screen."
+msgstr "ਇਹ ਕਿਵੇਂ ਦਿਸਦਾ ਹੈ ਦੇਖਣ ਲਈ ਇੱਕ ਚੁਣੋ। ਤੁਸੀਂ ਇਸਨੂੰ ਕਦੇ ਵੀ ਡਿਸਪਲੇ ਸਕ੍ਰੀਨ 'ਤੇ ਬਦਲ ਸਕਦੇ ਹੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:17
+#, fuzzy
+msgid "Please add your email so we can reply."
+msgstr "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਈਮੇਲ ਪਾਓ ਤਾਂ ਜੋ ਅਸੀਂ ਜਵਾਬ ਦੇ ਸਕੀਏ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:18
+#, fuzzy
+msgid "Please write a few words first."
+msgstr "ਕਿਰਪਾ ਕਰਕੇ ਪਹਿਲਾਂ ਕੁਝ ਸ਼ਬਦ ਲਿਖੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:15
+#, fuzzy
+msgid "Please write your message first."
+msgstr "ਕਿਰਪਾ ਕਰਕੇ ਪਹਿਲਾਂ ਆਪਣਾ ਸੁਨੇਹਾ ਲਿਖੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:159
+#, fuzzy
+msgid "Pressing Send sends this text, the category, the email, your rating if you gave one, the app version and your macOS version, over HTTPS to Mecres. Nothing else about you or your Mac is sent. {0}"
+msgstr "ਭੇਜੋ ਦਬਾਉਣ 'ਤੇ ਇਹ ਟੈਕਸਟ, ਸ਼੍ਰੇਣੀ, ਈਮੇਲ, ਤੁਹਾਡੀ ਰੇਟਿੰਗ (ਜੇ ਦਿੱਤੀ ਹੈ), ਐਪ ਦਾ ਵਰਜ਼ਨ ਅਤੇ ਤੁਹਾਡਾ macOS ਵਰਜ਼ਨ HTTPS ਰਾਹੀਂ Mecres ਨੂੰ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ। ਤੁਹਾਡੇ ਜਾਂ ਤੁਹਾਡੇ Mac ਬਾਰੇ ਹੋਰ ਕੁਝ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ। {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:61
+#, fuzzy
+msgid "Pressing Send sends your message, email, app version and macOS version to Mecres."
+msgstr "ਭੇਜੋ ਦਬਾਉਣ 'ਤੇ ਤੁਹਾਡਾ ਸੁਨੇਹਾ, ਈਮੇਲ, ਐਪ ਦਾ ਵਰਜ਼ਨ ਅਤੇ macOS ਵਰਜ਼ਨ Mecres ਨੂੰ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:617
+#, fuzzy
+msgid "Privacy"
+msgstr "ਪਰਦੇਦਾਰੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:661
+#, fuzzy
+msgid "Privacy policy"
+msgstr "ਪਰਦੇਦਾਰੀ ਨੀਤੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcReader.swift:219
+#, fuzzy
+msgid "Process {0}"
+msgstr "ਪ੍ਰੋਸੈਸ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:614
+#, fuzzy
+msgid "Processes"
+msgstr "ਪ੍ਰੋਸੈਸ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:154
+#, fuzzy
+msgid "Processes by CPU"
+msgstr "CPU ਮੁਤਾਬਕ ਪ੍ਰੋਸੈਸ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:154
+#, fuzzy
+msgid "Processes by memory"
+msgstr "ਮੈਮੋਰੀ ਮੁਤਾਬਕ ਪ੍ਰੋਸੈਸ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:422
+#, fuzzy
+msgid "Processes using more than 1% of the CPU. Tick Show all processes to see every one. 100% is the whole Mac, all cores together."
+msgstr "CPU ਦਾ 1% ਤੋਂ ਵੱਧ ਵਰਤਣ ਵਾਲੇ ਪ੍ਰੋਸੈਸ। ਸਾਰੇ ਦੇਖਣ ਲਈ “ਸਾਰੇ ਪ੍ਰੋਸੈਸ ਦਿਖਾਓ” 'ਤੇ ਟਿੱਕ ਕਰੋ। 100% ਦਾ ਮਤਲਬ ਪੂਰਾ Mac, ਸਾਰੇ ਕੋਰ ਮਿਲਾ ਕੇ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:154
+#, fuzzy
+msgid "Programs using the network"
+msgstr "ਨੈੱਟਵਰਕ ਵਰਤਣ ਵਾਲੇ ਪ੍ਰੋਗਰਾਮ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:172
+#, fuzzy
+msgid "Programs with open connections, their speed and who they talk to"
+msgstr "ਖੁੱਲ੍ਹੇ ਕਨੈਕਸ਼ਨ ਵਾਲੇ ਪ੍ਰੋਗਰਾਮ, ਉਹਨਾਂ ਦੀ ਸਪੀਡ ਅਤੇ ਉਹ ਕਿਸ ਨਾਲ ਜੁੜੇ ਹਨ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:657 Sources/ResourceMonitor/WelcomeWindow.swift:184
+#, fuzzy
+msgid "RAM {0}"
+msgstr "RAM {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:338
+#, fuzzy
+msgid "Read at {0}."
+msgstr "{0} 'ਤੇ ਪੜ੍ਹਿਆ ਗਿਆ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:121
+#, fuzzy
+msgid "Reading the GPU..."
+msgstr "GPU ਪੜ੍ਹਿਆ ਜਾ ਰਿਹਾ ਹੈ..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:102
+#, fuzzy
+msgid "Reading your Mac..."
+msgstr "ਤੁਹਾਡਾ Mac ਪੜ੍ਹਿਆ ਜਾ ਰਿਹਾ ਹੈ..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:317
+#, fuzzy
+msgid "Reading your drives..."
+msgstr "ਤੁਹਾਡੀਆਂ ਡਰਾਈਵਾਂ ਪੜ੍ਹੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:620
+#, fuzzy
+msgid "Reading..."
+msgstr "ਪੜ੍ਹ ਰਹੇ ਹਾਂ..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/GraphView.swift:88
+#, fuzzy
+msgid "Recording what each app uses. The graph appears here within a few minutes."
+msgstr "ਹਰ ਐਪ ਦੀ ਵਰਤੋਂ ਰਿਕਾਰਡ ਹੋ ਰਹੀ ਹੈ। ਕੁਝ ਮਿੰਟਾਂ ਵਿੱਚ ਗ੍ਰਾਫ਼ ਇੱਥੇ ਦਿਸੇਗਾ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:271
+#, fuzzy
+msgid "Redo"
+msgstr "ਦੁਬਾਰਾ ਕਰੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:586
+#, fuzzy
+msgid "Refresh every"
+msgstr "ਹਰ ਇੰਨੇ ਸਮੇਂ ਬਾਅਦ ਰਿਫ੍ਰੈਸ਼"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/SupportStore.swift:14
+#, fuzzy
+msgid "Resolved"
+msgstr "ਹੱਲ ਹੋ ਗਿਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:374 Sources/ResourceMonitor/MainWindow.swift:728
+#, fuzzy
+msgid "Resume alerts"
+msgstr "ਅਲਰਟ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:656
+#, fuzzy
+msgid "Security"
+msgstr "ਸੁਰੱਖਿਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:901
+#, fuzzy
+msgid "Security scanned with Semgrep. This version was scanned on {0} before release. No high-risk findings."
+msgstr "Semgrep ਨਾਲ ਸੁਰੱਖਿਆ ਸਕੈਨ ਕੀਤਾ ਗਿਆ। ਇਹ ਵਰਜ਼ਨ ਰਿਲੀਜ਼ ਤੋਂ ਪਹਿਲਾਂ {0} ਨੂੰ ਸਕੈਨ ਕੀਤਾ ਗਿਆ ਸੀ। ਕੋਈ ਗੰਭੀਰ ਖ਼ਤਰਾ ਨਹੀਂ ਮਿਲਿਆ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:518
+#, fuzzy
+msgid "See previews of each"
+msgstr "ਹਰ ਇੱਕ ਦਾ ਪ੍ਰੀਵਿਊ ਦੇਖੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:276
+#, fuzzy
+msgid "Select All"
+msgstr "ਸਭ ਚੁਣੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:19 Sources/ResourceMonitor/SupportWindow.swift:19
+#, fuzzy
+msgid "Send"
+msgstr "ਭੇਜੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:639
+#, fuzzy
+msgid "Send a support request. We reply by email."
+msgstr "ਸਪੋਰਟ ਬੇਨਤੀ ਭੇਜੋ। ਅਸੀਂ ਈਮੇਲ ਰਾਹੀਂ ਜਵਾਬ ਦਿੰਦੇ ਹਾਂ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:65 Sources/ResourceMonitor/FeedbackWindow.swift:93
+#, fuzzy
+msgid "Send feedback"
+msgstr "ਫ਼ੀਡਬੈਕ ਭੇਜੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:236 Sources/ResourceMonitor/SupportWindow.swift:194
+#, fuzzy
+msgid "Sending..."
+msgstr "ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:268
+#, fuzzy
+msgid "Sent. Thank you, it helps us a lot."
+msgstr "ਭੇਜ ਦਿੱਤਾ। ਧੰਨਵਾਦ, ਇਸ ਨਾਲ ਸਾਡੀ ਬਹੁਤ ਮਦਦ ਹੁੰਦੀ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:71
+#, fuzzy
+msgid "Sent. Your ticket number is {0}."
+msgstr "ਭੇਜ ਦਿੱਤਾ। ਤੁਹਾਡਾ ਟਿਕਟ ਨੰਬਰ {0} ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:54
+#, fuzzy
+msgid "Settings"
+msgstr "ਸੈਟਿੰਗਾਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:207 Sources/ResourceMonitor/AppDelegate.swift:583
+#, fuzzy
+msgid "Settings can't be saved"
+msgstr "ਸੈਟਿੰਗਾਂ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕਦੀਆਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:493
+#, fuzzy
+msgid "Several"
+msgstr "ਕਈ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1027
+#, fuzzy
+msgid "Share data"
+msgstr "ਡੇਟਾ ਸਾਂਝਾ ਕਰੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:618
+#, fuzzy
+msgid "Share usage and diagnostic data"
+msgstr "ਵਰਤੋਂ ਅਤੇ ਡਾਇਗਨੌਸਟਿਕ ਡੇਟਾ ਸਾਂਝਾ ਕਰੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1025
+#, fuzzy
+msgid "Share usage and diagnostic data?"
+msgstr "ਵਰਤੋਂ ਅਤੇ ਡਾਇਗਨੌਸਟਿਕ ਡੇਟਾ ਸਾਂਝਾ ਕਰੀਏ?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:610
+#, fuzzy
+msgid "Show GPU"
+msgstr "GPU ਦਿਖਾਓ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:591
+#, fuzzy
+msgid "Show alert notifications"
+msgstr "ਅਲਰਟ ਦੀਆਂ ਸੂਚਨਾਵਾਂ ਦਿਖਾਓ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:198
+#, fuzzy
+msgid "Show all processes"
+msgstr "ਸਾਰੇ ਪ੍ਰੋਸੈਸ ਦਿਖਾਓ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:123
+#, fuzzy
+msgid "Show in Finder"
+msgstr "Finder ਵਿੱਚ ਦਿਖਾਓ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:612
+#, fuzzy
+msgid "Show temperature"
+msgstr "ਤਾਪਮਾਨ ਦਿਖਾਓ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:831
+#, fuzzy
+msgid "Showing as: desktop widget."
+msgstr "ਇਸ ਰੂਪ ਵਿੱਚ ਦਿਸ ਰਿਹਾ ਹੈ: ਡੈਸਕਟਾਪ ਵਿਜੇਟ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:833
+#, fuzzy
+msgid "Showing as: floating sidebar."
+msgstr "ਇਸ ਰੂਪ ਵਿੱਚ ਦਿਸ ਰਿਹਾ ਹੈ: ਤੈਰਦੀ ਸਾਈਡਬਾਰ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:832
+#, fuzzy
+msgid "Showing as: menu bar readout."
+msgstr "ਇਸ ਰੂਪ ਵਿੱਚ ਦਿਸ ਰਿਹਾ ਹੈ: ਮੀਨੂ ਬਾਰ ਵਿੱਚ ਅੰਕੜੇ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:463
+#, fuzzy
+msgid "Signed by Apple"
+msgstr "Apple ਦੇ ਦਸਤਖ਼ਤ ਵਾਲਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:463
+#, fuzzy
+msgid "Signed by developer team {0}"
+msgstr "ਡਿਵੈਲਪਰ ਟੀਮ {0} ਦੇ ਦਸਤਖ਼ਤ ਵਾਲਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:406
+#, fuzzy
+msgid "Since {0}. {1} downloaded, {2} uploaded"
+msgstr "{0} ਤੋਂ। {1} ਡਾਊਨਲੋਡ, {2} ਅੱਪਲੋਡ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:403
+#, fuzzy
+msgid "Since {0}. {1} in use then, {2} of {3} now"
+msgstr "{0} ਤੋਂ। ਉਦੋਂ {1} ਵਰਤੋਂ ਵਿੱਚ, ਹੁਣ {3} ਵਿੱਚੋਂ {2}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:97
+#, fuzzy
+msgid "Size"
+msgstr "ਸਾਈਜ਼"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:332
+#, fuzzy
+msgid "Sizes from {0}. Checking again..."
+msgstr "{0} ਦੇ ਸਾਈਜ਼। ਦੁਬਾਰਾ ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ..."
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:423
+#, fuzzy
+msgid "Some folders couldn't be read"
+msgstr "ਕੁਝ ਫੋਲਡਰ ਪੜ੍ਹੇ ਨਹੀਂ ਜਾ ਸਕੇ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:351
+#, fuzzy
+msgid "Some folders couldn't be read; their sizes count only what could be. Full Disk Access lets the app read them."
+msgstr "ਕੁਝ ਫੋਲਡਰ ਪੜ੍ਹੇ ਨਹੀਂ ਜਾ ਸਕੇ; ਉਹਨਾਂ ਦੇ ਸਾਈਜ਼ ਵਿੱਚ ਸਿਰਫ਼ ਉਹੀ ਗਿਣਿਆ ਗਿਆ ਜੋ ਪੜ੍ਹਿਆ ਜਾ ਸਕਿਆ। Full Disk Access ਨਾਲ ਐਪ ਇਹਨਾਂ ਨੂੰ ਪੜ੍ਹ ਸਕੇਗੀ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:36
+#, fuzzy
+msgid "Something isn't working"
+msgstr "ਕੁਝ ਠੀਕ ਕੰਮ ਨਹੀਂ ਕਰ ਰਿਹਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:450
+#, fuzzy
+msgid "Space freed"
+msgstr "ਖਾਲੀ ਹੋਈ ਥਾਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:37
+#, fuzzy
+msgid "Speed or battery"
+msgstr "ਸਪੀਡ ਜਾਂ ਬੈਟਰੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:408
+#, fuzzy
+msgid "Speeds need two readings. +2 means two more addresses."
+msgstr "ਸਪੀਡ ਲਈ ਦੋ ਰੀਡਿੰਗਾਂ ਚਾਹੀਦੀਆਂ ਹਨ। +2 ਦਾ ਮਤਲਬ ਦੋ ਹੋਰ ਪਤੇ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:67 Sources/MonitorCore/Episode.swift:107
+#, fuzzy
+msgid "Spikes"
+msgstr "ਅਚਾਨਕ ਉਛਾਲ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:466
+#, fuzzy
+msgid "Started by: {0}"
+msgstr "ਕਿਸਨੇ ਸ਼ੁਰੂ ਕੀਤਾ: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:340
+#, fuzzy
+msgid "Stopped after {0} items, so the sizes are a lower bound."
+msgid_plural "Stopped after {0} items, so the sizes are a lower bound."
+msgstr[0] "{0} ਆਈਟਮ ਤੋਂ ਬਾਅਦ ਰੁਕ ਗਿਆ, ਇਸ ਲਈ ਸਾਈਜ਼ ਘੱਟੋ-ਘੱਟ ਇੰਨੇ ਹਨ।"
+msgstr[1] "{0} ਆਈਟਮਾਂ ਤੋਂ ਬਾਅਦ ਰੁਕ ਗਿਆ, ਇਸ ਲਈ ਸਾਈਜ਼ ਘੱਟੋ-ਘੱਟ ਇੰਨੇ ਹਨ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:327
+#, fuzzy
+msgid "Stopped when you left this screen."
+msgstr "ਤੁਹਾਡੇ ਇਹ ਸਕ੍ਰੀਨ ਛੱਡਣ 'ਤੇ ਰੁਕ ਗਿਆ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:598
+#, fuzzy
+msgid "Storage above"
+msgstr "ਸਟੋਰੇਜ ਇਸ ਤੋਂ ਉੱਪਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:599
+#, fuzzy
+msgid "Storage spike: a folder grows by"
+msgstr "ਸਟੋਰੇਜ ਵਿੱਚ ਅਚਾਨਕ ਉਛਾਲ: ਕੋਈ ਫੋਲਡਰ ਇੰਨਾ ਵਧੇ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:641
+#, fuzzy
+msgid "Submit feedback"
+msgstr "ਫ਼ੀਡਬੈਕ ਭੇਜੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:227
+#, fuzzy
+msgid "Sudden growth alerts: {0} A drive fuller than {1}% also alerts. Change these in Settings."
+msgstr "ਅਚਾਨਕ ਵਾਧੇ ਦੇ ਅਲਰਟ: {0} ਕੋਈ ਡਰਾਈਵ {1}% ਤੋਂ ਵੱਧ ਭਰਨ 'ਤੇ ਵੀ ਅਲਰਟ ਆਉਂਦਾ ਹੈ। ਇਹਨਾਂ ਨੂੰ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਬਦਲੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/SupportWindow.swift:79
+#, fuzzy
+msgid "Tell us what's wrong. We reply by email."
+msgstr "ਸਾਨੂੰ ਦੱਸੋ ਕੀ ਗੜਬੜ ਹੈ। ਅਸੀਂ ਈਮੇਲ ਰਾਹੀਂ ਜਵਾਬ ਦਿੰਦੇ ਹਾਂ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:695 Sources/ResourceMonitor/MainWindow.swift:526 Sources/ResourceMonitor/MainWindow.swift:708 Sources/ResourceMonitor/MetricsView.swift:150
+#, fuzzy
+msgid "Temperature"
+msgstr "ਤਾਪਮਾਨ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:714
+#, fuzzy
+msgid "Thank you for the feedback, and for your continued trust and support! If you're feeling generous, a review on TrustRadius or Capterra helps other people find us."
+msgstr "ਫ਼ੀਡਬੈਕ ਲਈ, ਅਤੇ ਲਗਾਤਾਰ ਭਰੋਸੇ ਤੇ ਸਾਥ ਲਈ ਧੰਨਵਾਦ! ਜੇ ਤੁਸੀਂ ਚਾਹੋ, ਤਾਂ TrustRadius ਜਾਂ Capterra 'ਤੇ ਇੱਕ ਰਿਵਿਊ ਹੋਰ ਲੋਕਾਂ ਨੂੰ ਸਾਨੂੰ ਲੱਭਣ ਵਿੱਚ ਮਦਦ ਕਰਦਾ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:268
+#, fuzzy
+msgid "Thank you. {0}"
+msgstr "ਧੰਨਵਾਦ। {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:18
+#, fuzzy
+msgid "That email address doesn't look right."
+msgstr "ਇਹ ਈਮੇਲ ਪਤਾ ਠੀਕ ਨਹੀਂ ਲੱਗਦਾ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:19
+#, fuzzy
+msgid "That email address doesn't look right. Fix it or leave it empty."
+msgstr "ਇਹ ਈਮੇਲ ਪਤਾ ਠੀਕ ਨਹੀਂ ਲੱਗਦਾ। ਇਸਨੂੰ ਠੀਕ ਕਰੋ ਜਾਂ ਖਾਲੀ ਛੱਡ ਦਿਓ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:16
+#, fuzzy
+msgid "That message is too long. Please shorten it."
+msgstr "ਇਹ ਸੁਨੇਹਾ ਬਹੁਤ ਲੰਬਾ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਇਸਨੂੰ ਛੋਟਾ ਕਰੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:66
+#, fuzzy
+msgid "The CPU screen lists what is busy right now, so you can see which app is using the processor. Quitting or restarting it brings the CPU use down."
+msgstr "CPU ਸਕ੍ਰੀਨ 'ਤੇ ਦਿਸਦਾ ਹੈ ਕਿ ਇਸ ਵੇਲੇ ਕੀ ਰੁੱਝਿਆ ਹੈ, ਤਾਂ ਜੋ ਤੁਸੀਂ ਦੇਖ ਸਕੋ ਕਿ ਕਿਹੜੀ ਐਪ ਪ੍ਰੋਸੈਸਰ ਵਰਤ ਰਹੀ ਹੈ। ਉਸਨੂੰ ਬੰਦ ਜਾਂ ਰੀਸਟਾਰਟ ਕਰਨ ਨਾਲ CPU ਵਰਤੋਂ ਘੱਟ ਜਾਂਦੀ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:50
+#, fuzzy
+msgid "The Disks screen shows the biggest folders on this drive, so you can see what grew."
+msgstr "ਡਿਸਕ ਸਕ੍ਰੀਨ 'ਤੇ ਇਸ ਡਰਾਈਵ ਦੇ ਸਭ ਤੋਂ ਵੱਡੇ ਫੋਲਡਰ ਦਿਸਦੇ ਹਨ, ਤਾਂ ਜੋ ਤੁਸੀਂ ਦੇਖ ਸਕੋ ਕਿ ਕੀ ਵਧਿਆ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:63
+#, fuzzy
+msgid "The Memory screen lists every app by the memory it uses now, biggest first. Quitting or restarting the biggest ones frees memory."
+msgstr "ਮੈਮੋਰੀ ਸਕ੍ਰੀਨ 'ਤੇ ਸਾਰੀਆਂ ਐਪਾਂ ਇਸ ਵੇਲੇ ਦੀ ਮੈਮੋਰੀ ਵਰਤੋਂ ਮੁਤਾਬਕ ਦਿਸਦੀਆਂ ਹਨ, ਸਭ ਤੋਂ ਵੱਡੀ ਪਹਿਲਾਂ। ਸਭ ਤੋਂ ਵੱਡੀਆਂ ਨੂੰ ਬੰਦ ਜਾਂ ਰੀਸਟਾਰਟ ਕਰਨ ਨਾਲ ਮੈਮੋਰੀ ਖਾਲੀ ਹੁੰਦੀ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:640
+#, fuzzy
+msgid "The app is asked to quit. Unsaved work may be lost in:"
+msgstr "ਐਪ ਨੂੰ ਬੰਦ ਹੋਣ ਲਈ ਕਿਹਾ ਜਾਂਦਾ ਹੈ। ਬਿਨਾਂ ਸੇਵ ਕੀਤਾ ਕੰਮ ਇੰਨੇ ਸਮੇਂ ਵਿੱਚ ਗੁੰਮ ਹੋ ਸਕਦਾ ਹੈ:"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:207 Sources/ResourceMonitor/AppDelegate.swift:583
+#, fuzzy
+msgid "The app's data folder can't be written. Changes last until you quit."
+msgstr "ਐਪ ਦੇ ਡੇਟਾ ਫੋਲਡਰ ਵਿੱਚ ਲਿਖਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ। ਬਦਲਾਅ ਐਪ ਬੰਦ ਕਰਨ ਤੱਕ ਹੀ ਰਹਿਣਗੇ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:659
+#, fuzzy
+msgid "The full code is public under the GNU AGPL 3.0, so anyone can check what the app does."
+msgstr "ਪੂਰਾ ਕੋਡ GNU AGPL 3.0 ਅਧੀਨ ਸਭ ਲਈ ਖੁੱਲ੍ਹਾ ਹੈ, ਤਾਂ ਜੋ ਕੋਈ ਵੀ ਦੇਖ ਸਕੇ ਕਿ ਐਪ ਕੀ ਕਰਦੀ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:241
+#, fuzzy
+msgid "The last {0} reading"
+msgid_plural "The last {0} readings"
+msgstr[0] "ਪਿਛਲੀ {0} ਰੀਡਿੰਗ"
+msgstr[1] "ਪਿਛਲੀਆਂ {0} ਰੀਡਿੰਗਾਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:642
+#, fuzzy
+msgid "The process and every process it started stop at once. All unsaved work may be lost in:"
+msgstr "ਪ੍ਰੋਸੈਸ ਅਤੇ ਉਸਦੇ ਸ਼ੁਰੂ ਕੀਤੇ ਸਾਰੇ ਪ੍ਰੋਸੈਸ ਤੁਰੰਤ ਰੁਕ ਜਾਂਦੇ ਹਨ। ਬਿਨਾਂ ਸੇਵ ਕੀਤਾ ਸਾਰਾ ਕੰਮ ਇੰਨੇ ਸਮੇਂ ਵਿੱਚ ਗੁੰਮ ਹੋ ਸਕਦਾ ਹੈ:"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessKiller.swift:37
+#, fuzzy
+msgid "The process had already ended or restarted, so nothing was done."
+msgstr "ਪ੍ਰੋਸੈਸ ਪਹਿਲਾਂ ਹੀ ਬੰਦ ਜਾਂ ਰੀਸਟਾਰਟ ਹੋ ਚੁੱਕਾ ਸੀ, ਇਸ ਲਈ ਕੁਝ ਨਹੀਂ ਕੀਤਾ ਗਿਆ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:641
+#, fuzzy
+msgid "The process stops at once. All unsaved work may be lost in:"
+msgstr "ਪ੍ਰੋਸੈਸ ਤੁਰੰਤ ਰੁਕ ਜਾਂਦਾ ਹੈ। ਬਿਨਾਂ ਸੇਵ ਕੀਤਾ ਸਾਰਾ ਕੰਮ ਇੰਨੇ ਸਮੇਂ ਵਿੱਚ ਗੁੰਮ ਹੋ ਸਕਦਾ ਹੈ:"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:616
+#, fuzzy
+msgid "The warning lists the windows that may lose unsaved work. \"Don't show this again\" in it turns this off."
+msgstr "ਚੇਤਾਵਨੀ ਵਿੱਚ ਉਹ ਵਿੰਡੋਆਂ ਦਿਸਦੀਆਂ ਹਨ ਜਿਹਨਾਂ ਦਾ ਬਿਨਾਂ ਸੇਵ ਕੀਤਾ ਕੰਮ ਗੁੰਮ ਹੋ ਸਕਦਾ ਹੈ। ਉਸ ਵਿੱਚ “ਇਹ ਦੁਬਾਰਾ ਨਾ ਦਿਖਾਓ” ਨਾਲ ਇਹ ਬੰਦ ਹੋ ਜਾਂਦਾ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:604
+#, fuzzy
+msgid "There are no network alerts."
+msgstr "ਨੈੱਟਵਰਕ ਦੇ ਕੋਈ ਅਲਰਟ ਨਹੀਂ ਹਨ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:43
+#, fuzzy
+msgid "There are no network alerts. The Network screen shows who uses the network now. What macOS doesn't count per app, such as very short connections, is under \"Everything else\"."
+msgstr "ਨੈੱਟਵਰਕ ਦੇ ਕੋਈ ਅਲਰਟ ਨਹੀਂ ਹਨ। ਨੈੱਟਵਰਕ ਸਕ੍ਰੀਨ 'ਤੇ ਦਿਸਦਾ ਹੈ ਕਿ ਇਸ ਵੇਲੇ ਨੈੱਟਵਰਕ ਕੌਣ ਵਰਤ ਰਿਹਾ ਹੈ। ਜੋ macOS ਹਰ ਐਪ ਮੁਤਾਬਕ ਨਹੀਂ ਗਿਣਦਾ, ਜਿਵੇਂ ਬਹੁਤ ਛੋਟੇ ਕਨੈਕਸ਼ਨ, ਉਹ “ਬਾਕੀ ਸਭ” ਵਿੱਚ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:602
+#, fuzzy
+msgid "These are parts of macOS. Ending them could make your Mac stop working, so the app doesn't do it."
+msgstr "ਇਹ macOS ਦੇ ਹਿੱਸੇ ਹਨ। ਇਹਨਾਂ ਨੂੰ ਬੰਦ ਕਰਨ ਨਾਲ ਤੁਹਾਡਾ Mac ਕੰਮ ਕਰਨਾ ਬੰਦ ਕਰ ਸਕਦਾ ਹੈ, ਇਸ ਲਈ ਐਪ ਇਹ ਨਹੀਂ ਕਰਦੀ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:762
+#, fuzzy
+msgid "These show in the menu bar while the display mode is Menu bar readout. Changes take effect at once."
+msgstr "ਜਦੋਂ ਡਿਸਪਲੇ ਮੋਡ ਮੀਨੂ ਬਾਰ ਵਿੱਚ ਅੰਕੜੇ ਹੋਵੇ, ਤਾਂ ਇਹ ਮੀਨੂ ਬਾਰ ਵਿੱਚ ਦਿਸਦੇ ਹਨ। ਬਦਲਾਅ ਤੁਰੰਤ ਲਾਗੂ ਹੁੰਦੇ ਹਨ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:756
+#, fuzzy
+msgid "This Mac doesn't report GPU use the app can read."
+msgstr "ਇਹ Mac ਅਜਿਹੀ GPU ਵਰਤੋਂ ਨਹੀਂ ਦੱਸਦਾ ਜਿਸਨੂੰ ਐਪ ਪੜ੍ਹ ਸਕੇ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:759
+#, fuzzy
+msgid "This Mac doesn't report a temperature the app can read."
+msgstr "ਇਹ Mac ਅਜਿਹਾ ਤਾਪਮਾਨ ਨਹੀਂ ਦੱਸਦਾ ਜਿਸਨੂੰ ਐਪ ਪੜ੍ਹ ਸਕੇ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:69
+#, fuzzy
+msgid "This alert is from an older version: the app no longer gives network alerts. The Network screen shows the current download and upload speed."
+msgstr "ਇਹ ਅਲਰਟ ਪੁਰਾਣੇ ਵਰਜ਼ਨ ਦਾ ਹੈ: ਐਪ ਹੁਣ ਨੈੱਟਵਰਕ ਅਲਰਟ ਨਹੀਂ ਦਿੰਦੀ। ਨੈੱਟਵਰਕ ਸਕ੍ਰੀਨ 'ਤੇ ਹੁਣ ਦੀ ਡਾਊਨਲੋਡ ਅਤੇ ਅੱਪਲੋਡ ਸਪੀਡ ਦਿਸਦੀ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:656
+#, fuzzy
+msgid "This also ends the programs it started:"
+msgstr "ਇਸ ਨਾਲ ਇਸਦੇ ਸ਼ੁਰੂ ਕੀਤੇ ਪ੍ਰੋਗਰਾਮ ਵੀ ਬੰਦ ਹੋ ਜਾਂਦੇ ਹਨ:"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:957
+#, fuzzy
+msgid "This copy can't update itself (it was built without the update signing key). Check for updates opens the releases page."
+msgstr "ਇਹ ਕਾਪੀ ਆਪਣੇ-ਆਪ ਨੂੰ ਅੱਪਡੇਟ ਨਹੀਂ ਕਰ ਸਕਦੀ (ਇਹ ਅੱਪਡੇਟ ਸਾਈਨਿੰਗ ਕੀ ਤੋਂ ਬਿਨਾਂ ਬਣਾਈ ਗਈ ਸੀ)। ਅੱਪਡੇਟ ਦੇਖੋ ਨਾਲ ਰਿਲੀਜ਼ ਪੇਜ ਖੁੱਲ੍ਹਦਾ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:903
+#, fuzzy
+msgid "This copy was built on your own Mac, so it wasn't security scanned. Release builds are."
+msgstr "ਇਹ ਕਾਪੀ ਤੁਹਾਡੇ ਆਪਣੇ Mac 'ਤੇ ਬਣਾਈ ਗਈ ਸੀ, ਇਸ ਲਈ ਇਸਦਾ ਸੁਰੱਖਿਆ ਸਕੈਨ ਨਹੀਂ ਹੋਇਆ। ਰਿਲੀਜ਼ ਵਾਲੇ ਵਰਜ਼ਨ ਸਕੈਨ ਹੁੰਦੇ ਹਨ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:60
+#, fuzzy
+msgid "This drive is nearly full. The Disks screen lists its folders by size, biggest first, so you can find what to clean up or move."
+msgstr "ਇਹ ਡਰਾਈਵ ਲਗਭਗ ਭਰ ਗਈ ਹੈ। ਡਿਸਕ ਸਕ੍ਰੀਨ 'ਤੇ ਇਸਦੇ ਫੋਲਡਰ ਸਾਈਜ਼ ਮੁਤਾਬਕ ਦਿਸਦੇ ਹਨ, ਸਭ ਤੋਂ ਵੱਡੇ ਪਹਿਲਾਂ, ਤਾਂ ਜੋ ਤੁਸੀਂ ਲੱਭ ਸਕੋ ਕਿ ਕੀ ਸਾਫ਼ ਕਰਨਾ ਹੈ ਜਾਂ ਕਿਤੇ ਹੋਰ ਲਿਜਾਣਾ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:334
+#, fuzzy
+msgid "This folder can't be read. macOS asks for Full Disk Access to show some folders."
+msgstr "ਇਹ ਫੋਲਡਰ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ। ਕੁਝ ਫੋਲਡਰ ਦਿਖਾਉਣ ਲਈ macOS Full Disk Access ਮੰਗਦਾ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1026
+#, fuzzy
+msgid ""
+"This helps us fix crashes and see which features people use. It never sends file, folder or app names, anything you type, or any personal or financial information.\n"
+"\n"
+"The app is open source, so anyone can check the code: {0}\n"
+"\n"
+"You can change this later in the menu."
+msgstr ""
+"ਇਸ ਨਾਲ ਸਾਨੂੰ ਕ੍ਰੈਸ਼ ਠੀਕ ਕਰਨ ਅਤੇ ਇਹ ਦੇਖਣ ਵਿੱਚ ਮਦਦ ਮਿਲਦੀ ਹੈ ਕਿ ਲੋਕ ਕਿਹੜੀਆਂ ਸਹੂਲਤਾਂ ਵਰਤਦੇ ਹਨ। ਇਹ ਕਦੇ ਵੀ ਫ਼ਾਈਲ, ਫੋਲਡਰ ਜਾਂ ਐਪ ਦੇ ਨਾਮ, ਤੁਸੀਂ ਜੋ ਵੀ ਟਾਈਪ ਕਰਦੇ ਹੋ, ਜਾਂ ਕੋਈ ਨਿੱਜੀ ਜਾਂ ਵਿੱਤੀ ਜਾਣਕਾਰੀ ਨਹੀਂ ਭੇਜਦੀ।\n"
+"\n"
+"ਇਹ ਐਪ ਓਪਨ ਸੋਰਸ ਹੈ, ਇਸ ਲਈ ਕੋਈ ਵੀ ਇਸਦਾ ਕੋਡ ਦੇਖ ਸਕਦਾ ਹੈ: {0}\n"
+"\n"
+"ਤੁਸੀਂ ਇਸਨੂੰ ਬਾਅਦ ਵਿੱਚ ਮੀਨੂ ਵਿੱਚ ਬਦਲ ਸਕਦੇ ਹੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:601
+#, fuzzy
+msgid "This is Mecres Resource Monitor itself. To close it, choose Quit from its menu."
+msgstr "ਇਹ ਖੁਦ Mecres Resource Monitor ਹੈ। ਇਸਨੂੰ ਬੰਦ ਕਰਨ ਲਈ ਇਸਦੇ ਮੀਨੂ ਵਿੱਚੋਂ ਬੰਦ ਕਰੋ ਚੁਣੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:603
+#, fuzzy
+msgid "This process isn't running any more."
+msgstr "ਇਹ ਪ੍ਰੋਸੈਸ ਹੁਣ ਨਹੀਂ ਚੱਲ ਰਿਹਾ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:66
+#, fuzzy
+msgid "This removes your email and ticket list from this device. Tickets already sent are not deleted."
+msgstr "ਇਸ ਨਾਲ ਤੁਹਾਡੀ ਈਮੇਲ ਅਤੇ ਟਿਕਟਾਂ ਦੀ ਸੂਚੀ ਇਸ ਡਿਵਾਈਸ ਤੋਂ ਹਟ ਜਾਂਦੀ ਹੈ। ਪਹਿਲਾਂ ਭੇਜੀਆਂ ਟਿਕਟਾਂ ਨਹੀਂ ਮਿਟਦੀਆਂ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:119
+#, fuzzy
+msgid "Tick a drive to monitor it: turned-off drives leave the screens, the readouts and the alerts. New drives start on."
+msgstr "ਕਿਸੇ ਡਰਾਈਵ 'ਤੇ ਨਜ਼ਰ ਰੱਖਣ ਲਈ ਉਸ 'ਤੇ ਟਿੱਕ ਕਰੋ: ਬੰਦ ਕੀਤੀਆਂ ਡਰਾਈਵਾਂ ਸਕ੍ਰੀਨਾਂ, ਅੰਕੜਿਆਂ ਅਤੇ ਅਲਰਟਾਂ ਤੋਂ ਹਟ ਜਾਂਦੀਆਂ ਹਨ। ਨਵੀਆਂ ਡਰਾਈਵਾਂ ਚਾਲੂ ਰਹਿੰਦੀਆਂ ਹਨ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:177
+#, fuzzy
+msgid "Ticket #{0}"
+msgstr "ਟਿਕਟ #{0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:164
+#, fuzzy
+msgid "Time shown"
+msgstr "ਦਿਖਾਇਆ ਗਿਆ ਸਮਾਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:63
+#, fuzzy
+msgid "To answer, reply to our email."
+msgstr "ਜਵਾਬ ਦੇਣ ਲਈ ਸਾਡੀ ਈਮੇਲ ਦਾ ਜਵਾਬ ਦਿਓ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Suggestions.swift:57
+#, fuzzy
+msgid "To see which folder grew and which app caused it, give Mecres Resource Monitor Full Disk Access (System Settings > Privacy & Security > Full Disk Access). The app never changes any setting on your Mac. Its source code is public at {0} and is scanned with Semgrep before every release."
+msgstr "ਕਿਹੜਾ ਫੋਲਡਰ ਵਧਿਆ ਅਤੇ ਕਿਹੜੀ ਐਪ ਕਰਕੇ, ਇਹ ਦੇਖਣ ਲਈ Mecres Resource Monitor ਨੂੰ Full Disk Access ਦਿਓ (System Settings > Privacy & Security > Full Disk Access)। ਇਹ ਐਪ ਤੁਹਾਡੇ Mac ਦੀ ਕੋਈ ਸੈਟਿੰਗ ਕਦੇ ਨਹੀਂ ਬਦਲਦੀ। ਇਸਦਾ ਸੋਰਸ ਕੋਡ {0} 'ਤੇ ਸਭ ਲਈ ਖੁੱਲ੍ਹਾ ਹੈ ਅਤੇ ਹਰ ਰਿਲੀਜ਼ ਤੋਂ ਪਹਿਲਾਂ Semgrep ਨਾਲ ਸਕੈਨ ਕੀਤਾ ਜਾਂਦਾ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:128
+#, fuzzy
+msgid "Top CPU"
+msgstr "ਸਭ ਤੋਂ ਵੱਧ CPU"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:131
+#, fuzzy
+msgid "Top memory"
+msgstr "ਸਭ ਤੋਂ ਵੱਧ ਮੈਮੋਰੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:141
+#, fuzzy
+msgid "Top memory by app"
+msgstr "ਐਪ ਮੁਤਾਬਕ ਸਭ ਤੋਂ ਵੱਧ ਮੈਮੋਰੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:149
+#, fuzzy
+msgid "Top network"
+msgstr "ਸਭ ਤੋਂ ਵੱਧ ਨੈੱਟਵਰਕ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:58 Sources/MonitorCore/Alerts.swift:95
+#, fuzzy
+msgid "Total"
+msgstr "ਕੁੱਲ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:270
+#, fuzzy
+msgid "Undo"
+msgstr "ਵਾਪਸ ਕਰੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:27
+#, fuzzy
+msgid "Unknown app"
+msgstr "ਅਣਜਾਣ ਐਪ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:261
+#, fuzzy
+msgid "Unread."
+msgstr "ਨਹੀਂ ਪੜ੍ਹਿਆ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:302
+#, fuzzy
+msgid "Up {0} since {1}"
+msgstr "{1} ਤੋਂ {0} ਵੱਧ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:651
+#, fuzzy
+msgid "Updates"
+msgstr "ਅੱਪਡੇਟ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:362
+#, fuzzy
+msgid "Updates every {0} s"
+msgstr "ਹਰ {0} ਸਕਿੰਟ ਬਾਅਦ ਅੱਪਡੇਟ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:68 Sources/MonitorCore/Usage.swift:380
+#, fuzzy
+msgid "Used most"
+msgstr "ਸਭ ਤੋਂ ਵੱਧ ਵਰਤਿਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:137 Sources/ResourceMonitor/ProcessPane.swift:143
+#, fuzzy
+msgid "User"
+msgstr "ਯੂਜ਼ਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:70 Sources/MonitorCore/Usage.swift:392
+#, fuzzy
+msgid "Uses most"
+msgstr "ਸਭ ਤੋਂ ਵੱਧ ਵਰਤਦਾ ਹੈ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:898
+#, fuzzy
+msgid "Version {0} (beta)"
+msgstr "ਵਰਜ਼ਨ {0} (ਬੀਟਾ)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:898
+#, fuzzy
+msgid "Version {0} (stable)"
+msgstr "ਵਰਜ਼ਨ {0} (ਸਟੇਬਲ)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:163
+#, fuzzy
+msgid "View"
+msgstr "ਵੇਖੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:660
+#, fuzzy
+msgid "View source code"
+msgstr "ਸੋਰਸ ਕੋਡ ਦੇਖੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:57 Sources/MonitorCore/Alerts.swift:95 Sources/MonitorCore/Episode.swift:108
+#, fuzzy
+msgid "Volume"
+msgstr "ਵੌਲਿਊਮ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/SupportStore.swift:13
+#, fuzzy
+msgid "Waiting for you"
+msgstr "ਤੁਹਾਡੇ ਜਵਾਬ ਦੀ ਉਡੀਕ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:615
+#, fuzzy
+msgid "Warn before ending a process"
+msgstr "ਪ੍ਰੋਸੈਸ ਬੰਦ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਚੇਤਾਵਨੀ ਦਿਓ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:108
+#, fuzzy
+msgid "We can't be reached right now. It's kept on this Mac and is sent by itself once the connection is back."
+msgstr "ਇਸ ਵੇਲੇ ਸਾਡੇ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚਿਆ ਜਾ ਸਕਦਾ। ਇਹ ਇਸ Mac 'ਤੇ ਰੱਖਿਆ ਹੈ ਅਤੇ ਕਨੈਕਸ਼ਨ ਵਾਪਸ ਆਉਂਦੇ ਹੀ ਆਪਣੇ-ਆਪ ਭੇਜ ਦਿੱਤਾ ਜਾਵੇਗਾ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:111
+#, fuzzy
+msgid "We couldn't confirm that this request reached us. Please check it and send it again."
+msgstr "ਅਸੀਂ ਪੱਕਾ ਨਹੀਂ ਕਰ ਸਕੇ ਕਿ ਇਹ ਬੇਨਤੀ ਸਾਡੇ ਤੱਕ ਪਹੁੰਚੀ। ਕਿਰਪਾ ਕਰਕੇ ਇਸਨੂੰ ਦੇਖੋ ਅਤੇ ਦੁਬਾਰਾ ਭੇਜੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:60
+#, fuzzy
+msgid "We need your email because our replies go there. They also appear in My tickets."
+msgstr "ਸਾਨੂੰ ਤੁਹਾਡੀ ਈਮੇਲ ਚਾਹੀਦੀ ਹੈ ਕਿਉਂਕਿ ਸਾਡੇ ਜਵਾਬ ਉੱਥੇ ਹੀ ਜਾਂਦੇ ਹਨ। ਉਹ ਮੇਰੀਆਂ ਟਿਕਟਾਂ ਵਿੱਚ ਵੀ ਦਿਸਦੇ ਹਨ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:715
+#, fuzzy
+msgid "We're sorry it isn't working well for you. Details in the feedback window help us fix it."
+msgstr "ਸਾਨੂੰ ਅਫ਼ਸੋਸ ਹੈ ਕਿ ਇਹ ਤੁਹਾਡੇ ਲਈ ਠੀਕ ਕੰਮ ਨਹੀਂ ਕਰ ਰਿਹਾ। ਫ਼ੀਡਬੈਕ ਵਿੰਡੋ ਵਿੱਚ ਦਿੱਤੇ ਵੇਰਵੇ ਸਾਨੂੰ ਇਸਨੂੰ ਠੀਕ ਕਰਨ ਵਿੱਚ ਮਦਦ ਕਰਦੇ ਹਨ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:88
+#, fuzzy
+msgid "We're sorry it isn't working well. Tell us what's wrong."
+msgstr "ਸਾਨੂੰ ਅਫ਼ਸੋਸ ਹੈ ਕਿ ਇਹ ਠੀਕ ਕੰਮ ਨਹੀਂ ਕਰ ਰਿਹਾ। ਸਾਨੂੰ ਦੱਸੋ ਕੀ ਗੜਬੜ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:121
+#, fuzzy
+msgid "Web pages (Safari and other apps)"
+msgstr "ਵੈੱਬ ਪੇਜ (Safari ਅਤੇ ਹੋਰ ਐਪਾਂ)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:39
+#, fuzzy
+msgid "Welcome to Mecres Resource Monitor"
+msgstr "Mecres Resource Monitor ਵਿੱਚ ਜੀ ਆਇਆਂ ਨੂੰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:420
+#, fuzzy
+msgid "What added to it"
+msgstr "ਇਸਨੂੰ ਕਿਸਨੇ ਵਧਾਇਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:137
+#, fuzzy
+msgid "What is your feedback about?"
+msgstr "ਤੁਹਾਡੀ ਫ਼ੀਡਬੈਕ ਕਿਸ ਬਾਰੇ ਹੈ?"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:419
+#, fuzzy
+msgid "What took the space"
+msgstr "ਥਾਂ ਕਿਸਨੇ ਲਈ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:397
+#, fuzzy
+msgid "What you can do"
+msgstr "ਤੁਸੀਂ ਕੀ ਕਰ ਸਕਦੇ ਹੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:422
+#, fuzzy
+msgid "Who used it"
+msgstr "ਕਿਸਨੇ ਵਰਤਿਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:551
+#, fuzzy
+msgid "Widget and sidebar show"
+msgstr "ਵਿਜੇਟ ਅਤੇ ਸਾਈਡਬਾਰ ਵਿੱਚ ਦਿਸੇ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:570
+#, fuzzy
+msgid "Width"
+msgstr "ਚੌੜਾਈ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:63 Sources/MonitorCore/Episode.swift:103 Sources/MonitorCore/Episode.swift:139
+#, fuzzy
+msgid "Written by"
+msgstr "ਇਸਨੇ ਲਿਖਿਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Spike.swift:67
+#, fuzzy
+msgid "Written by {0}."
+msgstr "{0} ਨੇ ਲਿਖਿਆ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:200
+#, fuzzy
+msgid "You"
+msgstr "ਤੁਸੀਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1000
+#, fuzzy
+msgid "You can drag the widget again."
+msgstr "ਹੁਣ ਤੁਸੀਂ ਵਿਜੇਟ ਨੂੰ ਦੁਬਾਰਾ ਖਿੱਚ ਸਕਦੇ ਹੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:76
+#, fuzzy
+msgid "You can send another request in {0} min."
+msgstr "ਤੁਸੀਂ {0} ਮਿੰਟ ਵਿੱਚ ਹੋਰ ਬੇਨਤੀ ਭੇਜ ਸਕਦੇ ਹੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Support.swift:64
+#, fuzzy
+msgid "You have no support tickets yet."
+msgstr "ਅਜੇ ਤੱਕ ਤੁਹਾਡੀ ਕੋਈ ਸਪੋਰਟ ਟਿਕਟ ਨਹੀਂ ਹੈ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/SupportWindow.swift:96 Sources/ResourceMonitor/SupportWindow.swift:102
+#, fuzzy
+msgid "Your email"
+msgstr "ਤੁਹਾਡੀ ਈਮੇਲ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:151
+#, fuzzy
+msgid "Your email (optional, only if you'd like a reply)"
+msgstr "ਤੁਹਾਡੀ ਈਮੇਲ (ਵਿਕਲਪਿਕ, ਸਿਰਫ਼ ਜੇ ਤੁਸੀਂ ਜਵਾਬ ਚਾਹੁੰਦੇ ਹੋ)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:156
+#, fuzzy
+msgid "Your email, optional"
+msgstr "ਤੁਹਾਡੀ ਈਮੇਲ, ਵਿਕਲਪਿਕ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/FeedbackWindow.swift:149
+#, fuzzy
+msgid "Your feedback"
+msgstr "ਤੁਹਾਡੀ ਫ਼ੀਡਬੈਕ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:157
+#, fuzzy
+msgid "Your folders"
+msgstr "ਤੁਹਾਡੇ ਫੋਲਡਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/GraphView.swift:173
+#, fuzzy
+msgid "Your limit"
+msgstr "ਤੁਹਾਡੀ ਹੱਦ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/SupportWindow.swift:94
+#, fuzzy
+msgid "Your message"
+msgstr "ਤੁਹਾਡਾ ਸੁਨੇਹਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:640
+#, fuzzy
+msgid "Your requests and our replies."
+msgstr "ਤੁਹਾਡੀਆਂ ਬੇਨਤੀਆਂ ਅਤੇ ਸਾਡੇ ਜਵਾਬ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:112
+#, fuzzy
+msgid "Your support request couldn't be sent"
+msgstr "ਤੁਹਾਡੀ ਸਪੋਰਟ ਬੇਨਤੀ ਭੇਜੀ ਨਹੀਂ ਜਾ ਸਕੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:114
+#, fuzzy
+msgid "Your support request was sent"
+msgstr "ਤੁਹਾਡੀ ਸਪੋਰਟ ਬੇਨਤੀ ਭੇਜ ਦਿੱਤੀ ਗਈ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:113
+#, fuzzy
+msgid "Your text is kept. Open Contact support to send it again."
+msgstr "ਤੁਹਾਡਾ ਟੈਕਸਟ ਰੱਖਿਆ ਹੋਇਆ ਹੈ। ਇਸਨੂੰ ਦੁਬਾਰਾ ਭੇਜਣ ਲਈ ਸਪੋਰਟ ਨਾਲ ਸੰਪਰਕ ਕਰੋ ਖੋਲ੍ਹੋ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:108
+#, fuzzy
+msgid "alert above {0}%"
+msgstr "{0}% ਤੋਂ ਉੱਪਰ ਅਲਰਟ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:113
+#, fuzzy
+msgid "alert above {0}% for 1 minute"
+msgstr "1 ਮਿੰਟ ਤੱਕ {0}% ਤੋਂ ਉੱਪਰ ਰਹਿਣ 'ਤੇ ਅਲਰਟ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:114
+#, fuzzy
+msgid "all processor cores together"
+msgstr "ਪ੍ਰੋਸੈਸਰ ਦੇ ਸਾਰੇ ਕੋਰ ਮਿਲਾ ਕੇ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:637 Sources/MonitorCore/ProcessTree.swift:655
+#, fuzzy
+msgid "and {0} more"
+msgid_plural "and {0} more"
+msgstr[0] "ਅਤੇ {0} ਹੋਰ"
+msgstr[1] "ਅਤੇ {0} ਹੋਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:218
+#, fuzzy
+msgctxt "delete data"
+msgid "Clear"
+msgstr "ਮਿਟਾਓ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Feedback.swift:41
+#, fuzzy
+msgctxt "feedback category"
+msgid "Other"
+msgstr "ਹੋਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:142
+#, fuzzy
+msgid "free of {0}"
+msgstr "ਖਾਲੀ, ਕੁੱਲ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:52 Sources/ResourceMonitor/AppDelegate.swift:687 Sources/ResourceMonitor/DisksPane.swift:88 Sources/ResourceMonitor/WelcomeWindow.swift:197
+#, fuzzy
+msgctxt "free space"
+msgid "Free"
+msgstr "ਖਾਲੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:121
+#, fuzzy
+msgid "graphics processor busy"
+msgstr "ਗ੍ਰਾਫ਼ਿਕਸ ਪ੍ਰੋਸੈਸਰ ਰੁੱਝਿਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:193
+#, fuzzy
+msgctxt "key"
+msgid "Delete"
+msgstr "Delete"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:193
+#, fuzzy
+msgctxt "key"
+msgid "Shift-Delete"
+msgstr "Shift-Delete"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:612
+#, fuzzy
+msgid "macOS couldn't end this process (error {0})."
+msgstr "macOS ਇਹ ਪ੍ਰੋਸੈਸ ਬੰਦ ਨਹੀਂ ਕਰ ਸਕਿਆ (ਗੜਬੜ {0})।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:26
+#, fuzzy
+msgid "macOS needed more memory than was free"
+msgstr "macOS ਨੂੰ ਖਾਲੀ ਮੈਮੋਰੀ ਤੋਂ ਵੱਧ ਮੈਮੋਰੀ ਚਾਹੀਦੀ ਸੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Episode.swift:157
+#, fuzzy
+msgid "macOS needed more memory than was free."
+msgstr "macOS ਨੂੰ ਖਾਲੀ ਮੈਮੋਰੀ ਤੋਂ ਵੱਧ ਮੈਮੋਰੀ ਚਾਹੀਦੀ ਸੀ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Episode.swift:11
+#, fuzzy
+msgid "macOS swap files"
+msgstr "macOS ਸਵੈਪ ਫ਼ਾਈਲਾਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:677 Sources/ResourceMonitor/WelcomeWindow.swift:198
+#, fuzzy
+msgctxt "memory"
+msgid "Free"
+msgstr "ਖਾਲੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:110
+#, fuzzy
+msgctxt "memory"
+msgid "free"
+msgstr "ਖਾਲੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:571
+#, fuzzy
+msgctxt "monitor"
+msgid "Display"
+msgstr "ਡਿਸਪਲੇ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:85
+#, fuzzy
+msgctxt "monitor this drive"
+msgid "Monitor"
+msgstr "ਨਜ਼ਰ ਰੱਖੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:130
+#, fuzzy
+msgctxt "network"
+msgid "down"
+msgstr "ਡਾਊਨ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:138
+#, fuzzy
+msgctxt "network speed"
+msgid "Down"
+msgstr "ਡਾਊਨ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ProcessPane.swift:139
+#, fuzzy
+msgctxt "network speed"
+msgid "Up"
+msgstr "ਅੱਪ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/TicketsWindow.swift:21 Sources/ResourceMonitor/TicketsWindow.swift:153
+#, fuzzy
+msgctxt "open a ticket"
+msgid "Open"
+msgstr "ਖੋਲ੍ਹੋ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:98
+#, fuzzy
+msgctxt "part of the total"
+msgid "Share"
+msgstr "ਹਿੱਸਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:443
+#, fuzzy
+msgid "peak {0}"
+msgstr "ਸਭ ਤੋਂ ਵੱਧ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:53
+#, fuzzy
+msgctxt "right now"
+msgid "Now"
+msgstr "ਹੁਣ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:568
+#, fuzzy
+msgctxt "screen edge"
+msgid "Edge"
+msgstr "ਕਿਨਾਰਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:569
+#, fuzzy
+msgctxt "screen edge"
+msgid "Left"
+msgstr "ਖੱਬਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:569
+#, fuzzy
+msgctxt "screen edge"
+msgid "Right"
+msgstr "ਸੱਜਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MainWindow.swift:180
+#, fuzzy
+msgctxt "sidebar heading"
+msgid "Monitor"
+msgstr "ਮਾਨੀਟਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:94
+#, fuzzy
+msgid "started by macOS or a program that has closed"
+msgstr "macOS ਜਾਂ ਕਿਸੇ ਬੰਦ ਹੋ ਚੁੱਕੇ ਪ੍ਰੋਗਰਾਮ ਨੇ ਸ਼ੁਰੂ ਕੀਤਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:92
+#, fuzzy
+msgid "started by {0}"
+msgstr "{0} ਨੇ ਸ਼ੁਰੂ ਕੀਤਾ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:93
+#, fuzzy
+msgid "started by {0}, now closed"
+msgstr "{0} ਨੇ ਸ਼ੁਰੂ ਕੀਤਾ, ਹੁਣ ਬੰਦ ਹੈ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/SupportStore.swift:12
+#, fuzzy
+msgctxt "ticket status"
+msgid "Open"
+msgstr "ਖੁੱਲ੍ਹੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:87
+#, fuzzy
+msgctxt "used space"
+msgid "Used"
+msgstr "ਵਰਤੀ ਗਈ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:416
+#, fuzzy
+msgid "{0} (app or package)"
+msgstr "{0} (ਐਪ ਜਾਂ ਪੈਕੇਜ)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:1038
+#, fuzzy
+msgid "{0} (development build)"
+msgstr "{0} (ਡਿਵੈਲਪਮੈਂਟ ਬਿਲਡ)"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Snapshot.swift:97
+#, fuzzy
+msgid "{0} B"
+msgstr "{0} B"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:380 Sources/MonitorCore/Snapshot.swift:94 Sources/ResourceMonitor/WelcomeWindow.swift:199 Sources/ResourceMonitor/WelcomeWindow.swift:199
+#, fuzzy
+msgid "{0} GB"
+msgstr "{0} GB"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Snapshot.swift:96
+#, fuzzy
+msgid "{0} KB"
+msgstr "{0} KB"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:379 Sources/MonitorCore/Snapshot.swift:95
+#, fuzzy
+msgid "{0} MB"
+msgstr "{0} MB"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Snapshot.swift:102
+#, fuzzy
+msgid "{0} Mbps"
+msgstr "{0} Mbps"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Snapshot.swift:93
+#, fuzzy
+msgid "{0} TB"
+msgstr "{0} TB"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:520
+#, fuzzy
+msgid "{0} free"
+msgstr "{0} ਖਾਲੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:409 Sources/ResourceMonitor/MetricsView.swift:183
+#, fuzzy
+msgid "{0} free of {1}"
+msgstr "{1} ਵਿੱਚੋਂ {0} ਖਾਲੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:492
+#, fuzzy
+msgid "{0} grew"
+msgstr "{0} ਵਧਿਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:21
+#, fuzzy
+msgid "{0} grew by {1} in {2}"
+msgstr "{0} {2} ਵਿੱਚ {1} ਵਧਿਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:29
+#, fuzzy
+msgid "{0} in a row"
+msgstr "ਲਗਾਤਾਰ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:337
+#, fuzzy
+msgid "{0} in {1} items."
+msgid_plural "{0} in {1} items."
+msgstr[0] "{1} ਆਈਟਮ ਵਿੱਚ {0}।"
+msgstr[1] "{1} ਆਈਟਮਾਂ ਵਿੱਚ {0}।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:500
+#, fuzzy
+msgid "{0} is nearly full"
+msgstr "{0} ਲਗਭਗ ਭਰ ਗਈ ਹੈ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/ProcessTree.swift:600
+#, fuzzy
+msgid "{0} is part of macOS. Ending it would log you out or stop your Mac, so the app doesn't do it."
+msgstr "{0} macOS ਦਾ ਹਿੱਸਾ ਹੈ। ਇਸਨੂੰ ਬੰਦ ਕਰਨ ਨਾਲ ਤੁਸੀਂ ਲੌਗ ਆਊਟ ਹੋ ਜਾਓਗੇ ਜਾਂ ਤੁਹਾਡਾ Mac ਰੁਕ ਜਾਵੇਗਾ, ਇਸ ਲਈ ਐਪ ਇਹ ਨਹੀਂ ਕਰਦੀ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:18
+#, fuzzy
+msgid "{0} is {1} full"
+msgstr "{0} {1} ਭਰੀ ਹੈ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Snapshot.swift:120
+#, fuzzy
+msgid "{0} minute"
+msgid_plural "{0} minutes"
+msgstr[0] "{0} ਮਿੰਟ"
+msgstr[1] "{0} ਮਿੰਟ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:405
+#, fuzzy
+msgid "{0} moved over the network"
+msgstr "ਨੈੱਟਵਰਕ 'ਤੇ {0} ਆਇਆ-ਗਿਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:521
+#, fuzzy
+msgid "{0} of memory was free"
+msgstr "{0} ਮੈਮੋਰੀ ਖਾਲੀ ਸੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:110
+#, fuzzy
+msgid "{0} of {1} in use"
+msgstr "{1} ਵਿੱਚੋਂ {0} ਵਰਤੋਂ ਵਿੱਚ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:140
+#, fuzzy
+msgid "{0} of {1} in use ({2})"
+msgstr "{1} ਵਿੱਚੋਂ {0} ਵਰਤੋਂ ਵਿੱਚ ({2})"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Episode.swift:145 Sources/MonitorCore/ProcessTree.swift:654
+#, fuzzy
+msgid "{0} process"
+msgid_plural "{0} processes"
+msgstr[0] "{0} ਪ੍ਰੋਸੈਸ"
+msgstr[1] "{0} ਪ੍ਰੋਸੈਸ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Outbox.swift:118
+#, fuzzy
+msgid "{0} request is waiting to be sent."
+msgid_plural "{0} requests are waiting to be sent."
+msgstr[0] "{0} ਬੇਨਤੀ ਭੇਜੇ ਜਾਣ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹੈ।"
+msgstr[1] "{0} ਬੇਨਤੀਆਂ ਭੇਜੇ ਜਾਣ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹਨ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Snapshot.swift:119 Sources/ResourceMonitor/MainWindow.swift:587
+#, fuzzy
+msgid "{0} second"
+msgid_plural "{0} seconds"
+msgstr[0] "{0} ਸਕਿੰਟ"
+msgstr[1] "{0} ਸਕਿੰਟ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Chart.swift:399
+#, fuzzy
+msgid "{0} since {1}. {2} free then, {3} now"
+msgstr "{1} ਤੋਂ {0}। ਉਦੋਂ {2} ਖਾਲੀ, ਹੁਣ {3}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/HoverCard.swift:136
+#, fuzzy
+msgid "{0} system processes aren't shown: macOS needs admin rights for them."
+msgid_plural "{0} system processes aren't shown: macOS needs admin rights for them."
+msgstr[0] "{0} ਸਿਸਟਮ ਪ੍ਰੋਸੈਸ ਨਹੀਂ ਦਿਖਾਇਆ ਗਿਆ: ਇਸ ਲਈ macOS ਨੂੰ ਐਡਮਿਨ ਅਧਿਕਾਰ ਚਾਹੀਦੇ ਹਨ।"
+msgstr[1] "{0} ਸਿਸਟਮ ਪ੍ਰੋਸੈਸ ਨਹੀਂ ਦਿਖਾਏ ਗਏ: ਇਹਨਾਂ ਲਈ macOS ਨੂੰ ਐਡਮਿਨ ਅਧਿਕਾਰ ਚਾਹੀਦੇ ਹਨ।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:130
+#, fuzzy
+msgid "{0} up"
+msgstr "{0} ਅੱਪ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:686 Sources/ResourceMonitor/MetricsView.swift:168 Sources/ResourceMonitor/WelcomeWindow.swift:199 Sources/ResourceMonitor/WelcomeWindow.swift:199
+#, fuzzy
+msgid "{0} used"
+msgstr "{0} ਵਰਤੋਂ ਵਿੱਚ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MetricsView.swift:205
+#, fuzzy
+msgid "{0} {1} full"
+msgstr "{0} {1} ਭਰੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:24
+#, fuzzy
+msgid "{0}, grew by {1}"
+msgstr "{0}, {1} ਵਧਿਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Starters.swift:224
+#, fuzzy
+msgid "{0}, now closed"
+msgstr "{0}, ਹੁਣ ਬੰਦ ਹੈ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/Starters.swift:223
+#, fuzzy
+msgid "{0}, through a program that has closed"
+msgstr "{0}, ਇੱਕ ਬੰਦ ਹੋ ਚੁੱਕੇ ਪ੍ਰੋਗਰਾਮ ਰਾਹੀਂ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:31
+#, fuzzy
+msgid "{0}, wrote {1} in this time"
+msgstr "{0}, ਇਸ ਸਮੇਂ ਵਿੱਚ {1} ਲਿਖਿਆ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/MonitorCore/AlertText.swift:30
+#, fuzzy
+msgid "{0}, {1} free"
+msgstr "{0}, {1} ਖਾਲੀ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/MacStyle.swift:43
+#, fuzzy
+msgid "{0}, {1} unread"
+msgstr "{0}, {1} ਨਹੀਂ ਪੜ੍ਹੇ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/WelcomeWindow.swift:82 Sources/ResourceMonitor/WelcomeWindow.swift:83
+#, fuzzy
+msgid "{0}. {1}"
+msgstr "{0}. {1}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/GraphView.swift:100
+#, fuzzy
+msgid "{0}. {1}. {2}: {3}"
+msgstr "{0}. {1}. {2}: {3}"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/ActivityPane.swift:393
+#, fuzzy
+msgid "{0}:"
+msgstr "{0}:"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/DisksPane.swift:323
+#, fuzzy
+msgid "{0}: folders by size"
+msgstr "{0}: ਸਾਈਜ਼ ਮੁਤਾਬਕ ਫੋਲਡਰ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:376
+#, fuzzy
+msgid "{0}: {1}."
+msgstr "{0}: {1}।"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:681
+#, fuzzy
+msgid "↑ Up"
+msgstr "↑ ਅੱਪ"
+
+#. Machine translation: needs review by a native speaker
+#: Sources/ResourceMonitor/AppDelegate.swift:680
+#, fuzzy
+msgid "↓ Down"
+msgstr "↓ ਡਾਊਨ"

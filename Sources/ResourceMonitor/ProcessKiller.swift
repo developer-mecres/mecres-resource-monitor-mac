@@ -25,16 +25,16 @@ enum ProcessKiller {
             a.messageText = w.title
             a.informativeText = w.body
             a.addButton(withTitle: plan.action.title)
-            a.addButton(withTitle: "Cancel")
+            a.addButton(withTitle: L("Cancel"))
             a.showsSuppressionButton = true
-            a.suppressionButton?.title = "Don't show this again"
+            a.suppressionButton?.title = L("Don't show this again")
             guard a.runModal() == .alertFirstButtonReturn else { return false }
             if a.suppressionButton?.state == .on { host?.change { $0.killWarning = false } }
         }
         let r = send(plan)
         var messages = r.messages
         if r.done == 0 && messages.isEmpty && r.changed > 0 {
-            messages.append("The process had already ended or restarted, so nothing was done.")
+            messages.append(L("The process had already ended or restarted, so nothing was done."))
         }
         if !messages.isEmpty { tell(messages.joined(separator: "\n")) }
         return r.done > 0
@@ -73,7 +73,7 @@ enum ProcessKiller {
     private static func tell(_ text: String) {
         let a = NSAlert()
         a.messageText = text
-        a.addButton(withTitle: "OK")
+        a.addButton(withTitle: L("OK"))
         a.runModal()
     }
 }
