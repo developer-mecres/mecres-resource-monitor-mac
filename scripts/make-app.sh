@@ -41,6 +41,25 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Framewor
 cp "$BIN_DIR/ResourceMonitor" "$APP/Contents/MacOS/Mecres.Resource.Monitor"
 # The Mecres app icon (from branding/signature-rings/svg/signature-rings-icon-macos.svg).
 cp scripts/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# Translations: i18n/<tag>.json in Resources/i18n (the app reads them), and an
+# empty <tag>.lproj per language so macOS knows the app is localized, offers
+# the per-app language and lays AppKit out right to left for ar, he, fa, ur.
+# Everything goes under Contents/Resources: nothing at the .app root, so the
+# signature stays valid.
+mkdir -p "$APP/Contents/Resources/i18n"
+for f in i18n/*.json; do
+  [[ -e "$f" ]] || continue
+  [[ "$(basename "$f")" == "source.json" ]] && continue
+  cp "$f" "$APP/Contents/Resources/i18n/"
+done
+# The first column of each row: ["en","English",...].
+TAGS="$(sed -n 's/^ *\["\([^"]*\)".*/\1/p' scripts/i18n-languages.json)"
+if [[ "$(echo "$TAGS" | wc -w | tr -d ' ')" != "50" ]]; then echo "expected 50 languages in scripts/i18n-languages.json" >&2; exit 1; fi
+for tag in $TAGS; do
+  if ! [[ "$tag" =~ ^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,4})?$ ]]; then echo "bad language tag: $tag" >&2; exit 1; fi
+  mkdir -p "$APP/Contents/Resources/$tag.lproj"
+  : > "$APP/Contents/Resources/$tag.lproj/InfoPlist.strings"
+done
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUNDLE_VERSION/" \
     -e "s/__SCAN_DATE__/${MRM_SEMGREP_DATE:-}/" -e "s|__SPARKLE_PUBLIC_KEY__|$SPARKLE_PUBLIC_KEY|" \
     scripts/Info.plist > "$APP/Contents/Info.plist"
