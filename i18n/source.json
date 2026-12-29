@@ -1,0 +1,2448 @@
+{
+ "% for 1 minute": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:597  row([check(\"cpu\", L(\"CPU above\")) { s, on in s.cpuAlert = on }, number(\"cpuLimit\", 50...100) { s, v in s.cpuLimit = Int(v) }, NSTextField(labelWithString: L(\"% "
+  ]
+ },
+ "% full": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:598  row([check(\"disk\", L(\"Storage above\")) { s, on in s.diskAlert = on }, number(\"diskLimit\", 50...99) { s, v in s.diskLimit = Int(v) }, NSTextField(labelWithString"
+  ]
+ },
+ "24 hours": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:48  case .day: return L(\"24 hours\")"
+  ]
+ },
+ "7 days": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:49  case .week: return L(\"7 days\")"
+  ]
+ },
+ "A panel along a screen edge": {
+  "where": [
+   "Sources/ResourceMonitor/WelcomeWindow.swift:20  Choice(mode: .sidebar, title: L(\"Floating sidebar\"), line: L(\"A panel along a screen edge\"),"
+  ]
+ },
+ "A panel along the left or right edge. It floats over windows; macOS can't reserve the space.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:516  (.sidebar, L(\"Floating sidebar\"), L(\"A panel along the left or right edge. It floats over windows; macOS can't reserve the space.\")),"
+  ]
+ },
+ "A row with a number in brackets opens to show its processes.": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:415  : L(\"A row with a number in brackets opens to show its processes.\")"
+  ]
+ },
+ "A row with a number in brackets opens to show its processes. {0} processes belong to macOS or other users; macOS shows their memory only to admin rights, so they have no number.": {
+  "one": "A row with a number in brackets opens to show its processes. {0} processes belong to macOS or other users; macOS shows their memory only to admin rights, so they have no number.",
+  "plural": true,
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:412  ? LN(\"A row with a number in brackets opens to show its processes. {0} processes belong to macOS or other users; macOS shows their memory only to admin rights, "
+  ]
+ },
+ "A small panel on your desktop with CPU, memory and disk. Drag it anywhere. It can stay on top of other windows, be see-through, and let clicks pass through to what's under it.": {
+  "where": [
+   "Sources/ResourceMonitor/WelcomeWindow.swift:17  explain: L(\"A small panel on your desktop with CPU, memory and disk. Drag it anywhere. It can stay on top of other windows, be see-through, and let clicks pass "
+  ]
+ },
+ "A small panel you can drag anywhere.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:514  (.widget, L(\"Desktop widget\"), L(\"A small panel you can drag anywhere.\")),"
+  ]
+ },
+ "A small panel you drag anywhere": {
+  "where": [
+   "Sources/ResourceMonitor/WelcomeWindow.swift:16  Choice(mode: .widget, title: L(\"Desktop widget\"), line: L(\"A small panel you drag anywhere\"),"
+  ]
+ },
+ "A tall panel along the left or right edge of a screen. It floats above windows. macOS has no way to reserve screen space, so a maximized window can go under it.": {
+  "where": [
+   "Sources/ResourceMonitor/WelcomeWindow.swift:21  explain: L(\"A tall panel along the left or right edge of a screen. It floats above windows. macOS has no way to reserve screen space, so a maximized window can "
+  ]
+ },
+ "About": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:1078  m.addItem(themed(L(\"About\"), \"info.circle\") { [weak self] in self?.openMain(.about) })",
+   "Sources/ResourceMonitor/MainWindow.swift:56  case .about: return L(\"About\")"
+  ]
+ },
+ "Activity": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:47  case .activity: return L(\"Activity\")"
+  ]
+ },
+ "Adding up...": {
+  "where": [
+   "Sources/ResourceMonitor/HoverCard.swift:155  empty: sizes == nil ? L(\"Adding up...\") : L(\"None found\")))"
+  ]
+ },
+ "Adding up... {0} in {1} items so far, now {2}.": {
+  "one": "Adding up... {0} in {1} items so far, now {2}.",
+  "plural": true,
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:344  parts.append(LN(\"Adding up... {0} in {1} items so far, now {2}.\", \"Adding up... {0} in {1} items so far, now {2}.\","
+  ]
+ },
+ "Adding up... {0} in {1} items so far.": {
+  "one": "Adding up... {0} in {1} items so far.",
+  "plural": true,
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:347  parts.append(LN(\"Adding up... {0} in {1} items so far.\", \"Adding up... {0} in {1} items so far.\","
+  ]
+ },
+ "Address": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:136  t.addTableColumn(column(\"address\", L(\"Address\"), width: 230))"
+  ]
+ },
+ "Adds a GPU screen and a GPU graph on Overview, and GPU to the widget and sidebar. Off by default.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:755  ? L(\"Adds a GPU screen and a GPU graph on Overview, and GPU to the widget and sidebar. Off by default.\")"
+  ]
+ },
+ "Adds a temperature graph on Overview, and temperature to the widget, the sidebar and the menu bar. Off by default.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:758  ? L(\"Adds a temperature graph on Overview, and temperature to the widget, the sidebar and the menu bar. Off by default.\")"
+  ]
+ },
+ "Alerts": {
+  "where": [
+   "Sources/ResourceMonitor/ActivityPane.swift:186  table.setAccessibilityLabel(L(\"Alerts\"))",
+   "Sources/ResourceMonitor/MainWindow.swift:593  gap(), head(L(\"Alerts\")),",
+   "Sources/ResourceMonitor/MetricsView.swift:195  text(L(\"Alerts\"), NSRect(x: ar.minX + 16, y: ar.minY + 14, width: ar.width - 32, height: 20), size: 16, weight: .semibold)"
+  ]
+ },
+ "Alerts paused": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:744  if let p = pausedUntil, p > s.at { tip += \"\\n\" + L(\"Alerts paused\") }"
+  ]
+ },
+ "All apps together": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:124  static let togetherName = N_(\"All apps together\")"
+  ]
+ },
+ "All drives": {
+  "where": [
+   "Sources/ResourceMonitor/ActivityPane.swift:333  drivePopup.addItems(withTitles: [L(\"All drives\")] + now)"
+  ]
+ },
+ "All processor cores together": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:138  (L(\"CPU\"), Format.percent(s.cpuPercent), L(\"All processor cores together\"), cpu, 100, Mock.cpu, .cpu),"
+  ]
+ },
+ "All within your limits": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:219  if over.isEmpty { box(Mock.okBG, Mock.disk, L(\"All within your limits\"), L(\"Memory, CPU and drives are fine.\")) }"
+  ]
+ },
+ "Also writing": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:65  case \"Also writing\": return L(\"Also writing\")",
+   "Sources/MonitorCore/Episode.swift:147  if let a = likely.first { out.append(Detail(N_(\"Also writing\"), \"\\(a.name), \\(Format.bytes(a.written))\")) }"
+  ]
+ },
+ "Always on top": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:557  check(\"ontop\", L(\"Always on top\")) { s, on in s.widgetOnTop = on },"
+  ]
+ },
+ "And {0} more. Click to see details.": {
+  "one": "And {0} more. Click to see details.",
+  "plural": true,
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:468  return why + (more > 0 ? LN(\"And {0} more. Click to see details.\", \"And {0} more. Click to see details.\", more)"
+  ]
+ },
+ "Angry": {
+  "where": [
+   "Sources/ResourceMonitor/MacStyle.swift:306  img.accessibilityDescription = happy ? L(\"Happy\") : L(\"Angry\")",
+   "Sources/ResourceMonitor/MainWindow.swift:630  let b = button(liked ? L(\"Happy\") : L(\"Angry\")) { [weak self] in self?.rated(liked) }"
+  ]
+ },
+ "Asks the app to quit": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:193  b.toolTip = a == .kill ? LC(\"key\\u{4}Delete\") : (a == .killTree ? LC(\"key\\u{4}Shift-Delete\") : L(\"Asks the app to quit\"))"
+  ]
+ },
+ "At {0}": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:413  return (L(\"CPU peaked at {0}\", Format.percent(peak)), most.map { L(\"Mostly {0}, at {1}\", $0.name, when) } ?? L(\"At {0}\", when))"
+  ]
+ },
+ "Back": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:120  back = NSButton(title: L(\"Back\"), target: self, action: #selector(goBack))",
+   "Sources/ResourceMonitor/TicketsWindow.swift:184  openButton.title = L(\"Back\")"
+  ]
+ },
+ "Backup": {
+  "where": [
+   "Sources/ResourceMonitor/WelcomeWindow.swift:198  let labels = [L(\"CPU\"), L(\"Memory\"), LC(\"memory\\u{4}Free\"), L(\"Disks\"), \"Macintosh HD\", free, L(\"Backup\"), free, \"\"]"
+  ]
+ },
+ "Because of": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:61  case \"Because of\": return L(\"Because of\")",
+   "Sources/MonitorCore/Episode.swift:93  rows.append(Detail(N_(\"Because of\"), L10n.fill(AlertText.likelyMemory, [by.name, Format.bytes(by.grew)])))",
+   "Sources/MonitorCore/Episode.swift:95  rows.append(Detail(N_(\"Because of\"), AlertText.neededMemory))"
+  ]
+ },
+ "Biggest apps": {
+  "where": [
+   "Sources/ResourceMonitor/HoverCard.swift:154  parts.append(Part(title: L(\"Biggest apps\"), rows: (sizes?.apps ?? []).map { ($0.0, Format.bytes($0.1)) },"
+  ]
+ },
+ "CPU": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:674  return [ReadoutLine(text: L(\"CPU\"), right: Format.percent(s.cpuPercent), level: level(s.cpuPercent, cfg.cpuLimit, color), kind: .label)]",
+   "Sources/ResourceMonitor/MainWindow.swift:49  case .cpu: return L(\"CPU\")",
+   "Sources/ResourceMonitor/MainWindow.swift:525  let metricsList: [(Metric, String)] = [(.cpu, L(\"CPU\")), (.ram, L(\"Memory\")), (.net, L(\"Network\")), (.disk, L(\"Disk\")),",
+   "Sources/ResourceMonitor/MainWindow.swift:708  static let trayChoices: [(TrayShows, String)] = [(.cpu, L(\"CPU\")), (.ram, L(\"Memory\")), (.net, L(\"Network\")), (.temp, L(\"Temperature\")),"
+  ]
+ },
+ "CPU above": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:597  row([check(\"cpu\", L(\"CPU above\")) { s, on in s.cpuAlert = on }, number(\"cpuLimit\", 50...100) { s, v in s.cpuLimit = Int(v) }, NSTextField(labelWithString: L(\"% "
+  ]
+ },
+ "CPU above {0}%": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:503  short = L(\"CPU above {0}%\", p[0])"
+  ]
+ },
+ "CPU above {0}% for 1 minute": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:17  public static let cpuTitle = N_(\"CPU above {0}% for 1 minute\")"
+  ]
+ },
+ "CPU jumped by 50 points": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:507  case .cpuSpike: short = before(\" and stayed\").map { $0 == \"CPU jumped by 50 points\" ? L(\"CPU jumped by 50 points\") : $0 }"
+  ]
+ },
+ "CPU jumped by 50 points and stayed up": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:20  public static let cpuSpikeTitle = N_(\"CPU jumped by 50 points and stayed up\")"
+  ]
+ },
+ "CPU peaked at {0}": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:413  return (L(\"CPU peaked at {0}\", Format.percent(peak)), most.map { L(\"Mostly {0}, at {1}\", $0.name, when) } ?? L(\"At {0}\", when))"
+  ]
+ },
+ "CPU spike (jumps 50 points and stays up)": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:603  check(\"cpuSpike\", L(\"CPU spike (jumps 50 points and stays up)\")) { s, on in s.cpuSpike = on },"
+  ]
+ },
+ "CPU {0}": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:656  case .cpu: return [ReadoutLine(text: L(\"CPU {0}\", Format.percent(s.cpuPercent)), level: level(s.cpuPercent, cfg.cpuLimit, color))]",
+   "Sources/ResourceMonitor/MetricsView.swift:201  over.append((L(\"CPU {0}\", Format.percent(s.cpuPercent)), L(\"Over your {0}% limit\", data.cpuLimit)))",
+   "Sources/ResourceMonitor/WelcomeWindow.swift:184  ((L(\"CPU {0}\", \"23%\") + \"  \" + L(\"RAM {0}\", \"61%\")) as NSString).draw(at: NSPoint(x: r.minX + 6, y: r.minY + 2), withAttributes: strong)"
+  ]
+ },
+ "CPU {0}  Memory {1}": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:743  var tip = \"Mecres Resource Monitor\\n\" + L(\"CPU {0}  Memory {1}\", Format.percent(s.cpuPercent), Format.percent(s.memPercent))"
+  ]
+ },
+ "CPU, average of its sensors": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:150  cards.append((L(\"Temperature\"), s.tempC.map(Format.temp) ?? \"-\", L(\"CPU, average of its sensors\"), data.hist.compactMap(\\.temp), 110, Mock.temp, nil))"
+  ]
+ },
+ "Cancel": {
+  "where": [
+   "Sources/ResourceMonitor/FeedbackWindow.swift:20  private let cancelButton = NSButton(title: L(\"Cancel\"), target: nil, action: nil)",
+   "Sources/ResourceMonitor/ProcessKiller.swift:28  a.addButton(withTitle: L(\"Cancel\"))",
+   "Sources/ResourceMonitor/SupportWindow.swift:20  private let cancelButton = NSButton(title: L(\"Cancel\"), target: nil, action: nil)",
+   "Sources/ResourceMonitor/TicketsWindow.swift:217  a.addButton(withTitle: L(\"Cancel\"))"
+  ]
+ },
+ "Cause": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:60  case \"Cause\": return L(\"Cause\")",
+   "Sources/MonitorCore/Episode.swift:91  rows.append(Detail(N_(\"Cause\"), L10n.fill(AlertText.swapGrew, [L(Episode.swapName), Format.bytes(swap)])))",
+   "Sources/MonitorCore/Episode.swift:105  rows.append(Detail(N_(\"Cause\"), AlertText.notFoundYet))"
+  ]
+ },
+ "Cause not found": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:522  case .storageSpike: return L(\"Cause not found\")"
+  ]
+ },
+ "Change it in System Settings > General > Language & Region > Applications": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:585  note(L(\"Change it in System Settings > General > Language & Region > Applications\")),"
+  ]
+ },
+ "Change it under Display.": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:840  modeText: mode + \" \" + L(\"Change it under Display.\"), spikeText: spike, refreshSecs: c.refreshSecs,"
+  ]
+ },
+ "Changes show in the menu bar at once.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:761  ? L(\"Changes show in the menu bar at once.\")"
+  ]
+ },
+ "Check for updates": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:654  button(L(\"Check for updates\")) { [weak self] in self?.host?.checkForUpdates() },"
+  ]
+ },
+ "Choose drives on the Disks screen": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:608  button(L(\"Choose drives on the Disks screen\"), symbol: \"internaldrive\") { [weak self] in self?.show(.disks) },"
+  ]
+ },
+ "Choose which drives to monitor on the Disks screen: tick or untick each drive there. Turned-off drives leave the screens, the readouts and the alerts. New drives start on.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:607  note(L(\"Choose which drives to monitor on the Disks screen: tick or untick each drive there. Turned-off drives leave the screens, the readouts and the alerts. N"
+  ]
+ },
+ "Clear my support data": {
+  "where": [
+   "Sources/MonitorCore/Support.swift:65  public static let clear = L(\"Clear my support data\")"
+  ]
+ },
+ "Click a drive to see its folders by size.": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:38  private let folderHead = NSTextField(labelWithString: L(\"Click a drive to see its folders by size.\"))",
+   "Sources/ResourceMonitor/DisksPane.swift:317  folderHead.stringValue = vols.isEmpty ? L(\"Reading your drives...\") : L(\"Click a drive to see its folders by size.\")"
+  ]
+ },
+ "Click to see details.": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:469  : L(\"Click to see details.\"))"
+  ]
+ },
+ "Click-through (Control-Option-Command-M turns it off)": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:558  check(\"click\", L(\"Click-through (Control-Option-Command-M turns it off)\")) { s, on in s.widgetClickThrough = on },"
+  ]
+ },
+ "Click-through is off": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:998  notifier.post(title: cfg.widgetClickThrough ? L(\"Click-through is on\") : L(\"Click-through is off\"),"
+  ]
+ },
+ "Click-through is on": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:998  notifier.post(title: cfg.widgetClickThrough ? L(\"Click-through is on\") : L(\"Click-through is off\"),"
+  ]
+ },
+ "Clicks go to the window under the widget. Press Control-Option-Command-M to turn it off.": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:999  body: cfg.widgetClickThrough ? L(\"Clicks go to the window under the widget. Press Control-Option-Command-M to turn it off.\")"
+  ]
+ },
+ "Close": {
+  "where": [
+   "Sources/ResourceMonitor/FeedbackWindow.swift:267  sendButton.title = L(\"Close\")",
+   "Sources/ResourceMonitor/SupportWindow.swift:242  sendButton.title = L(\"Close\")",
+   "Sources/ResourceMonitor/TicketsWindow.swift:20  private let closeButton = NSButton(title: L(\"Close\"), target: nil, action: nil)"
+  ]
+ },
+ "Closing this window without sending sends just your rating.": {
+  "where": [
+   "Sources/ResourceMonitor/FeedbackWindow.swift:28  private let ratingNote = NSTextField(wrappingLabelWithString: L(\"Closing this window without sending sends just your rating.\"))"
+  ]
+ },
+ "Contact support": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:638  row([button(L(\"Contact support\"), symbol: \"lifepreserver\") { [weak self] in self?.host?.showSupport() },",
+   "Sources/ResourceMonitor/SupportWindow.swift:60  window.title = L(\"Contact support\")",
+   "Sources/ResourceMonitor/SupportWindow.swift:76  let head = NSTextField(wrappingLabelWithString: L(\"Contact support\"))"
+  ]
+ },
+ "Conversation": {
+  "where": [
+   "Sources/ResourceMonitor/TicketsWindow.swift:88  tv.setAccessibilityLabel(L(\"Conversation\"))"
+  ]
+ },
+ "Copy": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:274  edit.addItem(withTitle: L(\"Copy\"), action: #selector(NSText.copy(_:)), keyEquivalent: \"c\")"
+  ]
+ },
+ "Couldn't load this ticket. Try again later.": {
+  "where": [
+   "Sources/MonitorCore/Support.swift:68  public static let loadFailed = L(\"Couldn't load this ticket. Try again later.\")"
+  ]
+ },
+ "Couldn't name the folder": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:33  public static let noFolder = N_(\"Couldn't name the folder\")"
+  ]
+ },
+ "Couldn't send it. Check your internet connection and try again.": {
+  "where": [
+   "Sources/ResourceMonitor/FeedbackWindow.swift:270  show(L(\"Couldn't send it. Check your internet connection and try again.\"), ok: false)",
+   "Sources/MonitorCore/Support.swift:62  public static let failed = L(\"Couldn't send it. Check your internet connection and try again.\")"
+  ]
+ },
+ "Cut": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:273  edit.addItem(withTitle: L(\"Cut\"), action: #selector(NSText.cut(_:)), keyEquivalent: \"x\")"
+  ]
+ },
+ "Design or ease of use": {
+  "where": [
+   "Sources/MonitorCore/Feedback.swift:39  case .design: return L(\"Design or ease of use\")"
+  ]
+ },
+ "Desktop widget": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:514  (.widget, L(\"Desktop widget\"), L(\"A small panel you can drag anywhere.\")),",
+   "Sources/ResourceMonitor/MainWindow.swift:556  head(L(\"Desktop widget\")),",
+   "Sources/ResourceMonitor/WelcomeWindow.swift:16  Choice(mode: .widget, title: L(\"Desktop widget\"), line: L(\"A small panel you drag anywhere\"),"
+  ]
+ },
+ "Disk": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:525  let metricsList: [(Metric, String)] = [(.cpu, L(\"CPU\")), (.ram, L(\"Memory\")), (.net, L(\"Network\")), (.disk, L(\"Disk\")),",
+   "Sources/ResourceMonitor/MetricsView.swift:142  (main?.label ?? L(\"Disk\"), main.map { Format.bytes($0.free) } ?? \"-\", main.map { L(\"free of {0}\", Format.bytes($0.total)) } ?? L(\"No drives monitored\"),",
+   "Sources/MonitorCore/Chart.swift:21  case .disk: return L(\"Disk\")"
+  ]
+ },
+ "Disk {0}": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:661  return [ReadoutLine(text: L(\"Disk {0}\", Format.percent(v.usedPercent)), level: level(v.usedPercent, cfg.diskLimit, color))]"
+  ]
+ },
+ "Disks": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:683  var out = [ReadoutLine(text: L(\"Disks\"), level: 0, kind: .label)]",
+   "Sources/ResourceMonitor/MainWindow.swift:52  case .disks: return L(\"Disks\")",
+   "Sources/ResourceMonitor/WelcomeWindow.swift:198  let labels = [L(\"CPU\"), L(\"Memory\"), LC(\"memory\\u{4}Free\"), L(\"Disks\"), \"Macintosh HD\", free, L(\"Backup\"), free, \"\"]"
+  ]
+ },
+ "Display modes": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:53  case .display: return L(\"Display modes\")",
+   "Sources/ResourceMonitor/MainWindow.swift:242  displayButton = NSButton(title: L(\"Display modes\"), target: self, action: #selector(openDisplay))"
+  ]
+ },
+ "Display {0}": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:774  p.addItems(withTitles: (0..<n).map { $0 == 0 ? L(\"Main display\") : L(\"Display {0}\", $0 + 1) })"
+  ]
+ },
+ "Documents": {
+  "where": [
+   "Sources/ResourceMonitor/HoverCard.swift:184  case \"Documents\": return L(\"Documents\")"
+  ]
+ },
+ "Don't share": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:1028  a.addButton(withTitle: L(\"Don't share\"))"
+  ]
+ },
+ "Don't show this again": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessKiller.swift:30  a.suppressionButton?.title = L(\"Don't show this again\")"
+  ]
+ },
+ "Double-click a folder to open it.": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:353  parts.append(L(\"Double-click a folder to open it.\"))"
+  ]
+ },
+ "Down {0} since {1}": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:302  return c.bytes > 0 ? L(\"Up {0} since {1}\", size, when) : L(\"Down {0} since {1}\", size, when)"
+  ]
+ },
+ "Downloads": {
+  "where": [
+   "Sources/ResourceMonitor/HoverCard.swift:183  case \"Downloads\": return L(\"Downloads\")"
+  ]
+ },
+ "Downloads and Documents need Full Disk Access.": {
+  "where": [
+   "Sources/ResourceMonitor/HoverCard.swift:159  note = L(\"Downloads and Documents need Full Disk Access.\")"
+  ]
+ },
+ "Drive": {
+  "where": [
+   "Sources/ResourceMonitor/ActivityPane.swift:169  drivePopup.setAccessibilityLabel(L(\"Drive\"))",
+   "Sources/ResourceMonitor/DisksPane.swift:86  column(drives, \"name\", L(\"Drive\"), 220, flexible: true)"
+  ]
+ },
+ "Drives": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:94  drives.setAccessibilityLabel(L(\"Drives\"))",
+   "Sources/ResourceMonitor/DisksPane.swift:118  let drivesHead = label(L(\"Drives\"))",
+   "Sources/ResourceMonitor/MetricsView.swift:180  text(L(\"Drives\"), NSRect(x: 16, y: dr.minY + 14, width: dr.width - 32, height: 20), size: 16, weight: .semibold)"
+  ]
+ },
+ "Drives to monitor": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:606  gap(), head(L(\"Drives to monitor\")),"
+  ]
+ },
+ "Edit": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:269  let edit = NSMenu(title: L(\"Edit\"))",
+   "Sources/ResourceMonitor/WelcomeWindow.swift:163  ((\"Finder   \" + [L(\"File\"), L(\"Edit\"), L(\"View\")].joined(separator: \"   \")) as NSString)"
+  ]
+ },
+ "End task": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:481  case .endTask: return L(\"End task\")"
+  ]
+ },
+ "End these {0} tasks?": {
+  "one": "End these {0} tasks?",
+  "plural": true,
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:646  ? (n == 1 ? L(\"End this task?\") : LN(\"End these {0} tasks?\", \"End these {0} tasks?\", n))"
+  ]
+ },
+ "End this task?": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:646  ? (n == 1 ? L(\"End this task?\") : LN(\"End these {0} tasks?\", \"End these {0} tasks?\", n))"
+  ]
+ },
+ "Every app by memory, biggest first": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:170  case .memory: heading.stringValue = L(\"Every app by memory, biggest first\")"
+  ]
+ },
+ "Every process by CPU, busiest first": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:171  case .cpu: heading.stringValue = L(\"Every process by CPU, busiest first\")"
+  ]
+ },
+ "Every process. 100% is the whole Mac, all cores together.": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:421  ? L(\"Every process. 100% is the whole Mac, all cores together.\")"
+  ]
+ },
+ "Everything else": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:122  static let restName = N_(\"Everything else\")"
+  ]
+ },
+ "Exit": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:1080  m.addItem(themed(L(\"Exit\"), \"power\") { NSApp.terminate(nil) })"
+  ]
+ },
+ "Feature request": {
+  "where": [
+   "Sources/MonitorCore/Feedback.swift:38  case .feature: return L(\"Feature request\")"
+  ]
+ },
+ "File": {
+  "where": [
+   "Sources/ResourceMonitor/WelcomeWindow.swift:163  ((\"Finder   \" + [L(\"File\"), L(\"Edit\"), L(\"View\")].joined(separator: \"   \")) as NSString)"
+  ]
+ },
+ "Files in this folder": {
+  "where": [
+   "Sources/MonitorCore/DiskUsage.swift:76  public static let looseFilesName = L(\"Files in this folder\")"
+  ]
+ },
+ "Floating sidebar": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:516  (.sidebar, L(\"Floating sidebar\"), L(\"A panel along the left or right edge. It floats over windows; macOS can't reserve the space.\")),",
+   "Sources/ResourceMonitor/MainWindow.swift:567  head(L(\"Floating sidebar\")),",
+   "Sources/ResourceMonitor/WelcomeWindow.swift:20  Choice(mode: .sidebar, title: L(\"Floating sidebar\"), line: L(\"A panel along a screen edge\"),"
+  ]
+ },
+ "Folder": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:96  column(folders, \"name\", L(\"Folder\"), 300, flexible: true)",
+   "Sources/MonitorCore/AlertText.swift:62  case \"Folder\": return L(\"Folder\")",
+   "Sources/MonitorCore/Episode.swift:98  for f in folders { rows.append(Detail(N_(\"Folder\"), f)) }"
+  ]
+ },
+ "Folders by size": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:107  folders.setAccessibilityLabel(L(\"Folders by size\"))"
+  ]
+ },
+ "Free RAM": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:139  (L(\"Free RAM\"), Format.bytes(s.memFree),",
+   "Sources/MonitorCore/AlertText.swift:55  case \"Free RAM\": return L(\"Free RAM\")",
+   "Sources/MonitorCore/Alerts.swift:83  details: [Detail(N_(\"Free RAM\"), Format.bytes(s.memFree)), Detail(N_(\"In use\"), Format.bytes(s.memUsed))]))"
+  ]
+ },
+ "Free RAM fell": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:493  case .memorySpike: short = before(\" by \").map { $0 == \"Free RAM fell\" ? L(\"Free RAM fell\") : $0 }"
+  ]
+ },
+ "Free RAM fell by {0} in 1 minute": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:19  public static let memSpikeTitle = N_(\"Free RAM fell by {0} in 1 minute\")"
+  ]
+ },
+ "Free RAM now": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:59  case \"Free RAM now\": return L(\"Free RAM now\")",
+   "Sources/MonitorCore/Alerts.swift:104  details: [Detail(N_(\"Free RAM now\"), Format.bytes(s.memFree))]))"
+  ]
+ },
+ "Free space grew by {0}": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:397  return (UsageChart.change(first - last, L(\"Free space shrank by {0}\"), L(\"Free space grew by {0}\"),"
+  ]
+ },
+ "Free space hardly changed": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:398  L(\"Free space hardly changed\")),"
+  ]
+ },
+ "Free space shrank by {0}": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:397  return (UsageChart.change(first - last, L(\"Free space shrank by {0}\"), L(\"Free space grew by {0}\"),"
+  ]
+ },
+ "From how much each app wrote during this time. Naming the exact app needs Endpoint Security permission": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:32  public static let howWeKnow = N_(\"From how much each app wrote during this time. Naming the exact app needs Endpoint Security permission\")"
+  ]
+ },
+ "Full Disk Access is on, so new alerts can name the folder. Naming the exact app that wrote the files needs Apple's Endpoint Security permission, which the app doesn't have yet, so it names the app that most likely did it. The Disks screen shows the biggest folders now.": {
+  "where": [
+   "Sources/MonitorCore/Suggestions.swift:54  return Suggestion(text: L(\"Full Disk Access is on, so new alerts can name the folder. Naming the exact app that wrote the files needs Apple's Endpoint Security "
+  ]
+ },
+ "GB within": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:600  number(\"spikeGB\", 0.5...100, step: 0.5) { s, v in s.spikeGB = v }, NSTextField(labelWithString: L(\"GB within\")),"
+  ]
+ },
+ "GPU": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:692  return [ReadoutLine(text: L(\"GPU\"), right: Format.percent(g), level: 0, kind: .label)]",
+   "Sources/ResourceMonitor/MainWindow.swift:50  case .gpu: return L(\"GPU\")",
+   "Sources/ResourceMonitor/MainWindow.swift:526  (.gpu, L(\"GPU\")), (.temp, L(\"Temperature\"))]",
+   "Sources/ResourceMonitor/MetricsView.swift:147  cards.append((L(\"GPU\"), s.gpuPercent.map(Format.percent) ?? \"-\", L(\"Graphics processor busy\"), data.hist.compactMap(\\.gpu), 100, Mock.gpu, .gpu))"
+  ]
+ },
+ "GPU use": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:123  graph(NSRect(x: 0, y: 136, width: w, height: Swift.max(h - 136, 140)), L(\"GPU use\"), data.hist.compactMap(\\.gpu), max: 100, Mock.gpu)"
+  ]
+ },
+ "GPU {0}": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:664  return [ReadoutLine(text: L(\"GPU {0}\", Format.percent(g)), level: 0)]"
+  ]
+ },
+ "General": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:582  head(L(\"General\")),"
+  ]
+ },
+ "General comment": {
+  "where": [
+   "Sources/MonitorCore/Feedback.swift:40  case .general: return L(\"General comment\")"
+  ]
+ },
+ "Get beta versions": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:653  check(\"beta\", L(\"Get beta versions\")) { s, on in s.beta = on },"
+  ]
+ },
+ "Get help": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:637  head(L(\"Get help\")),"
+  ]
+ },
+ "Glad to hear it. What do you like, or what would make it better?": {
+  "where": [
+   "Sources/ResourceMonitor/FeedbackWindow.swift:87  sub.stringValue = liked ? L(\"Glad to hear it. What do you like, or what would make it better?\")"
+  ]
+ },
+ "Graphics processor busy": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:147  cards.append((L(\"GPU\"), s.gpuPercent.map(Format.percent) ?? \"-\", L(\"Graphics processor busy\"), data.hist.compactMap(\\.gpu), 100, Mock.gpu, .gpu))"
+  ]
+ },
+ "Grew most": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:69  case \"Grew most\": return L(\"Grew most\")",
+   "Sources/MonitorCore/Usage.swift:388  return Detail(N_(\"Grew most\"), \"\\(name(top.app)), +\\(Format.bytes(UInt64(top.amount)))\")"
+  ]
+ },
+ "Happy": {
+  "where": [
+   "Sources/ResourceMonitor/MacStyle.swift:306  img.accessibilityDescription = happy ? L(\"Happy\") : L(\"Angry\")",
+   "Sources/ResourceMonitor/MainWindow.swift:630  let b = button(liked ? L(\"Happy\") : L(\"Angry\")) { [weak self] in self?.rated(liked) }"
+  ]
+ },
+ "Help and support": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:1075  m.addItem(themed(unread > 0 ? L(\"Help and support ({0})\", unread) : L(\"Help and support\"), \"lifepreserver\") { [weak self] in",
+   "Sources/ResourceMonitor/MainWindow.swift:55  case .help: return L(\"Help and support\")"
+  ]
+ },
+ "Help and support ({0})": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:1075  m.addItem(themed(unread > 0 ? L(\"Help and support ({0})\", unread) : L(\"Help and support\"), \"lifepreserver\") { [weak self] in"
+  ]
+ },
+ "Highest use": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:421  case .cpu: return L(\"Highest use\")"
+  ]
+ },
+ "How do you want to see your numbers?": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:512  var modeViews: [NSView] = [head(L(\"How do you want to see your numbers?\"))]",
+   "Sources/ResourceMonitor/WelcomeWindow.swift:60  let head = NSTextField(wrappingLabelWithString: L(\"How do you want to see your numbers?\"))"
+  ]
+ },
+ "How is Mecres Resource Monitor working for you?": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:643  gap(), head(L(\"How is Mecres Resource Monitor working for you?\")),"
+  ]
+ },
+ "How we know": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:66  case \"How we know\": return L(\"How we know\")",
+   "Sources/MonitorCore/Episode.swift:148  out.append(Detail(N_(\"How we know\"), AlertText.howWeKnow))"
+  ]
+ },
+ "Ideas, bugs, anything you'd change.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:642  note(L(\"Ideas, bugs, anything you'd change.\"))]),"
+  ]
+ },
+ "Ideas, bugs, anything you'd change. We read every message.": {
+  "where": [
+   "Sources/ResourceMonitor/FeedbackWindow.swift:111  sub.stringValue = L(\"Ideas, bugs, anything you'd change. We read every message.\")"
+  ]
+ },
+ "If it can't be sent right away, it is kept on this Mac until it is, for at most 7 days.": {
+  "where": [
+   "Sources/MonitorCore/Outbox.swift:109  public static let privacy = L(\"If it can't be sent right away, it is kept on this Mac until it is, for at most 7 days.\")"
+  ]
+ },
+ "If it can't be sent right away, it is kept on this Mac, for at most 30 days.": {
+  "where": [
+   "Sources/MonitorCore/Outbox.swift:110  public static let supportPrivacy = L(\"If it can't be sent right away, it is kept on this Mac, for at most 30 days.\")"
+  ]
+ },
+ "In use": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:56  case \"In use\": return L(\"In use\")",
+   "Sources/MonitorCore/Alerts.swift:83  details: [Detail(N_(\"Free RAM\"), Format.bytes(s.memFree)), Detail(N_(\"In use\"), Format.bytes(s.memUsed))]))"
+  ]
+ },
+ "Install updates automatically": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:652  check(\"autoUpdate\", L(\"Install updates automatically\")) { s, on in s.autoUpdate = on },"
+  ]
+ },
+ "Kill process": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:482  case .kill: return L(\"Kill process\")"
+  ]
+ },
+ "Kill process tree": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:483  case .killTree: return L(\"Kill process tree\")"
+  ]
+ },
+ "Kill these {0} processes?": {
+  "one": "Kill these {0} processes?",
+  "plural": true,
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:647  : (n == 1 ? L(\"Kill this process?\") : LN(\"Kill these {0} processes?\", \"Kill these {0} processes?\", n))"
+  ]
+ },
+ "Kill this process?": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:647  : (n == 1 ? L(\"Kill this process?\") : LN(\"Kill these {0} processes?\", \"Kill these {0} processes?\", n))"
+  ]
+ },
+ "Language: {0}": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:584  note(L(\"Language: {0}\", L10n.shared.language.native)),"
+  ]
+ },
+ "Last alert, {0}": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:223  text(L(\"Last alert, {0}\", when), NSRect(x: ar.minX + 16, y: ay + 4, width: ar.width - 32, height: 16), size: 13, color: Mock.muted)"
+  ]
+ },
+ "Last hour": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:47  case .hour: return L(\"Last hour\")"
+  ]
+ },
+ "Likely because {0} needed more memory.": {
+  "where": [
+   "Sources/MonitorCore/Episode.swift:156  if let by = swapBy { return L(\"Likely because {0} needed more memory.\", by.name) }"
+  ]
+ },
+ "Likely written by": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:64  case \"Likely written by\": return L(\"Likely written by\")",
+   "Sources/MonitorCore/Episode.swift:146  out.append(Detail(N_(\"Likely written by\"), L10n.fill(AlertText.wrote, [who, Format.bytes(w.written)])))"
+  ]
+ },
+ "Likely {0}.": {
+  "where": [
+   "Sources/MonitorCore/Spike.swift:68  return likely.map { L(\"Likely {0}.\", $0.name) }"
+  ]
+ },
+ "Likely {0}: its memory use grew by {1}": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:25  public static let likelyMemory = N_(\"Likely {0}: its memory use grew by {1}\")"
+  ]
+ },
+ "Loading...": {
+  "where": [
+   "Sources/ResourceMonitor/TicketsWindow.swift:179  setStatus(L(\"Loading...\"), color: .secondaryLabelColor)"
+  ]
+ },
+ "Mac needs admin rights to end this process.": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:611  case 1: return L(\"Mac needs admin rights to end this process.\")"
+  ]
+ },
+ "Mac operating system": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:120  public static let systemName = L(\"Mac operating system\")"
+  ]
+ },
+ "Main display": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:571  NSTextField(labelWithString: LC(\"monitor\\u{4}Display\")), popup(\"monitor\", [L(\"Main display\")]) { s, i in s.sidebarMonitor = i }]),",
+   "Sources/ResourceMonitor/MainWindow.swift:774  p.addItems(withTitles: (0..<n).map { $0 == 0 ? L(\"Main display\") : L(\"Display {0}\", $0 + 1) })"
+  ]
+ },
+ "Measuring...": {
+  "where": [
+   "Sources/ResourceMonitor/HoverCard.swift:129  empty: cpu == nil ? L(\"Measuring...\") : L(\"Nothing busy\")))",
+   "Sources/ResourceMonitor/HoverCard.swift:150  empty: by.isEmpty ? L(\"Measuring...\") : L(\"Nothing transferring\")))"
+  ]
+ },
+ "Measuring... CPU use needs two readings.": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:417  note.stringValue = L(\"Measuring... CPU use needs two readings.\")"
+  ]
+ },
+ "Mecres Support": {
+  "where": [
+   "Sources/MonitorCore/Support.swift:67  public static let sender = L(\"Mecres Support\")"
+  ]
+ },
+ "Mecres icon": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:709  (.iconOnly, L(\"Mecres icon\"))]"
+  ]
+ },
+ "Memory": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:676  return [ReadoutLine(text: L(\"Memory\"), right: Format.percent(s.memPercent), level: level(s.memPercent, cfg.memLimit, color), kind: .label),",
+   "Sources/ResourceMonitor/MainWindow.swift:48  case .memory: return L(\"Memory\")",
+   "Sources/ResourceMonitor/MainWindow.swift:525  let metricsList: [(Metric, String)] = [(.cpu, L(\"CPU\")), (.ram, L(\"Memory\")), (.net, L(\"Network\")), (.disk, L(\"Disk\")),",
+   "Sources/ResourceMonitor/MainWindow.swift:708  static let trayChoices: [(TrayShows, String)] = [(.cpu, L(\"CPU\")), (.ram, L(\"Memory\")), (.net, L(\"Network\")), (.temp, L(\"Temperature\")),"
+  ]
+ },
+ "Memory above": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:596  row([check(\"mem\", L(\"Memory above\")) { s, on in s.memAlert = on }, number(\"memLimit\", 10...99) { s, v in s.memLimit = Int(v) }, NSTextField(labelWithString: \"%\""
+  ]
+ },
+ "Memory over your {0}% limit": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:496  short = L(\"Memory over your {0}% limit\", p[1])"
+  ]
+ },
+ "Memory spike (free RAM falls 3 GB in a minute)": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:602  check(\"memSpike\", L(\"Memory spike (free RAM falls 3 GB in a minute)\")) { s, on in s.memSpike = on },"
+  ]
+ },
+ "Memory use fell by {0}": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:401  return (UsageChart.change(last - first, L(\"Memory use grew by {0}\"), L(\"Memory use fell by {0}\"),"
+  ]
+ },
+ "Memory use grew by {0}": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:401  return (UsageChart.change(last - first, L(\"Memory use grew by {0}\"), L(\"Memory use fell by {0}\"),"
+  ]
+ },
+ "Memory use hardly changed": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:402  L(\"Memory use hardly changed\")),"
+  ]
+ },
+ "Memory use is {0}, over your {1}% limit": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:16  public static let memoryTitle = N_(\"Memory use is {0}, over your {1}% limit\")"
+  ]
+ },
+ "Memory {0}": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:198  over.append((L(\"Memory {0}\", Format.percent(s.memPercent)), L(\"Over your {0}% limit\", data.memLimit)))"
+  ]
+ },
+ "Memory, CPU and drives are fine.": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:219  if over.isEmpty { box(Mock.okBG, Mock.disk, L(\"All within your limits\"), L(\"Memory, CPU and drives are fine.\")) }"
+  ]
+ },
+ "Menu bar icon shows": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:589  row([NSTextField(labelWithString: L(\"Menu bar icon shows\")),"
+  ]
+ },
+ "Menu bar readout": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:515  (.taskbar, L(\"Menu bar readout\"), L(\"One or two numbers in the menu bar.\")),",
+   "Sources/ResourceMonitor/WelcomeWindow.swift:18  Choice(mode: .taskbar, title: L(\"Menu bar readout\"), line: L(\"One or two numbers in the menu bar\"),"
+  ]
+ },
+ "Menu bar readout shows (pick up to two)": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:562  head(L(\"Menu bar readout shows (pick up to two)\")),"
+  ]
+ },
+ "Monitor {0}": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:405  b.setAccessibilityLabel(L(\"Monitor {0}\", v.label))"
+  ]
+ },
+ "More to show": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:609  gap(), head(L(\"More to show\")),"
+  ]
+ },
+ "Mostly {0}, at {1}": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:413  return (L(\"CPU peaked at {0}\", Format.percent(peak)), most.map { L(\"Mostly {0}, at {1}\", $0.name, when) } ?? L(\"At {0}\", when))"
+  ]
+ },
+ "My tickets": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:635  ticketsButton = button(L(\"My tickets\"), symbol: \"tray\") { [weak self] in self?.host?.showTickets() }",
+   "Sources/ResourceMonitor/MainWindow.swift:698  unread > 0 ? L(\"My tickets ({0})\", unread) : L(\"My tickets\")",
+   "Sources/ResourceMonitor/TicketsWindow.swift:13  private let head = NSTextField(labelWithString: L(\"My tickets\"))",
+   "Sources/ResourceMonitor/TicketsWindow.swift:50  window.title = L(\"My tickets\")"
+  ]
+ },
+ "My tickets ({0})": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:698  unread > 0 ? L(\"My tickets ({0})\", unread) : L(\"My tickets\")"
+  ]
+ },
+ "Name": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:135  t.addTableColumn(column(\"name\", L(\"Name\"), width: 180, flexible: true))",
+   "Sources/ResourceMonitor/ProcessPane.swift:141  t.addTableColumn(column(\"name\", L(\"Name\"), width: 260, flexible: true))"
+  ]
+ },
+ "Network": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:679  return [ReadoutLine(text: L(\"Network\"), level: 0, kind: .label),",
+   "Sources/ResourceMonitor/MainWindow.swift:51  case .network: return L(\"Network\")",
+   "Sources/ResourceMonitor/MainWindow.swift:525  let metricsList: [(Metric, String)] = [(.cpu, L(\"CPU\")), (.ram, L(\"Memory\")), (.net, L(\"Network\")), (.disk, L(\"Disk\")),",
+   "Sources/ResourceMonitor/MainWindow.swift:708  static let trayChoices: [(TrayShows, String)] = [(.cpu, L(\"CPU\")), (.ram, L(\"Memory\")), (.net, L(\"Network\")), (.temp, L(\"Temperature\")),"
+  ]
+ },
+ "Network is off by default.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:553  note(L(\"Network is off by default.\")),"
+  ]
+ },
+ "Never sent: file, folder or app names, anything you type, or any personal or financial information.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:623  note(L(\"Never sent: file, folder or app names, anything you type, or any personal or financial information.\")),"
+  ]
+ },
+ "New versions come from GitHub Releases. Each one is checked against Mecres's signature before it's installed.": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:959  return L(\"New versions come from GitHub Releases. Each one is checked against Mecres's signature before it's installed.\")"
+  ]
+ },
+ "Next": {
+  "where": [
+   "Sources/ResourceMonitor/WelcomeWindow.swift:91  let next = NSButton(title: L(\"Next\"), target: self, action: #selector(nextPressed))"
+  ]
+ },
+ "No CPU alerts yet. Alerts you get show up here.": {
+  "where": [
+   "Sources/ResourceMonitor/ActivityPane.swift:409  case .cpu: return L(\"No CPU alerts yet. Alerts you get show up here.\")"
+  ]
+ },
+ "No Disk alerts yet. Alerts you get show up here.": {
+  "where": [
+   "Sources/ResourceMonitor/ActivityPane.swift:407  case .disk: return L(\"No Disk alerts yet. Alerts you get show up here.\")"
+  ]
+ },
+ "No Memory alerts yet. Alerts you get show up here.": {
+  "where": [
+   "Sources/ResourceMonitor/ActivityPane.swift:408  case .memory: return L(\"No Memory alerts yet. Alerts you get show up here.\")"
+  ]
+ },
+ "No Network alerts yet. Alerts you get show up here.": {
+  "where": [
+   "Sources/ResourceMonitor/ActivityPane.swift:410  case .network: return L(\"No Network alerts yet. Alerts you get show up here.\")"
+  ]
+ },
+ "No app stood out.": {
+  "where": [
+   "Sources/ResourceMonitor/GraphView.swift:150  LineText.draw(L(\"No app stood out.\"), GraphView.body, Mock.muted, in: NSRect(x: r.minX, y: y0, width: r.width, height: 26),"
+  ]
+ },
+ "No drives monitored": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:142  (main?.label ?? L(\"Disk\"), main.map { Format.bytes($0.free) } ?? \"-\", main.map { L(\"free of {0}\", Format.bytes($0.total)) } ?? L(\"No drives monitored\"),"
+  ]
+ },
+ "No drives monitored. Turn them on on the Disks screen.": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:190  if s.volumes.isEmpty { text(L(\"No drives monitored. Turn them on on the Disks screen.\"), NSRect(x: 16, y: y, width: dr.width - 32, height: 18), color: Mock.mute"
+  ]
+ },
+ "No network use": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:405  return (first + last < 1 ? L(\"No network use\") : L(\"{0} moved over the network\", UsageChart.size(first + last)),"
+  ]
+ },
+ "No number": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:496  let text = g.mem > 0 ? Format.bytes(g.mem) : L(\"No number\")",
+   "Sources/ResourceMonitor/ProcessPane.swift:505  default: return cell(outlineView, col, p.mem.map(Format.bytes) ?? L(\"No number\"), right: true, muted: p.mem == nil)"
+  ]
+ },
+ "No program is using the network right now.": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:407  ? L(\"No program is using the network right now.\")"
+  ]
+ },
+ "None found": {
+  "where": [
+   "Sources/ResourceMonitor/HoverCard.swift:155  empty: sizes == nil ? L(\"Adding up...\") : L(\"None found\")))"
+  ]
+ },
+ "None monitored": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:684  if s.volumes.isEmpty { out.append(ReadoutLine(text: L(\"None monitored\"), level: 0, kind: .sub)) }"
+  ]
+ },
+ "Not available": {
+  "where": [
+   "Sources/ResourceMonitor/HoverCard.swift:132  empty: L(\"Not available\")))",
+   "Sources/ResourceMonitor/HoverCard.swift:143  empty: L(\"Not available\")))"
+  ]
+ },
+ "Not found yet": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:28  public static let notFoundYet = N_(\"Not found yet\")"
+  ]
+ },
+ "Nothing busy": {
+  "where": [
+   "Sources/ResourceMonitor/HoverCard.swift:129  empty: cpu == nil ? L(\"Measuring...\") : L(\"Nothing busy\")))"
+  ]
+ },
+ "Nothing picked. Pick under Display.": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:640  if metrics.isEmpty { out.append(ReadoutLine(text: L(\"Nothing picked. Pick under Display.\"), level: 0)) }"
+  ]
+ },
+ "Nothing transferring": {
+  "where": [
+   "Sources/ResourceMonitor/HoverCard.swift:150  empty: by.isEmpty ? L(\"Measuring...\") : L(\"Nothing transferring\")))"
+  ]
+ },
+ "Notifications are off in System Settings...": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:577  blockedButton = button(L(\"Notifications are off in System Settings...\")) { [weak self] in"
+  ]
+ },
+ "OK": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessKiller.swift:76  a.addButton(withTitle: L(\"OK\"))"
+  ]
+ },
+ "Off.": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:837  : L(\"Off.\")"
+  ]
+ },
+ "On: alert when a folder grows by {0} GB within {1}.": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:836  ? L(\"On: alert when a folder grows by {0} GB within {1}.\", LNumG(c.spikeGB), Format.window(c.spikeWindowSecs))"
+  ]
+ },
+ "One or two numbers in the menu bar": {
+  "where": [
+   "Sources/ResourceMonitor/WelcomeWindow.swift:18  Choice(mode: .taskbar, title: L(\"Menu bar readout\"), line: L(\"One or two numbers in the menu bar\"),"
+  ]
+ },
+ "One or two numbers in the menu bar, next to the clock, such as CPU and memory. It takes no room on your desktop. Click it for the menu and the main window.": {
+  "where": [
+   "Sources/ResourceMonitor/WelcomeWindow.swift:19  explain: L(\"One or two numbers in the menu bar, next to the clock, such as CPU and memory. It takes no room on your desktop. Click it for the menu and the main "
+  ]
+ },
+ "One or two numbers in the menu bar.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:515  (.taskbar, L(\"Menu bar readout\"), L(\"One or two numbers in the menu bar.\")),"
+  ]
+ },
+ "Opacity": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:559  row([NSTextField(labelWithString: L(\"Opacity\")), popup(\"opacity\", [\"100%\", \"85%\", \"70%\", \"50%\"]) { s, i in s.widgetOpacity = [100, 85, 70, 50][i] }]),"
+  ]
+ },
+ "Open CPU": {
+  "where": [
+   "Sources/MonitorCore/Suggestions.swift:67  button: L(\"Open CPU\"), action: .openCPU)"
+  ]
+ },
+ "Open Disks": {
+  "where": [
+   "Sources/MonitorCore/Suggestions.swift:51  button: L(\"Open Disks\"), action: .openDisks)",
+   "Sources/MonitorCore/Suggestions.swift:55  button: L(\"Open Disks\"), action: .openDisks)",
+   "Sources/MonitorCore/Suggestions.swift:61  button: L(\"Open Disks\"), action: .openDisks)"
+  ]
+ },
+ "Open Full Disk Access settings": {
+  "where": [
+   "Sources/MonitorCore/Suggestions.swift:58  button: L(\"Open Full Disk Access settings\"), action: .openFullDiskAccess)"
+  ]
+ },
+ "Open Mecres Resource Monitor": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:1074  m.addItem(themed(L(\"Open Mecres Resource Monitor\"), \"gauge\") { [weak self] in self?.openMain(.overview) })"
+  ]
+ },
+ "Open Memory": {
+  "where": [
+   "Sources/MonitorCore/Suggestions.swift:64  button: L(\"Open Memory\"), action: .openMemory)"
+  ]
+ },
+ "Open Network": {
+  "where": [
+   "Sources/MonitorCore/Suggestions.swift:44  button: L(\"Open Network\"), action: .openNetwork)",
+   "Sources/MonitorCore/Suggestions.swift:70  button: L(\"Open Network\"), action: .openNetwork)"
+  ]
+ },
+ "Open at login": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:588  check(\"login\", L(\"Open at login\")) { s, on in s.startWithOS = on },"
+  ]
+ },
+ "Open source": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:658  gap(), head(L(\"Open source\")),"
+  ]
+ },
+ "Other apps freed": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:450  out.append(LegendRow(color: nil, name: metric == .disk ? L(\"Space freed\") : L(\"Other apps freed\"),"
+  ]
+ },
+ "Over your {0}% limit": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:198  over.append((L(\"Memory {0}\", Format.percent(s.memPercent)), L(\"Over your {0}% limit\", data.memLimit)))",
+   "Sources/ResourceMonitor/MetricsView.swift:201  over.append((L(\"CPU {0}\", Format.percent(s.cpuPercent)), L(\"Over your {0}% limit\", data.cpuLimit)))",
+   "Sources/ResourceMonitor/MetricsView.swift:205  over.append((L(\"{0} {1} full\", v.label, Format.percent(v.usedPercent)), L(\"Over your {0}% limit\", data.diskLimit)))"
+  ]
+ },
+ "Overview": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:46  case .overview: return L(\"Overview\")"
+  ]
+ },
+ "PID": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:142  t.addTableColumn(column(\"pid\", L(\"PID\"), width: 64, right: true))"
+  ]
+ },
+ "Part of macOS": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:461  by = L(\"Part of macOS\")"
+  ]
+ },
+ "Paste": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:275  edit.addItem(withTitle: L(\"Paste\"), action: #selector(NSText.paste(_:)), keyEquivalent: \"v\")"
+  ]
+ },
+ "Pause alerts for 1 hour": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:374  case .settings: pauseButton.title = host?.alertsPaused == true ? L(\"Resume alerts\") : L(\"Pause alerts for 1 hour\")",
+   "Sources/ResourceMonitor/MainWindow.swift:576  pauseButton = button(L(\"Pause alerts for 1 hour\")) { [weak self] in self?.host?.toggleAlertPause() }",
+   "Sources/ResourceMonitor/MainWindow.swift:728  pauseButton.title = host?.alertsPaused == true ? L(\"Resume alerts\") : L(\"Pause alerts for 1 hour\")"
+  ]
+ },
+ "Pick a ticket to read it.": {
+  "where": [
+   "Sources/ResourceMonitor/TicketsWindow.swift:148  sub.stringValue = (tickets.isEmpty ? Support.ticketsEmpty : L(\"Pick a ticket to read it.\")) + (waiting.isEmpty ? \"\" : \" \\(waiting)\")"
+  ]
+ },
+ "Pick an alert to see its details.": {
+  "where": [
+   "Sources/ResourceMonitor/ActivityPane.swift:380  string: shown.isEmpty ? ActivityPane.noAlerts(tab) : L(\"Pick an alert to see its details.\"),"
+  ]
+ },
+ "Pick one to see what it looks like. You can change it any time on the Display screen.": {
+  "where": [
+   "Sources/ResourceMonitor/WelcomeWindow.swift:63  let sub = NSTextField(wrappingLabelWithString: L(\"Pick one to see what it looks like. You can change it any time on the Display screen.\"))"
+  ]
+ },
+ "Please add your email so we can reply.": {
+  "where": [
+   "Sources/MonitorCore/Support.swift:17  case .needEmail: return L(\"Please add your email so we can reply.\")"
+  ]
+ },
+ "Please write a few words first.": {
+  "where": [
+   "Sources/MonitorCore/Feedback.swift:18  case .empty: return L(\"Please write a few words first.\")"
+  ]
+ },
+ "Please write your message first.": {
+  "where": [
+   "Sources/MonitorCore/Support.swift:15  case .empty: return L(\"Please write your message first.\")"
+  ]
+ },
+ "Pressing Send sends this text, the category, the email, your rating if you gave one, the app version and your macOS version, over HTTPS to Mecres. Nothing else about you or your Mac is sent. {0}": {
+  "where": [
+   "Sources/ResourceMonitor/FeedbackWindow.swift:159  L(\"Pressing Send sends this text, the category, the email, your rating if you gave one, the app version and your macOS version, over HTTPS to Mecres. Nothing el"
+  ]
+ },
+ "Pressing Send sends your message, email, app version and macOS version to Mecres.": {
+  "where": [
+   "Sources/MonitorCore/Support.swift:61  public static let privacyLine = L(\"Pressing Send sends your message, email, app version and macOS version to Mecres.\")"
+  ]
+ },
+ "Privacy": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:617  gap(), head(L(\"Privacy\")),"
+  ]
+ },
+ "Privacy policy": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:661  button(L(\"Privacy policy\")) { [weak self] in self?.host?.openLink(\"https://mecres.com/privacy-resource-monitor\") },"
+  ]
+ },
+ "Process {0}": {
+  "where": [
+   "Sources/ResourceMonitor/ProcReader.swift:219  let owner = w[kCGWindowOwnerName as String] as? String ?? name(pid) ?? L(\"Process {0}\", pid)"
+  ]
+ },
+ "Processes": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:614  gap(), head(L(\"Processes\")),"
+  ]
+ },
+ "Processes by CPU": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:154  t.setAccessibilityLabel(mode == .memory ? L(\"Processes by memory\") : (mode == .cpu ? L(\"Processes by CPU\") : L(\"Programs using the network\")))"
+  ]
+ },
+ "Processes by memory": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:154  t.setAccessibilityLabel(mode == .memory ? L(\"Processes by memory\") : (mode == .cpu ? L(\"Processes by CPU\") : L(\"Programs using the network\")))"
+  ]
+ },
+ "Processes using more than 1% of the CPU. Tick Show all processes to see every one. 100% is the whole Mac, all cores together.": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:422  : L(\"Processes using more than 1% of the CPU. Tick Show all processes to see every one. 100% is the whole Mac, all cores together.\")"
+  ]
+ },
+ "Programs using the network": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:154  t.setAccessibilityLabel(mode == .memory ? L(\"Processes by memory\") : (mode == .cpu ? L(\"Processes by CPU\") : L(\"Programs using the network\")))"
+  ]
+ },
+ "Programs with open connections, their speed and who they talk to": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:172  case .network: heading.stringValue = L(\"Programs with open connections, their speed and who they talk to\")"
+  ]
+ },
+ "RAM {0}": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:657  case .ram: return [ReadoutLine(text: L(\"RAM {0}\", Format.percent(s.memPercent)), level: level(s.memPercent, cfg.memLimit, color))]",
+   "Sources/ResourceMonitor/WelcomeWindow.swift:184  ((L(\"CPU {0}\", \"23%\") + \"  \" + L(\"RAM {0}\", \"61%\")) as NSString).draw(at: NSPoint(x: r.minX + 6, y: r.minY + 2), withAttributes: strong)"
+  ]
+ },
+ "Read at {0}.": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:338  if fromPreload { parts.append(L(\"Read at {0}.\", scannedAt.formatted(date: .omitted, time: .shortened))) }"
+  ]
+ },
+ "Reading the GPU...": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:121  number(w, big: g.map(Format.percent) ?? \"-\", sub: g == nil ? L(\"Reading the GPU...\") : L(\"graphics processor busy\"),"
+  ]
+ },
+ "Reading your Mac...": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:102  text(L(\"Reading your Mac...\"), NSRect(x: 0, y: 0, width: w, height: 20), color: Mock.muted)"
+  ]
+ },
+ "Reading your drives...": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:317  folderHead.stringValue = vols.isEmpty ? L(\"Reading your drives...\") : L(\"Click a drive to see its folders by size.\")"
+  ]
+ },
+ "Reading...": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:620  guard let s = last else { return [ReadoutLine(text: L(\"Reading...\"), level: 0), ReadoutLine(text: \"\", level: 0, kind: .brand)] }"
+  ]
+ },
+ "Recording what each app uses. The graph appears here within a few minutes.": {
+  "where": [
+   "Sources/ResourceMonitor/GraphView.swift:88  private static let waiting = L(\"Recording what each app uses. The graph appears here within a few minutes.\")"
+  ]
+ },
+ "Redo": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:271  edit.addItem(withTitle: L(\"Redo\"), action: Selector((\"redo:\")), keyEquivalent: \"Z\") // Capital: with Shift."
+  ]
+ },
+ "Refresh every": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:586  row([NSTextField(labelWithString: L(\"Refresh every\")),"
+  ]
+ },
+ "Resolved": {
+  "where": [
+   "Sources/MonitorCore/SupportStore.swift:14  case .resolved: return L(\"Resolved\")"
+  ]
+ },
+ "Resume alerts": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:374  case .settings: pauseButton.title = host?.alertsPaused == true ? L(\"Resume alerts\") : L(\"Pause alerts for 1 hour\")",
+   "Sources/ResourceMonitor/MainWindow.swift:728  pauseButton.title = host?.alertsPaused == true ? L(\"Resume alerts\") : L(\"Pause alerts for 1 hour\")"
+  ]
+ },
+ "Security": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:656  gap(), head(L(\"Security\"), symbol: \"lock.shield\"),"
+  ]
+ },
+ "Security scanned with Semgrep. This version was scanned on {0} before release. No high-risk findings.": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:901  .map { L(\"Security scanned with Semgrep. This version was scanned on {0} before release. No high-risk findings.\","
+  ]
+ },
+ "See previews of each": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:518  defer { modeViews.append(button(L(\"See previews of each\")) { [weak self] in self?.host?.showWelcome() }) }"
+  ]
+ },
+ "Select All": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:276  edit.addItem(withTitle: L(\"Select All\"), action: #selector(NSText.selectAll(_:)), keyEquivalent: \"a\")"
+  ]
+ },
+ "Send": {
+  "where": [
+   "Sources/ResourceMonitor/FeedbackWindow.swift:19  private let sendButton = PrimaryButton(L(\"Send\"))",
+   "Sources/ResourceMonitor/SupportWindow.swift:19  private let sendButton = PrimaryButton(L(\"Send\"))"
+  ]
+ },
+ "Send a support request. We reply by email.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:639  note(L(\"Send a support request. We reply by email.\"))]),"
+  ]
+ },
+ "Send feedback": {
+  "where": [
+   "Sources/ResourceMonitor/FeedbackWindow.swift:65  window.title = L(\"Send feedback\")",
+   "Sources/ResourceMonitor/FeedbackWindow.swift:93  let head = NSTextField(wrappingLabelWithString: L(\"Send feedback\"))"
+  ]
+ },
+ "Sending...": {
+  "where": [
+   "Sources/ResourceMonitor/FeedbackWindow.swift:236  show(L(\"Sending...\"), ok: true)",
+   "Sources/ResourceMonitor/SupportWindow.swift:194  show(L(\"Sending...\"), color: .secondaryLabelColor)"
+  ]
+ },
+ "Sent. Thank you, it helps us a lot.": {
+  "where": [
+   "Sources/ResourceMonitor/FeedbackWindow.swift:268  show(waits ? L(\"Thank you. {0}\", OutboxText.kept) : L(\"Sent. Thank you, it helps us a lot.\"), ok: true, done: !waits)"
+  ]
+ },
+ "Sent. Your ticket number is {0}.": {
+  "where": [
+   "Sources/MonitorCore/Support.swift:71  L(\"Sent. Your ticket number is {0}.\", number)"
+  ]
+ },
+ "Settings": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:54  case .settings: return L(\"Settings\")"
+  ]
+ },
+ "Settings can't be saved": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:207  notifier.post(title: L(\"Settings can't be saved\"), body: L(\"The app's data folder can't be written. Changes last until you quit.\"), entryID: nil)",
+   "Sources/ResourceMonitor/AppDelegate.swift:583  notifier.post(title: L(\"Settings can't be saved\"), body: L(\"The app's data folder can't be written. Changes last until you quit.\"), entryID: nil)"
+  ]
+ },
+ "Several": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:493  return cell(outlineView, col, users.count > 1 ? L(\"Several\") : ProcReader.userName(users.first), muted: true)"
+  ]
+ },
+ "Share data": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:1027  a.addButton(withTitle: L(\"Share data\")) // First button: the default, picked by Return."
+  ]
+ },
+ "Share usage and diagnostic data": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:618  check(\"share\", L(\"Share usage and diagnostic data\")) { s, on in"
+  ]
+ },
+ "Share usage and diagnostic data?": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:1025  a.messageText = L(\"Share usage and diagnostic data?\")"
+  ]
+ },
+ "Show GPU": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:610  check(\"gpu\", L(\"Show GPU\")) { s, on in s.setShowGPU(on) },"
+  ]
+ },
+ "Show alert notifications": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:591  check(\"notify\", L(\"Show alert notifications\")) { s, on in s.notifications = on },"
+  ]
+ },
+ "Show all processes": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:198  showAll = NSButton(checkboxWithTitle: L(\"Show all processes\"), target: self, action: #selector(showAllChanged(_:)))"
+  ]
+ },
+ "Show in Finder": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:123  finder = NSButton(title: L(\"Show in Finder\"), target: self, action: #selector(showInFinder))"
+  ]
+ },
+ "Show temperature": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:612  check(\"temp\", L(\"Show temperature\")) { s, on in s.setShowTemp(on) },"
+  ]
+ },
+ "Showing as: desktop widget.": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:831  case .widget: mode = L(\"Showing as: desktop widget.\")"
+  ]
+ },
+ "Showing as: floating sidebar.": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:833  case .sidebar: mode = L(\"Showing as: floating sidebar.\")"
+  ]
+ },
+ "Showing as: menu bar readout.": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:832  case .taskbar: mode = L(\"Showing as: menu bar readout.\")"
+  ]
+ },
+ "Signed by Apple": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:463  if facts.apple == true { by = L(\"Signed by Apple\") } else if let team = facts.team { by = L(\"Signed by developer team {0}\", team) }"
+  ]
+ },
+ "Signed by developer team {0}": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:463  if facts.apple == true { by = L(\"Signed by Apple\") } else if let team = facts.team { by = L(\"Signed by developer team {0}\", team) }"
+  ]
+ },
+ "Since {0}. {1} downloaded, {2} uploaded": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:406  L(\"Since {0}. {1} downloaded, {2} uploaded\", since, a, b))"
+  ]
+ },
+ "Since {0}. {1} in use then, {2} of {3} now": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:403  L(\"Since {0}. {1} in use then, {2} of {3} now\", since, a, b, Format.bytes(total)))"
+  ]
+ },
+ "Size": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:97  column(folders, \"size\", L(\"Size\"), 96)"
+  ]
+ },
+ "Sizes from {0}. Checking again...": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:332  parts.append(L(\"Sizes from {0}. Checking again...\", at.formatted(date: .abbreviated, time: .shortened)))"
+  ]
+ },
+ "Some folders couldn't be read": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:423  let note = changeNote(r) ?? (r.unreadable > 0 ? L(\"Some folders couldn't be read\") : \"\")"
+  ]
+ },
+ "Some folders couldn't be read; their sizes count only what could be. Full Disk Access lets the app read them.": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:351  parts.append(L(\"Some folders couldn't be read; their sizes count only what could be. Full Disk Access lets the app read them.\"))"
+  ]
+ },
+ "Something isn't working": {
+  "where": [
+   "Sources/MonitorCore/Feedback.swift:36  case .notWorking: return L(\"Something isn't working\")"
+  ]
+ },
+ "Space freed": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:450  out.append(LegendRow(color: nil, name: metric == .disk ? L(\"Space freed\") : L(\"Other apps freed\"),"
+  ]
+ },
+ "Speed or battery": {
+  "where": [
+   "Sources/MonitorCore/Feedback.swift:37  case .speed: return L(\"Speed or battery\")"
+  ]
+ },
+ "Speeds need two readings. +2 means two more addresses.": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:408  : L(\"Speeds need two readings. +2 means two more addresses.\")"
+  ]
+ },
+ "Spikes": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:67  case \"Spikes\": return L(\"Spikes\")",
+   "Sources/MonitorCore/Episode.swift:107  if parts.count > 1 { rows.append(Detail(N_(\"Spikes\"), L10n.fill(AlertText.inARow, [parts.count]))) }"
+  ]
+ },
+ "Started by: {0}": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:466  if let s = ProcReader.starters.startedBy(ProcID(pid: pid, start: start)) { lines.append(L(\"Started by: {0}\", s)) }"
+  ]
+ },
+ "Stopped after {0} items, so the sizes are a lower bound.": {
+  "one": "Stopped after {0} items, so the sizes are a lower bound.",
+  "plural": true,
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:340  parts.append(LN(\"Stopped after {0} items, so the sizes are a lower bound.\", \"Stopped after {0} items, so the sizes are a lower bound.\","
+  ]
+ },
+ "Stopped when you left this screen.": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:327  status.stringValue = L(\"Stopped when you left this screen.\")"
+  ]
+ },
+ "Storage above": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:598  row([check(\"disk\", L(\"Storage above\")) { s, on in s.diskAlert = on }, number(\"diskLimit\", 50...99) { s, v in s.diskLimit = Int(v) }, NSTextField(labelWithString"
+  ]
+ },
+ "Storage spike: a folder grows by": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:599  row([check(\"spike\", L(\"Storage spike: a folder grows by\")) { s, on in s.storageSpike = on },"
+  ]
+ },
+ "Submit feedback": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:641  row([button(L(\"Submit feedback\"), symbol: \"bubble.left\") { [weak self] in self?.host?.showFeedback() },"
+  ]
+ },
+ "Sudden growth alerts: {0} A drive fuller than {1}% also alerts. Change these in Settings.": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:227  spikeNote.stringValue = L(\"Sudden growth alerts: {0} A drive fuller than {1}% also alerts. Change these in Settings.\", data.spikeText, data.diskLimit)"
+  ]
+ },
+ "Tell us what's wrong. We reply by email.": {
+  "where": [
+   "Sources/ResourceMonitor/SupportWindow.swift:79  let sub = NSTextField(wrappingLabelWithString: L(\"Tell us what's wrong. We reply by email.\"))"
+  ]
+ },
+ "Temperature": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:695  return [ReadoutLine(text: L(\"Temperature\"), right: Format.temp(t), level: 0, kind: .label)]",
+   "Sources/ResourceMonitor/MainWindow.swift:526  (.gpu, L(\"GPU\")), (.temp, L(\"Temperature\"))]",
+   "Sources/ResourceMonitor/MainWindow.swift:708  static let trayChoices: [(TrayShows, String)] = [(.cpu, L(\"CPU\")), (.ram, L(\"Memory\")), (.net, L(\"Network\")), (.temp, L(\"Temperature\")),",
+   "Sources/ResourceMonitor/MetricsView.swift:150  cards.append((L(\"Temperature\"), s.tempC.map(Format.temp) ?? \"-\", L(\"CPU, average of its sensors\"), data.hist.compactMap(\\.temp), 110, Mock.temp, nil))"
+  ]
+ },
+ "Thank you for the feedback, and for your continued trust and support! If you're feeling generous, a review on TrustRadius or Capterra helps other people find us.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:714  ? L(\"Thank you for the feedback, and for your continued trust and support! If you're feeling generous, a review on TrustRadius or Capterra helps other people fi"
+  ]
+ },
+ "Thank you. {0}": {
+  "where": [
+   "Sources/ResourceMonitor/FeedbackWindow.swift:268  show(waits ? L(\"Thank you. {0}\", OutboxText.kept) : L(\"Sent. Thank you, it helps us a lot.\"), ok: true, done: !waits)"
+  ]
+ },
+ "That email address doesn't look right.": {
+  "where": [
+   "Sources/MonitorCore/Support.swift:18  case .badEmail: return L(\"That email address doesn't look right.\")"
+  ]
+ },
+ "That email address doesn't look right. Fix it or leave it empty.": {
+  "where": [
+   "Sources/MonitorCore/Feedback.swift:19  case .badEmail: return L(\"That email address doesn't look right. Fix it or leave it empty.\")"
+  ]
+ },
+ "That message is too long. Please shorten it.": {
+  "where": [
+   "Sources/MonitorCore/Support.swift:16  case .tooLong: return L(\"That message is too long. Please shorten it.\")"
+  ]
+ },
+ "The CPU screen lists what is busy right now, so you can see which app is using the processor. Quitting or restarting it brings the CPU use down.": {
+  "where": [
+   "Sources/MonitorCore/Suggestions.swift:66  return Suggestion(text: L(\"The CPU screen lists what is busy right now, so you can see which app is using the processor. Quitting or restarting it brings the CP"
+  ]
+ },
+ "The Disks screen shows the biggest folders on this drive, so you can see what grew.": {
+  "where": [
+   "Sources/MonitorCore/Suggestions.swift:50  return Suggestion(text: L(\"The Disks screen shows the biggest folders on this drive, so you can see what grew.\"),"
+  ]
+ },
+ "The Memory screen lists every app by the memory it uses now, biggest first. Quitting or restarting the biggest ones frees memory.": {
+  "where": [
+   "Sources/MonitorCore/Suggestions.swift:63  return Suggestion(text: L(\"The Memory screen lists every app by the memory it uses now, biggest first. Quitting or restarting the biggest ones frees memory.\"),"
+  ]
+ },
+ "The app is asked to quit. Unsaved work may be lost in:": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:640  case .endTask: lead = L(\"The app is asked to quit. Unsaved work may be lost in:\")"
+  ]
+ },
+ "The app's data folder can't be written. Changes last until you quit.": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:207  notifier.post(title: L(\"Settings can't be saved\"), body: L(\"The app's data folder can't be written. Changes last until you quit.\"), entryID: nil)",
+   "Sources/ResourceMonitor/AppDelegate.swift:583  notifier.post(title: L(\"Settings can't be saved\"), body: L(\"The app's data folder can't be written. Changes last until you quit.\"), entryID: nil)"
+  ]
+ },
+ "The full code is public under the GNU AGPL 3.0, so anyone can check what the app does.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:659  note(L(\"The full code is public under the GNU AGPL 3.0, so anyone can check what the app does.\")),"
+  ]
+ },
+ "The last {0} readings": {
+  "one": "The last {0} readings",
+  "plural": true,
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:241  text(LN(\"The last {0} readings\", \"The last {0} readings\", values.count), NSRect(x: 20, y: g.minY + 34, width: g.width - 40, height: 16), size: 13, color: Mock.m"
+  ]
+ },
+ "The process and every process it started stop at once. All unsaved work may be lost in:": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:642  case .killTree: lead = L(\"The process and every process it started stop at once. All unsaved work may be lost in:\")"
+  ]
+ },
+ "The process had already ended or restarted, so nothing was done.": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessKiller.swift:37  messages.append(L(\"The process had already ended or restarted, so nothing was done.\"))"
+  ]
+ },
+ "The process stops at once. All unsaved work may be lost in:": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:641  case .kill: lead = L(\"The process stops at once. All unsaved work may be lost in:\")"
+  ]
+ },
+ "The warning lists the windows that may lose unsaved work. \"Don't show this again\" in it turns this off.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:616  note(L(\"The warning lists the windows that may lose unsaved work. \\\"Don't show this again\\\" in it turns this off.\")),"
+  ]
+ },
+ "There are no network alerts.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:604  note(L(\"There are no network alerts.\")),"
+  ]
+ },
+ "There are no network alerts. The Network screen shows who uses the network now. What macOS doesn't count per app, such as very short connections, is under \"Everything else\".": {
+  "where": [
+   "Sources/MonitorCore/Suggestions.swift:43  text: L(\"There are no network alerts. The Network screen shows who uses the network now. What macOS doesn't count per app, such as very short connections, is un"
+  ]
+ },
+ "These are parts of macOS. Ending them could make your Mac stop working, so the app doesn't do it.": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:602  case .system: return L(\"These are parts of macOS. Ending them could make your Mac stop working, so the app doesn't do it.\")"
+  ]
+ },
+ "These show in the menu bar while the display mode is Menu bar readout. Changes take effect at once.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:762  : L(\"These show in the menu bar while the display mode is Menu bar readout. Changes take effect at once.\")"
+  ]
+ },
+ "This Mac doesn't report GPU use the app can read.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:756  : L(\"This Mac doesn't report GPU use the app can read.\")"
+  ]
+ },
+ "This Mac doesn't report a temperature the app can read.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:759  : L(\"This Mac doesn't report a temperature the app can read.\")"
+  ]
+ },
+ "This alert is from an older version: the app no longer gives network alerts. The Network screen shows the current download and upload speed.": {
+  "where": [
+   "Sources/MonitorCore/Suggestions.swift:69  return Suggestion(text: L(\"This alert is from an older version: the app no longer gives network alerts. The Network screen shows the current download and upload"
+  ]
+ },
+ "This also ends the programs it started:": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:656  body += \"\\n\\n\" + L(\"This also ends the programs it started:\") + \"\\n\" + more.joined(separator: \"\\n\")"
+  ]
+ },
+ "This copy can't update itself (it was built without the update signing key). Check for updates opens the releases page.": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:957  return L(\"This copy can't update itself (it was built without the update signing key). Check for updates opens the releases page.\")"
+  ]
+ },
+ "This copy was built on your own Mac, so it wasn't security scanned. Release builds are.": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:903  ?? L(\"This copy was built on your own Mac, so it wasn't security scanned. Release builds are.\")"
+  ]
+ },
+ "This drive is nearly full. The Disks screen lists its folders by size, biggest first, so you can find what to clean up or move.": {
+  "where": [
+   "Sources/MonitorCore/Suggestions.swift:60  return Suggestion(text: L(\"This drive is nearly full. The Disks screen lists its folders by size, biggest first, so you can find what to clean up or move.\"),"
+  ]
+ },
+ "This folder can't be read. macOS asks for Full Disk Access to show some folders.": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:334  parts.append(L(\"This folder can't be read. macOS asks for Full Disk Access to show some folders.\"))"
+  ]
+ },
+ "This helps us fix crashes and see which features people use. It never sends file, folder or app names, anything you type, or any personal or financial information.\n\nThe app is open source, so anyone can check the code: {0}\n\nYou can change this later in the menu.": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:1026  a.informativeText = L(\"This helps us fix crashes and see which features people use. It never sends file, folder or app names, anything you type, or any personal"
+  ]
+ },
+ "This is Mecres Resource Monitor itself. To close it, choose Quit from its menu.": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:601  case .ownApp: return L(\"This is Mecres Resource Monitor itself. To close it, choose Quit from its menu.\")"
+  ]
+ },
+ "This process isn't running any more.": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:603  case .gone: return L(\"This process isn't running any more.\")"
+  ]
+ },
+ "This removes your email and ticket list from this device. Tickets already sent are not deleted.": {
+  "where": [
+   "Sources/MonitorCore/Support.swift:66  public static let clearConfirm = L(\"This removes your email and ticket list from this device. Tickets already sent are not deleted.\")"
+  ]
+ },
+ "Tick a drive to monitor it: turned-off drives leave the screens, the readouts and the alerts. New drives start on.": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:119  let drivesNote = NSTextField(wrappingLabelWithString: L(\"Tick a drive to monitor it: turned-off drives leave the screens, the readouts and the alerts. New drive"
+  ]
+ },
+ "Ticket #{0}": {
+  "where": [
+   "Sources/ResourceMonitor/TicketsWindow.swift:177  head.stringValue = L(\"Ticket #{0}\", t.number)"
+  ]
+ },
+ "Time shown": {
+  "where": [
+   "Sources/ResourceMonitor/ActivityPane.swift:164  ranges.setAccessibilityLabel(L(\"Time shown\"))"
+  ]
+ },
+ "To answer, reply to our email.": {
+  "where": [
+   "Sources/MonitorCore/Support.swift:63  public static let replyByEmail = L(\"To answer, reply to our email.\")"
+  ]
+ },
+ "To see which folder grew and which app caused it, give Mecres Resource Monitor Full Disk Access (System Settings > Privacy & Security > Full Disk Access). The app never changes any setting on your Mac. Its source code is public at {0} and is scanned with Semgrep before every release.": {
+  "where": [
+   "Sources/MonitorCore/Suggestions.swift:57  return Suggestion(text: L(\"To see which folder grew and which app caused it, give Mecres Resource Monitor Full Disk Access (System Settings > Privacy & Security"
+  ]
+ },
+ "Top CPU": {
+  "where": [
+   "Sources/ResourceMonitor/HoverCard.swift:128  parts.append(Part(title: L(\"Top CPU\"), rows: (cpu ?? []).map { (Processes.label($0), Format.percent($0.value)) },"
+  ]
+ },
+ "Top memory": {
+  "where": [
+   "Sources/ResourceMonitor/HoverCard.swift:131  parts.append(Part(title: L(\"Top memory\"), rows: Processes.topMemory(now, 5).map { (Processes.label($0), Format.bytes(UInt64($0.value))) },"
+  ]
+ },
+ "Top memory by app": {
+  "where": [
+   "Sources/ResourceMonitor/HoverCard.swift:141  parts.append(Part(title: L(\"Top memory by app\"),"
+  ]
+ },
+ "Top network": {
+  "where": [
+   "Sources/ResourceMonitor/HoverCard.swift:149  parts.append(Part(title: L(\"Top network\"), rows: top.map { ($0.key, Format.mbps($0.value)) },"
+  ]
+ },
+ "Total": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:58  case \"Total\": return L(\"Total\")",
+   "Sources/MonitorCore/Alerts.swift:95  details: [Detail(N_(\"Volume\"), v.label), Detail(\"Free\", Format.bytes(v.free)), Detail(N_(\"Total\"), Format.bytes(v.total))],"
+  ]
+ },
+ "Undo": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:270  edit.addItem(withTitle: L(\"Undo\"), action: Selector((\"undo:\")), keyEquivalent: \"z\")"
+  ]
+ },
+ "Unknown app": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:27  public static let unknownApp = N_(\"Unknown app\")"
+  ]
+ },
+ "Unread.": {
+  "where": [
+   "Sources/ResourceMonitor/TicketsWindow.swift:261  setAccessibilityLabel((unread ? L(\"Unread.\") + \" \" : \"\") + \"\\(line). \\(preview)\")"
+  ]
+ },
+ "Up {0} since {1}": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:302  return c.bytes > 0 ? L(\"Up {0} since {1}\", size, when) : L(\"Down {0} since {1}\", size, when)"
+  ]
+ },
+ "Updates": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:651  gap(), head(L(\"Updates\")),"
+  ]
+ },
+ "Updates every {0} s": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:362  refreshNote.stringValue = L(\"Updates every {0} s\", data.refreshSecs)"
+  ]
+ },
+ "Used most": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:68  case \"Used most\": return L(\"Used most\")",
+   "Sources/MonitorCore/Usage.swift:380  return Detail(N_(\"Used most\"), \"\\(name(top.app)), \\(Format.percent(top.amount))\")"
+  ]
+ },
+ "User": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:137  t.addTableColumn(column(\"user\", L(\"User\"), width: 90))",
+   "Sources/ResourceMonitor/ProcessPane.swift:143  t.addTableColumn(column(\"user\", L(\"User\"), width: 90))"
+  ]
+ },
+ "Uses most": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:70  case \"Uses most\": return L(\"Uses most\")",
+   "Sources/MonitorCore/Usage.swift:392  return Detail(N_(\"Uses most\"), \"\\(name(top.app)), \\(Format.bytes(UInt64(top.amount)))\")"
+  ]
+ },
+ "Version {0} (beta)": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:898  var versionText: String { cfg.beta ? L(\"Version {0} (beta)\", version) : L(\"Version {0} (stable)\", version) }"
+  ]
+ },
+ "Version {0} (stable)": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:898  var versionText: String { cfg.beta ? L(\"Version {0} (beta)\", version) : L(\"Version {0} (stable)\", version) }"
+  ]
+ },
+ "View": {
+  "where": [
+   "Sources/ResourceMonitor/WelcomeWindow.swift:163  ((\"Finder   \" + [L(\"File\"), L(\"Edit\"), L(\"View\")].joined(separator: \"   \")) as NSString)"
+  ]
+ },
+ "View source code": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:660  button(L(\"View source code\")) { [weak self] in if let h = self?.host { h.openLink(h.repoURL) } },"
+  ]
+ },
+ "Volume": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:57  case \"Volume\": return L(\"Volume\")",
+   "Sources/MonitorCore/Alerts.swift:95  details: [Detail(N_(\"Volume\"), v.label), Detail(\"Free\", Format.bytes(v.free)), Detail(N_(\"Total\"), Format.bytes(v.total))],",
+   "Sources/MonitorCore/Episode.swift:108  rows.append(Detail(N_(\"Volume\"), L10n.fill(AlertText.volumeFree, [last.label, Format.bytes(last.freeNow)])))"
+  ]
+ },
+ "Waiting for you": {
+  "where": [
+   "Sources/MonitorCore/SupportStore.swift:13  case .waiting: return L(\"Waiting for you\")"
+  ]
+ },
+ "Warn before ending a process": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:615  check(\"killWarn\", L(\"Warn before ending a process\")) { s, on in s.killWarning = on },"
+  ]
+ },
+ "We can't be reached right now. It's kept on this Mac and is sent by itself once the connection is back.": {
+  "where": [
+   "Sources/MonitorCore/Outbox.swift:108  public static let kept = L(\"We can't be reached right now. It's kept on this Mac and is sent by itself once the connection is back.\")"
+  ]
+ },
+ "We couldn't confirm that this request reached us. Please check it and send it again.": {
+  "where": [
+   "Sources/MonitorCore/Outbox.swift:111  public static let draft = L(\"We couldn't confirm that this request reached us. Please check it and send it again.\")"
+  ]
+ },
+ "We need your email because our replies go there. They also appear in My tickets.": {
+  "where": [
+   "Sources/MonitorCore/Support.swift:60  public static let emailReason = L(\"We need your email because our replies go there. They also appear in My tickets.\")"
+  ]
+ },
+ "We're sorry it isn't working well for you. Details in the feedback window help us fix it.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:715  : L(\"We're sorry it isn't working well for you. Details in the feedback window help us fix it.\")"
+  ]
+ },
+ "We're sorry it isn't working well. Tell us what's wrong.": {
+  "where": [
+   "Sources/ResourceMonitor/FeedbackWindow.swift:88  : L(\"We're sorry it isn't working well. Tell us what's wrong.\")"
+  ]
+ },
+ "Web pages (Safari and other apps)": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:121  public static let webName = L(\"Web pages (Safari and other apps)\")"
+  ]
+ },
+ "Welcome to Mecres Resource Monitor": {
+  "where": [
+   "Sources/ResourceMonitor/WelcomeWindow.swift:39  window.title = L(\"Welcome to Mecres Resource Monitor\")"
+  ]
+ },
+ "What added to it": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:420  case .memory: return L(\"What added to it\")"
+  ]
+ },
+ "What is your feedback about?": {
+  "where": [
+   "Sources/ResourceMonitor/FeedbackWindow.swift:137  picker.setAccessibilityLabel(L(\"What is your feedback about?\"))"
+  ]
+ },
+ "What took the space": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:419  case .disk: return L(\"What took the space\")"
+  ]
+ },
+ "What you can do": {
+  "where": [
+   "Sources/ResourceMonitor/ActivityPane.swift:397  add(\"\\n\" + L(\"What you can do\") + \"\\n\", strong, Mock.text)"
+  ]
+ },
+ "Who used it": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:422  case .network: return L(\"Who used it\")"
+  ]
+ },
+ "Widget and sidebar show": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:551  head(L(\"Widget and sidebar show\")),"
+  ]
+ },
+ "Width": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:570  NSTextField(labelWithString: L(\"Width\")), popup(\"width\", [\"180\", \"240\", \"300\", \"360\"]) { s, i in s.sidebarWidth = [180, 240, 300, 360][i] },"
+  ]
+ },
+ "Written by": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:63  case \"Written by\": return L(\"Written by\")",
+   "Sources/MonitorCore/Episode.swift:103  rows.append(Detail(N_(\"Written by\"), AlertText.unknownApp))",
+   "Sources/MonitorCore/Episode.swift:139  if !exact.isEmpty { out.append(Detail(N_(\"Written by\"), exact.joined(separator: \", \"))) }"
+  ]
+ },
+ "Written by {0}.": {
+  "where": [
+   "Sources/MonitorCore/Spike.swift:67  if let a = app { return L(\"Written by {0}.\", a) }"
+  ]
+ },
+ "You": {
+  "where": [
+   "Sources/ResourceMonitor/TicketsWindow.swift:200  let who = m.fromYou ? L(\"You\") : Support.sender"
+  ]
+ },
+ "You can drag the widget again.": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:1000  : L(\"You can drag the widget again.\"), entryID: nil)"
+  ]
+ },
+ "You can send another request in {0} min.": {
+  "where": [
+   "Sources/MonitorCore/Support.swift:76  L(\"You can send another request in {0} min.\", max((secs + 59) / 60, 1))"
+  ]
+ },
+ "You have no support tickets yet.": {
+  "where": [
+   "Sources/MonitorCore/Support.swift:64  public static let ticketsEmpty = L(\"You have no support tickets yet.\")"
+  ]
+ },
+ "Your email": {
+  "where": [
+   "Sources/ResourceMonitor/SupportWindow.swift:96  let emailLabel = NSTextField(labelWithString: L(\"Your email\"))",
+   "Sources/ResourceMonitor/SupportWindow.swift:102  email.setAccessibilityLabel(L(\"Your email\"))"
+  ]
+ },
+ "Your email (optional, only if you'd like a reply)": {
+  "where": [
+   "Sources/ResourceMonitor/FeedbackWindow.swift:151  let emailLabel = NSTextField(wrappingLabelWithString: L(\"Your email (optional, only if you'd like a reply)\"))"
+  ]
+ },
+ "Your email, optional": {
+  "where": [
+   "Sources/ResourceMonitor/FeedbackWindow.swift:156  email.setAccessibilityLabel(L(\"Your email, optional\"))"
+  ]
+ },
+ "Your feedback": {
+  "where": [
+   "Sources/ResourceMonitor/FeedbackWindow.swift:149  message.setAccessibilityLabel(L(\"Your feedback\"))"
+  ]
+ },
+ "Your folders": {
+  "where": [
+   "Sources/ResourceMonitor/HoverCard.swift:157  parts.append(Part(title: L(\"Your folders\"), rows: f.map { (HoverCard.folderName($0.0), Format.bytes($0.1)) }, empty: \"\"))"
+  ]
+ },
+ "Your limit": {
+  "where": [
+   "Sources/ResourceMonitor/GraphView.swift:173  let y = row(rows.count, L(\"Your limit\"), \"\\(limit)%\", Mock.muted)"
+  ]
+ },
+ "Your message": {
+  "where": [
+   "Sources/ResourceMonitor/SupportWindow.swift:94  message.setAccessibilityLabel(L(\"Your message\"))"
+  ]
+ },
+ "Your requests and our replies.": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:640  row([ticketsButton, note(L(\"Your requests and our replies.\"))]),"
+  ]
+ },
+ "Your support request couldn't be sent": {
+  "where": [
+   "Sources/MonitorCore/Outbox.swift:112  public static let refusedTitle = L(\"Your support request couldn't be sent\")"
+  ]
+ },
+ "Your support request was sent": {
+  "where": [
+   "Sources/MonitorCore/Outbox.swift:114  public static let sentTitle = L(\"Your support request was sent\")"
+  ]
+ },
+ "Your text is kept. Open Contact support to send it again.": {
+  "where": [
+   "Sources/MonitorCore/Outbox.swift:113  public static let refusedBody = L(\"Your text is kept. Open Contact support to send it again.\")"
+  ]
+ },
+ "alert above {0}%": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:108  let alert = data.memOn ? \"  \\u{b7}  \" + L(\"alert above {0}%\", data.memLimit) : \"\""
+  ]
+ },
+ "alert above {0}% for 1 minute": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:113  let alert = data.cpuOn ? \"  \\u{b7}  \" + L(\"alert above {0}% for 1 minute\", data.cpuLimit) : \"\""
+  ]
+ },
+ "all processor cores together": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:114  number(w, big: Format.percent(s.cpuPercent), sub: L(\"all processor cores together\") + alert, color: Mock.cpu,"
+  ]
+ },
+ "and {0} more": {
+  "one": "and {0} more",
+  "plural": true,
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:637  if lines.count > maxLines { shown.append(LN(\"and {0} more\", \"and {0} more\", lines.count - maxLines)) }",
+   "Sources/MonitorCore/ProcessTree.swift:655  if also.count > maxLines { more.append(LN(\"and {0} more\", \"and {0} more\", also.count - maxLines)) }"
+  ]
+ },
+ "delete data\u0004Clear": {
+  "where": [
+   "Sources/ResourceMonitor/TicketsWindow.swift:218  a.addButton(withTitle: LC(\"delete data\\u{4}Clear\"))"
+  ]
+ },
+ "feedback category\u0004Other": {
+  "where": [
+   "Sources/MonitorCore/Feedback.swift:41  case .other: return LC(\"feedback category\\u{4}Other\")"
+  ]
+ },
+ "free of {0}": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:142  (main?.label ?? L(\"Disk\"), main.map { Format.bytes($0.free) } ?? \"-\", main.map { L(\"free of {0}\", Format.bytes($0.total)) } ?? L(\"No drives monitored\"),"
+  ]
+ },
+ "free space\u0004Free": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:687  out.append(ReadoutLine(text: LC(\"free space\\u{4}Free\"), right: Format.bytes(v.free), level: 0, kind: .sub))",
+   "Sources/ResourceMonitor/DisksPane.swift:88  column(drives, \"size\", LC(\"free space\\u{4}Free\"), 190)",
+   "Sources/ResourceMonitor/WelcomeWindow.swift:197  let free = LC(\"free space\\u{4}Free\")",
+   "Sources/MonitorCore/AlertText.swift:52  case \"Free\": return LC(\"free space\\u{4}Free\")"
+  ]
+ },
+ "graphics processor busy": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:121  number(w, big: g.map(Format.percent) ?? \"-\", sub: g == nil ? L(\"Reading the GPU...\") : L(\"graphics processor busy\"),"
+  ]
+ },
+ "key\u0004Delete": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:193  b.toolTip = a == .kill ? LC(\"key\\u{4}Delete\") : (a == .killTree ? LC(\"key\\u{4}Shift-Delete\") : L(\"Asks the app to quit\"))"
+  ]
+ },
+ "key\u0004Shift-Delete": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:193  b.toolTip = a == .kill ? LC(\"key\\u{4}Delete\") : (a == .killTree ? LC(\"key\\u{4}Shift-Delete\") : L(\"Asks the app to quit\"))"
+  ]
+ },
+ "macOS couldn't end this process (error {0}).": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:612  default: return L(\"macOS couldn't end this process (error {0}).\", e)"
+  ]
+ },
+ "macOS needed more memory than was free": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:26  public static let neededMemory = N_(\"macOS needed more memory than was free\")"
+  ]
+ },
+ "macOS needed more memory than was free.": {
+  "where": [
+   "Sources/MonitorCore/Episode.swift:157  return L(\"macOS needed more memory than was free.\")"
+  ]
+ },
+ "macOS swap files": {
+  "where": [
+   "Sources/MonitorCore/Episode.swift:11  static let swapName = N_(\"macOS swap files\")"
+  ]
+ },
+ "memory\u0004Free": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:677  ReadoutLine(text: LC(\"memory\\u{4}Free\"), right: Format.bytes(s.memFree), level: 0, kind: .sub)]",
+   "Sources/ResourceMonitor/WelcomeWindow.swift:198  let labels = [L(\"CPU\"), L(\"Memory\"), LC(\"memory\\u{4}Free\"), L(\"Disks\"), \"Macintosh HD\", free, L(\"Backup\"), free, \"\"]"
+  ]
+ },
+ "memory\u0004free": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:110  sub: LC(\"memory\\u{4}free\") + \"  \\u{b7}  \" + L(\"{0} of {1} in use\", Format.bytes(s.memUsed), Format.bytes(s.memTotal)) + alert,"
+  ]
+ },
+ "monitor\u0004Display": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:571  NSTextField(labelWithString: LC(\"monitor\\u{4}Display\")), popup(\"monitor\", [L(\"Main display\")]) { s, i in s.sidebarMonitor = i }]),"
+  ]
+ },
+ "monitor this drive\u0004Monitor": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:85  column(drives, \"on\", LC(\"monitor this drive\\u{4}Monitor\"), 64)"
+  ]
+ },
+ "network\u0004down": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:130  LC(\"network\\u{4}down\") + \"  \\u{b7}  \\u{2191} \" + L(\"{0} up\", Format.mbps(s.netUpBps))"
+  ]
+ },
+ "network speed\u0004Down": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:138  t.addTableColumn(column(\"down\", LC(\"network speed\\u{4}Down\"), width: 84, right: true))"
+  ]
+ },
+ "network speed\u0004Up": {
+  "where": [
+   "Sources/ResourceMonitor/ProcessPane.swift:139  t.addTableColumn(column(\"up\", LC(\"network speed\\u{4}Up\"), width: 84, right: true))"
+  ]
+ },
+ "open a ticket\u0004Open": {
+  "where": [
+   "Sources/ResourceMonitor/TicketsWindow.swift:21  private let openButton = PrimaryButton(LC(\"open a ticket\\u{4}Open\"))",
+   "Sources/ResourceMonitor/TicketsWindow.swift:153  openButton.title = LC(\"open a ticket\\u{4}Open\")"
+  ]
+ },
+ "part of the total\u0004Share": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:98  column(folders, \"bar\", LC(\"part of the total\\u{4}Share\"), 140)"
+  ]
+ },
+ "peak {0}": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:443  value = L(\"peak {0}\", UsageChart.size(l.peak))"
+  ]
+ },
+ "right now\u0004Now": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:53  case \"Now\": return LC(\"right now\\u{4}Now\")"
+  ]
+ },
+ "screen edge\u0004Edge": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:568  row([NSTextField(labelWithString: LC(\"screen edge\\u{4}Edge\")),"
+  ]
+ },
+ "screen edge\u0004Left": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:569  popup(\"edge\", [LC(\"screen edge\\u{4}Left\"), LC(\"screen edge\\u{4}Right\")]) { s, i in s.sidebarEdge = i == 0 ? .left : .right },"
+  ]
+ },
+ "screen edge\u0004Right": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:569  popup(\"edge\", [LC(\"screen edge\\u{4}Left\"), LC(\"screen edge\\u{4}Right\")]) { s, i in s.sidebarEdge = i == 0 ? .left : .right },"
+  ]
+ },
+ "sidebar heading\u0004Monitor": {
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:180  let section = NSTextField(labelWithString: LC(\"sidebar heading\\u{4}Monitor\"))"
+  ]
+ },
+ "started by macOS or a program that has closed": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:94  case .unknown: return L(\"started by macOS or a program that has closed\")"
+  ]
+ },
+ "started by {0}": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:92  case .by(let app): return L(\"started by {0}\", app)"
+  ]
+ },
+ "started by {0}, now closed": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:93  case .closed(let name): return L(\"started by {0}, now closed\", name)"
+  ]
+ },
+ "ticket status\u0004Open": {
+  "where": [
+   "Sources/MonitorCore/SupportStore.swift:12  case .open: return LC(\"ticket status\\u{4}Open\")"
+  ]
+ },
+ "used space\u0004Used": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:87  column(drives, \"bar\", LC(\"used space\\u{4}Used\"), 180)"
+  ]
+ },
+ "{0} (app or package)": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:416  let name = r.kind == .package ? L(\"{0} (app or package)\", r.name) : r.name"
+  ]
+ },
+ "{0} (development build)": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:1038  (Bundle.main.infoDictionary?[\"CFBundleShortVersionString\"] as? String) ?? L(\"{0} (development build)\", \"2026.12.19\")"
+  ]
+ },
+ "{0} B": {
+  "where": [
+   "Sources/MonitorCore/Snapshot.swift:97  return L(\"{0} B\", String(n))"
+  ]
+ },
+ "{0} GB": {
+  "where": [
+   "Sources/ResourceMonitor/WelcomeWindow.swift:199  let values = [\"23%\", \"61%\", L(\"{0} GB\", LNum(6.2, 1)), \"\", L(\"{0} used\", \"48%\"), L(\"{0} GB\", \"250\"), L(\"{0} used\", \"12%\"),",
+   "Sources/ResourceMonitor/WelcomeWindow.swift:199  let values = [\"23%\", \"61%\", L(\"{0} GB\", LNum(6.2, 1)), \"\", L(\"{0} used\", \"48%\"), L(\"{0} GB\", \"250\"), L(\"{0} used\", \"12%\"),",
+   "Sources/ResourceMonitor/WelcomeWindow.swift:200  L(\"{0} GB\", \"880\"), \"\"]",
+   "Sources/MonitorCore/Chart.swift:380  return L(\"{0} GB\", LNumG(v / GB))"
+  ]
+ },
+ "{0} KB": {
+  "where": [
+   "Sources/MonitorCore/Snapshot.swift:96  if v >= kb { return L(\"{0} KB\", LNum(v / kb, 0)) }"
+  ]
+ },
+ "{0} MB": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:379  if metric == .network, top < GB { return L(\"{0} MB\", LNum(v / MB, 0)) }",
+   "Sources/MonitorCore/Snapshot.swift:95  if v >= kb * kb { return L(\"{0} MB\", LNum(v / (kb * kb), 0)) }"
+  ]
+ },
+ "{0} Mbps": {
+  "where": [
+   "Sources/MonitorCore/Snapshot.swift:102  return L(\"{0} Mbps\", LNum(v, v >= 100 ? 0 : 1))"
+  ]
+ },
+ "{0} TB": {
+  "where": [
+   "Sources/MonitorCore/Snapshot.swift:93  if v >= kb * kb * kb * kb { return L(\"{0} TB\", LNum(v / (kb * kb * kb * kb), 1)) }"
+  ]
+ },
+ "{0} free": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:520  case .storage: return value(\"Free\").map { L(\"{0} free\", $0) } ?? \"\""
+  ]
+ },
+ "{0} free of {1}": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:409  default: return text(tableView, col, L(\"{0} free of {1}\", Format.bytes(v.free), Format.bytes(v.total)), right: true, muted: true)",
+   "Sources/ResourceMonitor/MetricsView.swift:183  let right = L(\"{0} free of {1}\", Format.bytes(v.free), Format.bytes(v.total))"
+  ]
+ },
+ "{0} grew": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:492  case .storageSpike: short = before(\" grew by \", last: true).map { L(\"{0} grew\", $0) }"
+  ]
+ },
+ "{0} grew by {1} in {2}": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:21  public static let spikeTitle = N_(\"{0} grew by {1} in {2}\")"
+  ]
+ },
+ "{0} in a row": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:29  public static let inARow = N_(\"{0} in a row\")"
+  ]
+ },
+ "{0} in {1} items.": {
+  "one": "{0} in {1} items.",
+  "plural": true,
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:337  parts.append(LN(\"{0} in {1} items.\", \"{0} in {1} items.\", s.items, Format.bytes(s.total), s.items.formatted()))"
+  ]
+ },
+ "{0} is nearly full": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:500  case .storage: short = t.hasSuffix(\" full\") ? before(\" is \", last: true).map { L(\"{0} is nearly full\", $0) } : nil"
+  ]
+ },
+ "{0} is part of macOS. Ending it would log you out or stop your Mac, so the app doesn't do it.": {
+  "where": [
+   "Sources/MonitorCore/ProcessTree.swift:600  return L(\"{0} is part of macOS. Ending it would log you out or stop your Mac, so the app doesn't do it.\", n)"
+  ]
+ },
+ "{0} is {1} full": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:18  public static let storageTitle = N_(\"{0} is {1} full\")"
+  ]
+ },
+ "{0} minutes": {
+  "one": "{0} minute",
+  "plural": true,
+  "where": [
+   "Sources/MonitorCore/Snapshot.swift:120  return LN(\"{0} minute\", \"{0} minutes\", secs / 60)"
+  ]
+ },
+ "{0} moved over the network": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:405  return (first + last < 1 ? L(\"No network use\") : L(\"{0} moved over the network\", UsageChart.size(first + last)),"
+  ]
+ },
+ "{0} of memory was free": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:521  case .memory, .memorySpike: return (value(\"Free RAM\") ?? value(\"Free RAM now\")).map { L(\"{0} of memory was free\", $0) } ?? \"\""
+  ]
+ },
+ "{0} of {1} in use": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:110  sub: LC(\"memory\\u{4}free\") + \"  \\u{b7}  \" + L(\"{0} of {1} in use\", Format.bytes(s.memUsed), Format.bytes(s.memTotal)) + alert,"
+  ]
+ },
+ "{0} of {1} in use ({2})": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:140  L(\"{0} of {1} in use ({2})\", Format.bytes(s.memUsed), Format.bytes(s.memTotal), Format.percent(s.memPercent)), mem, 100, Mock.ram, .memory),"
+  ]
+ },
+ "{0} processes": {
+  "one": "{0} process",
+  "plural": true,
+  "where": [
+   "Sources/MonitorCore/Episode.swift:145  let who = w.count > 1 ? \"\\(w.name) (\\(LN(\"{0} process\", \"{0} processes\", w.count)))\" : w.name",
+   "Sources/MonitorCore/ProcessTree.swift:654  var more = also.prefix(maxLines).map { $0.count > 1 ? \"\\($0.name), \\(LN(\"{0} process\", \"{0} processes\", $0.count))\" : $0.name }"
+  ]
+ },
+ "{0} requests are waiting to be sent.": {
+  "one": "{0} request is waiting to be sent.",
+  "plural": true,
+  "where": [
+   "Sources/MonitorCore/Outbox.swift:118  n == 0 ? \"\" : LN(\"{0} request is waiting to be sent.\", \"{0} requests are waiting to be sent.\", n)"
+  ]
+ },
+ "{0} seconds": {
+  "one": "{0} second",
+  "plural": true,
+  "where": [
+   "Sources/ResourceMonitor/MainWindow.swift:587  popup(\"refresh\", refreshChoices.map { LN(\"{0} second\", \"{0} seconds\", $0) }) { s, i in s.refreshSecs = refreshChoices[i] }]),",
+   "Sources/MonitorCore/Snapshot.swift:119  if secs < 60 { return LN(\"{0} second\", \"{0} seconds\", secs) }"
+  ]
+ },
+ "{0} since {1}. {2} free then, {3} now": {
+  "where": [
+   "Sources/MonitorCore/Chart.swift:399  L(\"{0} since {1}. {2} free then, {3} now\", drive, since, a, b))"
+  ]
+ },
+ "{0} system processes aren't shown: macOS needs admin rights for them.": {
+  "one": "{0} system processes aren't shown: macOS needs admin rights for them.",
+  "plural": true,
+  "where": [
+   "Sources/ResourceMonitor/HoverCard.swift:136  note = LN(\"{0} system processes aren't shown: macOS needs admin rights for them.\","
+  ]
+ },
+ "{0} up": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:130  LC(\"network\\u{4}down\") + \"  \\u{b7}  \\u{2191} \" + L(\"{0} up\", Format.mbps(s.netUpBps))"
+  ]
+ },
+ "{0} used": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:686  out.append(ReadoutLine(text: v.label, right: L(\"{0} used\", Format.percent(v.usedPercent)), level: level(v.usedPercent, cfg.diskLimit, color)))",
+   "Sources/ResourceMonitor/MetricsView.swift:168  text(L(\"{0} used\", Format.percent(v.usedPercent)), NSRect(x: ix, y: g.minY + 34, width: iw, height: 16), size: 13, color: Mock.muted)",
+   "Sources/ResourceMonitor/WelcomeWindow.swift:199  let values = [\"23%\", \"61%\", L(\"{0} GB\", LNum(6.2, 1)), \"\", L(\"{0} used\", \"48%\"), L(\"{0} GB\", \"250\"), L(\"{0} used\", \"12%\"),",
+   "Sources/ResourceMonitor/WelcomeWindow.swift:199  let values = [\"23%\", \"61%\", L(\"{0} GB\", LNum(6.2, 1)), \"\", L(\"{0} used\", \"48%\"), L(\"{0} GB\", \"250\"), L(\"{0} used\", \"12%\"),"
+  ]
+ },
+ "{0} {1} full": {
+  "where": [
+   "Sources/ResourceMonitor/MetricsView.swift:205  over.append((L(\"{0} {1} full\", v.label, Format.percent(v.usedPercent)), L(\"Over your {0}% limit\", data.diskLimit)))"
+  ]
+ },
+ "{0}, grew by {1}": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:24  public static let swapGrew = N_(\"{0}, grew by {1}\")"
+  ]
+ },
+ "{0}, now closed": {
+  "where": [
+   "Sources/MonitorCore/Starters.swift:224  return from.gone == nil ? from.name : L(\"{0}, now closed\", from.name)"
+  ]
+ },
+ "{0}, through a program that has closed": {
+  "where": [
+   "Sources/MonitorCore/Starters.swift:223  if k.joined { return L(\"{0}, through a program that has closed\", from.name) }"
+  ]
+ },
+ "{0}, wrote {1} in this time": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:31  public static let wrote = N_(\"{0}, wrote {1} in this time\")"
+  ]
+ },
+ "{0}, {1} free": {
+  "where": [
+   "Sources/MonitorCore/AlertText.swift:30  public static let volumeFree = N_(\"{0}, {1} free\")"
+  ]
+ },
+ "{0}, {1} unread": {
+  "where": [
+   "Sources/ResourceMonitor/MacStyle.swift:43  setAccessibilityLabel(badge > 0 ? L(\"{0}, {1} unread\", page.title, badge) : page.title)"
+  ]
+ },
+ "{0}. {1}": {
+  "where": [
+   "Sources/ResourceMonitor/WelcomeWindow.swift:82  b.setAccessibilityLabel(L(\"{0}. {1}\", c.title, c.line))",
+   "Sources/ResourceMonitor/WelcomeWindow.swift:83  b.toolTip = L(\"{0}. {1}\", c.title, c.line)"
+  ]
+ },
+ "{0}. {1}. {2}: {3}": {
+  "where": [
+   "Sources/ResourceMonitor/GraphView.swift:100  return L(\"{0}. {1}. {2}: {3}\", t.title, t.sub, c.legendTitle, rows)"
+  ]
+ },
+ "{0}:": {
+  "where": [
+   "Sources/ResourceMonitor/ActivityPane.swift:393  add(L(\"{0}:\", AlertText.label(d.label)) + \" \", body, Mock.muted)"
+  ]
+ },
+ "{0}: folders by size": {
+  "where": [
+   "Sources/ResourceMonitor/DisksPane.swift:323  folderHead.stringValue = f == d.id ? L(\"{0}: folders by size\", d.label) : \"\\(d.label): \\(f)\""
+  ]
+ },
+ "{0}: {1}.": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:376  why = L(\"{0}: {1}.\", AlertText.label(c.label), AlertText.value(c.value))"
+  ]
+ },
+ "↑ Up": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:681  ReadoutLine(text: L(\"\\u{2191} Up\"), right: Format.mbps(s.netUpBps), level: 0)]"
+  ]
+ },
+ "↓ Down": {
+  "where": [
+   "Sources/ResourceMonitor/AppDelegate.swift:680  ReadoutLine(text: L(\"\\u{2193} Down\"), right: Format.mbps(s.netDownBps), level: 0),"
+  ]
+ }
+}
