@@ -1,11 +1,13 @@
 import Foundation
 
-// Translations of every user-facing string, in 50 languages.
+// Translations of every user-facing string, in 120 languages.
 //
 // - Source strings are the English text (gettext style), as in L with "Memory".
-// - Each language is one JSON file, i18n/<tag>.json at the repo root, copied
-//   by scripts/make-app.sh into Contents/Resources/i18n. The same files and
-//   format as the Windows app.
+// - Each language is one gettext PO file, i18n/<tag>.po at the repo root
+//   (Weblate edits them; see WEBLATE.md), the same format as the Windows app.
+//   scripts/make-app.sh turns them into Contents/Resources/i18n/<tag>.json
+//   (python3 scripts/i18n.py json), which this file reads. Unreviewed
+//   ("fuzzy") translations are shown too.
 // - Placeholders are positional: {0}, {1}. A literal brace is {{ or }}.
 // - Plurals use the CLDR categories for whole numbers:
 //   LN with "{0} alert", "{0} alerts" and n.
@@ -22,33 +24,247 @@ public struct L10nLanguage: Sendable, Equatable {
     public let tag: String
     public let native: String
     public let rtl: Bool
+    public let rule: L10nRule
+    public let decimal: Character
 }
 
 public enum L10nPlural: String, Sendable, CaseIterable {
     case zero, one, two, few, many, other
 }
 
-public enum L10n {
-    private static let names: [(String, String)] = [
-        ("en", "English"), ("es", "Español (España)"), ("es-419", "Español (Latinoamérica)"),
-        ("pt-BR", "Português (Brasil)"), ("pt-PT", "Português (Portugal)"), ("fr", "Français"),
-        ("de", "Deutsch"), ("it", "Italiano"), ("nl", "Nederlands"), ("pl", "Polski"),
-        ("uk", "Українська"), ("ru", "Русский"), ("ro", "Română"), ("el", "Ελληνικά"),
-        ("cs", "Čeština"), ("hu", "Magyar"), ("sv", "Svenska"), ("da", "Dansk"),
-        ("nb", "Norsk bokmål"), ("fi", "Suomi"), ("sk", "Slovenčina"), ("bg", "Български"),
-        ("sr-Latn", "Srpski (latinica)"), ("hr", "Hrvatski"), ("tr", "Türkçe"),
-        ("ar", "العربية"), ("he", "עברית"), ("fa", "فارسی"), ("ur", "اردو"),
-        ("hi", "हिन्दी"), ("bn", "বাংলা"), ("pa", "ਪੰਜਾਬੀ"), ("mr", "मराठी"),
-        ("gu", "ગુજરાતી"), ("ta", "தமிழ்"), ("te", "తెలుగు"), ("kn", "ಕನ್ನಡ"),
-        ("ml", "മലയാളം"), ("or", "ଓଡ଼ିଆ"), ("id", "Bahasa Indonesia"), ("ms", "Bahasa Melayu"),
-        ("vi", "Tiếng Việt"), ("th", "ไทย"), ("fil", "Filipino"), ("ja", "日本語"),
-        ("ko", "한국어"), ("zh-Hans", "简体中文"), ("zh-Hant", "繁體中文"), ("sw", "Kiswahili"),
-        ("am", "አማርኛ"),
-    ]
+/// CLDR 46 cardinal plural rules for whole numbers, grouped by the languages
+/// that share them. The same rules, as gettext formulas, are in each PO
+/// file's header (scripts/i18n.py, PLURALS); a test checks they agree.
+public enum L10nRule: String, Sendable {
+    case one1, one01, other, ru, pl, cs, bcs, ro, ar, he, fil, lv, lt, sl, mk, ga, cy, mt, gd, br
 
-    public static let languages: [L10nLanguage] = names.map { pair in
-        L10nLanguage(tag: pair.0, native: pair.1, rtl: ["ar", "he", "fa", "ur"].contains(pair.0))
+    /// The categories a whole number can land in, in PO msgstr[] order.
+    public var categories: [L10nPlural] {
+        switch self {
+        case .one1, .one01, .fil, .mk: return [.one, .other]
+        case .other: return [.other]
+        case .ru, .pl: return [.one, .few, .many]
+        case .cs, .bcs, .ro, .lt: return [.one, .few, .other]
+        case .ar, .cy: return [.zero, .one, .two, .few, .many, .other]
+        case .he: return [.one, .two, .other]
+        case .lv: return [.zero, .one, .other]
+        case .sl, .gd: return [.one, .two, .few, .other]
+        case .ga, .mt, .br: return [.one, .two, .few, .many, .other]
+        }
     }
+
+    public func category(_ number: Int) -> L10nPlural {
+        let n = abs(number)
+        let m10 = n % 10
+        let m100 = n % 100
+        let slavicFew = (2...4).contains(m10) && !(12...14).contains(m100)
+        let teen = (11...19).contains(m100)
+        switch self {
+        case .one1:
+            return n == 1 ? .one : .other
+        case .one01:
+            return n <= 1 ? .one : .other
+        case .other:
+            return .other
+        case .ru:
+            if m10 == 1 && m100 != 11 { return .one }
+            return slavicFew ? .few : .many
+        case .pl:
+            if n == 1 { return .one }
+            return slavicFew ? .few : .many
+        case .cs:
+            if n == 1 { return .one }
+            return (2...4).contains(n) ? .few : .other
+        case .bcs:
+            if m10 == 1 && m100 != 11 { return .one }
+            return slavicFew ? .few : .other
+        case .ro:
+            if n == 1 { return .one }
+            return (n == 0 || (1...19).contains(m100)) ? .few : .other
+        case .ar:
+            if n == 0 { return .zero }
+            if n == 1 { return .one }
+            if n == 2 { return .two }
+            if (3...10).contains(m100) { return .few }
+            if (11...99).contains(m100) { return .many }
+            return .other
+        case .he:
+            if n == 1 { return .one }
+            return n == 2 ? .two : .other
+        case .fil:
+            return (n <= 3 || ![4, 6, 9].contains(m10)) ? .one : .other
+        case .lv:
+            if m10 == 0 || teen { return .zero }
+            return (m10 == 1 && m100 != 11) ? .one : .other
+        case .lt:
+            if m10 == 1 && !teen { return .one }
+            return (m10 >= 2 && !teen) ? .few : .other
+        case .sl:
+            if m100 == 1 { return .one }
+            if m100 == 2 { return .two }
+            return (m100 == 3 || m100 == 4) ? .few : .other
+        case .mk:
+            return (m10 == 1 && m100 != 11) ? .one : .other
+        case .ga:
+            if n == 1 { return .one }
+            if n == 2 { return .two }
+            if (3...6).contains(n) { return .few }
+            return (7...10).contains(n) ? .many : .other
+        case .cy:
+            switch n {
+            case 0: return .zero
+            case 1: return .one
+            case 2: return .two
+            case 3: return .few
+            case 6: return .many
+            default: return .other
+            }
+        case .mt:
+            if n == 1 { return .one }
+            if n == 2 { return .two }
+            if n == 0 || (3...10).contains(m100) { return .few }
+            return teen ? .many : .other
+        case .gd:
+            if n == 1 || n == 11 { return .one }
+            if n == 2 || n == 12 { return .two }
+            return ((3...10).contains(n) || (13...19).contains(n)) ? .few : .other
+        case .br:
+            if m10 == 1 && ![11, 71, 91].contains(m100) { return .one }
+            if m10 == 2 && ![12, 72, 92].contains(m100) { return .two }
+            let tens = (10...19).contains(m100) || (70...79).contains(m100) || (90...99).contains(m100)
+            if [3, 4, 9].contains(m10) && !tens { return .few }
+            if n != 0 && n % 1_000_000 == 0 { return .many }
+            return .other
+        }
+    }
+}
+
+public enum L10n {
+    /// The 120 languages, English first: generated from
+    /// scripts/i18n-languages.json, the list both apps and the translation
+    /// tool share (a test checks they match).
+    public static let languages: [L10nLanguage] = [
+        L10nLanguage(tag: "en", native: "English", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "es", native: "Español (España)", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "es-419", native: "Español (Latinoamérica)", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "pt-BR", native: "Português (Brasil)", rtl: false, rule: .one01, decimal: ","),
+        L10nLanguage(tag: "pt-PT", native: "Português (Portugal)", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "fr", native: "Français (France)", rtl: false, rule: .one01, decimal: ","),
+        L10nLanguage(tag: "fr-CA", native: "Français (Canada)", rtl: false, rule: .one01, decimal: ","),
+        L10nLanguage(tag: "en-GB", native: "English (UK)", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "de", native: "Deutsch", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "it", native: "Italiano", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "nl", native: "Nederlands", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "pl", native: "Polski", rtl: false, rule: .pl, decimal: ","),
+        L10nLanguage(tag: "uk", native: "Українська", rtl: false, rule: .ru, decimal: ","),
+        L10nLanguage(tag: "ru", native: "Русский", rtl: false, rule: .ru, decimal: ","),
+        L10nLanguage(tag: "be", native: "Беларуская", rtl: false, rule: .ru, decimal: ","),
+        L10nLanguage(tag: "ro", native: "Română", rtl: false, rule: .ro, decimal: ","),
+        L10nLanguage(tag: "el", native: "Ελληνικά", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "cs", native: "Čeština", rtl: false, rule: .cs, decimal: ","),
+        L10nLanguage(tag: "sk", native: "Slovenčina", rtl: false, rule: .cs, decimal: ","),
+        L10nLanguage(tag: "hu", native: "Magyar", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "sv", native: "Svenska", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "da", native: "Dansk", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "nb", native: "Norsk bokmål", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "fi", native: "Suomi", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "is", native: "Íslenska", rtl: false, rule: .mk, decimal: ","),
+        L10nLanguage(tag: "et", native: "Eesti", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "lv", native: "Latviešu", rtl: false, rule: .lv, decimal: ","),
+        L10nLanguage(tag: "lt", native: "Lietuvių", rtl: false, rule: .lt, decimal: ","),
+        L10nLanguage(tag: "sl", native: "Slovenščina", rtl: false, rule: .sl, decimal: ","),
+        L10nLanguage(tag: "hr", native: "Hrvatski", rtl: false, rule: .bcs, decimal: ","),
+        L10nLanguage(tag: "bs", native: "Bosanski", rtl: false, rule: .bcs, decimal: ","),
+        L10nLanguage(tag: "sr-Latn", native: "Srpski (latinica)", rtl: false, rule: .bcs, decimal: ","),
+        L10nLanguage(tag: "sr-Cyrl", native: "Српски (ћирилица)", rtl: false, rule: .bcs, decimal: ","),
+        L10nLanguage(tag: "mk", native: "Македонски", rtl: false, rule: .mk, decimal: ","),
+        L10nLanguage(tag: "bg", native: "Български", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "sq", native: "Shqip", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "ca", native: "Català", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "eu", native: "Euskara", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "gl", native: "Galego", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "ga", native: "Gaeilge", rtl: false, rule: .ga, decimal: "."),
+        L10nLanguage(tag: "cy", native: "Cymraeg", rtl: false, rule: .cy, decimal: "."),
+        L10nLanguage(tag: "gd", native: "Gàidhlig", rtl: false, rule: .gd, decimal: "."),
+        L10nLanguage(tag: "br", native: "Brezhoneg", rtl: false, rule: .br, decimal: ","),
+        L10nLanguage(tag: "mt", native: "Malti", rtl: false, rule: .mt, decimal: "."),
+        L10nLanguage(tag: "lb", native: "Lëtzebuergesch", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "fy", native: "Frysk", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "tr", native: "Türkçe", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "az", native: "Azərbaycan dili", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "kk", native: "Қазақ тілі", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "uz", native: "Oʻzbekcha", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "ky", native: "Кыргызча", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "tk", native: "Türkmençe", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "tg", native: "Тоҷикӣ", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "tt", native: "Татарча", rtl: false, rule: .other, decimal: ","),
+        L10nLanguage(tag: "mn", native: "Монгол", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "hy", native: "Հայերեն", rtl: false, rule: .one01, decimal: ","),
+        L10nLanguage(tag: "ka", native: "ქართული", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "ar", native: "العربية", rtl: true, rule: .ar, decimal: "."),
+        L10nLanguage(tag: "he", native: "עברית", rtl: true, rule: .he, decimal: "."),
+        L10nLanguage(tag: "fa", native: "فارسی", rtl: true, rule: .one01, decimal: "."),
+        L10nLanguage(tag: "ur", native: "اردو", rtl: true, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "ps", native: "پښتو", rtl: true, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "sd", native: "سنڌي", rtl: true, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "ckb", native: "کوردیی ناوەندی", rtl: true, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "ug", native: "ئۇيغۇرچە", rtl: true, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "kmr", native: "Kurdî (Kurmancî)", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "hi", native: "हिन्दी", rtl: false, rule: .one01, decimal: "."),
+        L10nLanguage(tag: "bn", native: "বাংলা", rtl: false, rule: .one01, decimal: "."),
+        L10nLanguage(tag: "pa", native: "ਪੰਜਾਬੀ", rtl: false, rule: .one01, decimal: "."),
+        L10nLanguage(tag: "mr", native: "मराठी", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "gu", native: "ગુજરાતી", rtl: false, rule: .one01, decimal: "."),
+        L10nLanguage(tag: "ta", native: "தமிழ்", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "te", native: "తెలుగు", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "kn", native: "ಕನ್ನಡ", rtl: false, rule: .one01, decimal: "."),
+        L10nLanguage(tag: "ml", native: "മലയാളം", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "or", native: "ଓଡ଼ିଆ", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "as", native: "অসমীয়া", rtl: false, rule: .one01, decimal: "."),
+        L10nLanguage(tag: "ne", native: "नेपाली", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "si", native: "සිංහල", rtl: false, rule: .one01, decimal: "."),
+        L10nLanguage(tag: "kok", native: "कोंकणी", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "mai", native: "मैथिली", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "id", native: "Bahasa Indonesia", rtl: false, rule: .other, decimal: ","),
+        L10nLanguage(tag: "ms", native: "Bahasa Melayu", rtl: false, rule: .other, decimal: "."),
+        L10nLanguage(tag: "jv", native: "Basa Jawa", rtl: false, rule: .other, decimal: "."),
+        L10nLanguage(tag: "su", native: "Basa Sunda", rtl: false, rule: .other, decimal: "."),
+        L10nLanguage(tag: "vi", native: "Tiếng Việt", rtl: false, rule: .other, decimal: ","),
+        L10nLanguage(tag: "th", native: "ไทย", rtl: false, rule: .other, decimal: "."),
+        L10nLanguage(tag: "lo", native: "ລາວ", rtl: false, rule: .other, decimal: ","),
+        L10nLanguage(tag: "km", native: "ខ្មែរ", rtl: false, rule: .other, decimal: ","),
+        L10nLanguage(tag: "my", native: "မြန်မာ", rtl: false, rule: .other, decimal: "."),
+        L10nLanguage(tag: "fil", native: "Filipino", rtl: false, rule: .fil, decimal: "."),
+        L10nLanguage(tag: "ceb", native: "Cebuano", rtl: false, rule: .fil, decimal: "."),
+        L10nLanguage(tag: "ja", native: "日本語", rtl: false, rule: .other, decimal: "."),
+        L10nLanguage(tag: "ko", native: "한국어", rtl: false, rule: .other, decimal: "."),
+        L10nLanguage(tag: "zh-Hans", native: "简体中文", rtl: false, rule: .other, decimal: "."),
+        L10nLanguage(tag: "zh-Hant", native: "繁體中文", rtl: false, rule: .other, decimal: "."),
+        L10nLanguage(tag: "mi", native: "Te Reo Māori", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "sw", native: "Kiswahili", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "am", native: "አማርኛ", rtl: false, rule: .one01, decimal: "."),
+        L10nLanguage(tag: "ti", native: "ትግርኛ", rtl: false, rule: .one01, decimal: "."),
+        L10nLanguage(tag: "om", native: "Afaan Oromoo", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "so", native: "Soomaali", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "ha", native: "Hausa", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "yo", native: "Yorùbá", rtl: false, rule: .other, decimal: "."),
+        L10nLanguage(tag: "ig", native: "Igbo", rtl: false, rule: .other, decimal: "."),
+        L10nLanguage(tag: "zu", native: "isiZulu", rtl: false, rule: .one01, decimal: "."),
+        L10nLanguage(tag: "xh", native: "isiXhosa", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "af", native: "Afrikaans", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "st", native: "Sesotho", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "tn", native: "Setswana", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "nso", native: "Sesotho sa Leboa", rtl: false, rule: .one01, decimal: ","),
+        L10nLanguage(tag: "rw", native: "Ikinyarwanda", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "sn", native: "chiShona", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "ny", native: "Chichewa", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "mg", native: "Malagasy", rtl: false, rule: .one01, decimal: ","),
+        L10nLanguage(tag: "ln", native: "Lingála", rtl: false, rule: .one01, decimal: ","),
+        L10nLanguage(tag: "wo", native: "Wolof", rtl: false, rule: .other, decimal: ","),
+        L10nLanguage(tag: "qu", native: "Runasimi", rtl: false, rule: .one1, decimal: "."),
+        L10nLanguage(tag: "gn", native: "Avañe'ẽ", rtl: false, rule: .one1, decimal: ","),
+        L10nLanguage(tag: "ht", native: "Kreyòl ayisyen", rtl: false, rule: .one1, decimal: "."),
+    ]
 
     /// The catalog for this run.
     public static let shared: L10nCatalog = {
@@ -83,80 +299,40 @@ public enum L10n {
             tag = (rest.isEmpty || rest.contains("es")) ? "es" : "es-419"
         case "pt":
             tag = rest.contains(where: { ["pt", "ao", "mz"].contains($0) }) ? "pt-PT" : "pt-BR"
+        case "fr":
+            tag = rest.contains("ca") ? "fr-CA" : "fr"
+        case "en":
+            let british: Set<String> = ["gb", "uk", "ie", "au", "nz", "in", "za", "sg", "pk", "hk", "mt", "ng", "ke"]
+            tag = rest.contains(where: { british.contains($0) }) ? "en-GB" : "en"
+        case "sr":
+            // Apple's plain "sr" is Cyrillic; Windows says sr-Latn or sr-Cyrl.
+            tag = rest.contains("latn") ? "sr-Latn" : "sr-Cyrl"
+        case "sh": tag = "sr-Latn"
+        case "ku":
+            tag = rest.contains(where: { ["arab", "iq", "ir"].contains($0) }) ? "ckb" : "kmr"
         case "no", "nb", "nn": tag = "nb"
         case "tl", "fil": tag = "fil"
-        case "sr", "sh", "bs": tag = "sr-Latn"
         case "iw": tag = "he"
         case "in": tag = "id"
+        case "jw": tag = "jv"
         default: tag = lang
         }
         return find(tag)
     }
 
-    /// CLDR cardinal plural category for the whole number n.
+    /// The plural category of the whole number n in language tag.
     public static func pluralCategory(_ tag: String, _ n: Int) -> L10nPlural {
-        let n = abs(n)
-        let m10 = n % 10, m100 = n % 100
-        let slavicFew = (2...4).contains(m10) && !(12...14).contains(m100)
-        let base = tag.split(separator: "-").first.map(String.init) ?? tag
-        switch base {
-        case "ja", "ko", "zh", "th", "vi", "id", "ms":
-            return .other
-        case "fr", "hi", "bn", "gu", "kn", "fa", "am", "pa":
-            return n <= 1 ? .one : .other
-        case "pt" where tag != "pt-PT":
-            return n <= 1 ? .one : .other
-        case "ru", "uk":
-            if m10 == 1 && m100 != 11 { return .one }
-            return slavicFew ? .few : .many
-        case "pl":
-            if n == 1 { return .one }
-            return slavicFew ? .few : .many
-        case "cs", "sk":
-            if n == 1 { return .one }
-            return (2...4).contains(n) ? .few : .other
-        case "hr", "sr":
-            if m10 == 1 && m100 != 11 { return .one }
-            return slavicFew ? .few : .other
-        case "ro":
-            if n == 1 { return .one }
-            // CLDR: n = 0, or n % 100 = 1..19 (101 and 1001 too; 1 is "one").
-            return (n == 0 || (1...19).contains(m100)) ? .few : .other
-        case "ar":
-            switch n {
-            case 0: return .zero
-            case 1: return .one
-            case 2: return .two
-            default:
-                if (3...10).contains(m100) { return .few }
-                if (11...99).contains(m100) { return .many }
-                return .other
-            }
-        case "he":
-            return n == 1 ? .one : (n == 2 ? .two : .other)
-        case "fil":
-            return (n <= 3 || ![4, 6, 9].contains(m10)) ? .one : .other
-        default:
-            return n == 1 ? .one : .other
-        }
+        (find(tag)?.rule ?? .one1).category(n)
     }
 
+    /// The categories a translation must give for tag.
     public static func requiredCategories(_ tag: String) -> Set<L10nPlural> {
-        let base = tag.split(separator: "-").first.map(String.init) ?? tag
-        switch base {
-        case "ja", "ko", "zh", "th", "vi", "id", "ms": return [.other]
-        case "ru", "uk", "pl": return [.one, .few, .many]
-        case "cs", "sk", "hr", "sr", "ro": return [.one, .few, .other]
-        case "ar": return [.zero, .one, .two, .few, .many, .other]
-        case "he": return [.one, .two, .other]
-        default: return [.one, .other]
-        }
+        Set((find(tag)?.rule ?? .one1).categories)
     }
 
+    /// The decimal separator people write in tag's region ("3,5 GB" in German).
     public static func decimalSeparator(_ tag: String) -> Character {
-        let comma: Set<String> = ["es", "pt-BR", "pt-PT", "fr", "de", "it", "nl", "pl", "uk", "ru", "ro", "el",
-                                  "cs", "hu", "sv", "da", "nb", "fi", "sk", "bg", "sr-Latn", "hr", "tr", "id", "vi"]
-        return comma.contains(tag) ? "," : "."
+        find(tag)?.decimal ?? "."
     }
 
     /// Puts args into {0}, {1} ...; {{ and }} are literal braces. An index

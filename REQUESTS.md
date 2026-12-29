@@ -4,7 +4,7 @@ Checked against the code before every push. Each report goes item by item
 through this list and names anything that isn't done. Status is for this
 repo; the Windows repo has its own copy.
 
-Summary: 61 done, 14 partly, 2 not applicable.
+Summary: 61 done, 15 partly, 2 not applicable.
 
 | # | Request | Asked | Status | Notes |
 |---|---|---|---|---|
@@ -84,4 +84,5 @@ Summary: 61 done, 14 partly, 2 not applicable.
 | 74 | Java is still not under Claude though the app ran for days: why, and fix it in both apps | 29 Dec | Partly | A helper that lives a few milliseconds is never seen. The app is now found by the settings a program got from its starter (REVIEW 78; GitHub has to compile and test it) |
 | 75 | Call the app Mecres.Resource.Monitor.app, as on Windows | 29 Dec | Partly | The app, the program in it and the release zip have the new name; the title, settings and permissions id stay. Left: a build on a Mac |
 | 76 | One privacy page for both apps, with a button to it | 29 Dec | Partly | The Privacy policy button opens mecres.com/privacy-resource-monitor. Left: put the page live |
-| 77 | Translate every string of the app into the top 50 languages, natural wording as spoken in each region, not literal | 29 Dec | Partly | Every user-facing string goes through the translation engine (i18n/source.json, 461 strings); the app ships one .lproj per language, so macOS offers the per-app language and mirrors Arabic, Hebrew, Persian and Urdu. Left: the 49 translation files (i18n/<tag>.json), a build on a Mac, and a look at long and right-to-left languages by hand |
+| 77 | Translate every string of the app into the top 50 languages (raised to 120 on 29 Dec), natural wording as spoken in each region, not literal | 29 Dec | Partly | All 461 strings in 119 languages plus English (i18n/<tag>.po), checked by scripts/i18n.py check; right-to-left for Arabic, Hebrew, Persian, Urdu, Pashto, Sindhi, Central Kurdish, Uyghur. Machine translations, marked fuzzy. Left: a build and the tests on a Mac (CI), a look at long and right-to-left languages on screen, native-speaker review, lawyer review of the consent and privacy text |
+| 78 | Get the repo ready for Hosted Weblate, with review mode so nothing is final until a trusted reviewer approves it | 29 Dec | Partly | PO files with English as source; WEBLATE.md has the exact component settings, the review settings and the owner's steps; docs/TRANSLATING.md for translators. Left: the owner's sign-up, the free hosting request and the setup in Weblate |

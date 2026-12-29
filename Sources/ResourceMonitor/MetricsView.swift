@@ -238,7 +238,7 @@ final class MetricsView: NSView {
         card(g)
         text(label, NSRect(x: 20, y: g.minY + 14, width: g.width - 40, height: 18), weight: .semibold)
         // English says "readings" for any count, as before.
-        text(LN("The last {0} readings", "The last {0} readings", values.count), NSRect(x: 20, y: g.minY + 34, width: g.width - 40, height: 16), size: 13, color: Mock.muted)
+        text(LN("The last {0} reading", "The last {0} readings", values.count), NSRect(x: 20, y: g.minY + 34, width: g.width - 40, height: 16), size: 13, color: Mock.muted)
         area(NSRect(x: 20, y: g.minY + 60, width: g.width - 40, height: g.height - 80), values, max: top, color)
     }
 }

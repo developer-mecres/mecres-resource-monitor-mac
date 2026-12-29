@@ -56,11 +56,18 @@ final class L10nTests: XCTestCase {
         XCTAssertEqual(L10n.choose(["zh-HK"]).tag, "zh-Hant")
         XCTAssertEqual(L10n.choose(["zh-Hant-TW"]).tag, "zh-Hant")
         XCTAssertEqual(L10n.choose(["zh-Hans-CN"]).tag, "zh-Hans")
-        XCTAssertEqual(L10n.choose(["sr-Cyrl"]).tag, "sr-Latn")
+        XCTAssertEqual(L10n.choose(["sr-Cyrl"]).tag, "sr-Cyrl")
+        XCTAssertEqual(L10n.choose(["sr"]).tag, "sr-Cyrl")
+        XCTAssertEqual(L10n.choose(["sr-Latn"]).tag, "sr-Latn")
+        XCTAssertEqual(L10n.choose(["en-GB"]).tag, "en-GB")
+        XCTAssertEqual(L10n.choose(["en-US"]).tag, "en")
+        XCTAssertEqual(L10n.choose(["ku-IQ"]).tag, "ckb")
+        XCTAssertEqual(L10n.choose(["ku"]).tag, "kmr")
         XCTAssertEqual(L10n.choose(["nn"]).tag, "nb")
         XCTAssertEqual(L10n.choose(["no"]).tag, "nb")
         XCTAssertEqual(L10n.choose(["iw"]).tag, "he")
-        XCTAssertEqual(L10n.choose(["fr_CA"]).tag, "fr")
+        XCTAssertEqual(L10n.choose(["fr_CA"]).tag, "fr-CA")
+        XCTAssertEqual(L10n.choose(["fr_BE"]).tag, "fr")
         XCTAssertEqual(L10n.choose(["de-DE@calendar=gregorian"]).tag, "de")
     }
 
@@ -72,11 +79,45 @@ final class L10nTests: XCTestCase {
         XCTAssertEqual(L10n.choose(["xx", "de", "fr"]).tag, "de")
     }
 
-    func testFiftyLanguagesFourRightToLeft() {
-        XCTAssertEqual(L10n.languages.count, 50)
-        XCTAssertEqual(Set(L10n.languages.map(\.tag)).count, 50)
-        XCTAssertEqual(Set(L10n.languages.filter(\.rtl).map(\.tag)), ["ar", "he", "fa", "ur"])
+    /// The repo root: Tests/MonitorCoreTests/L10nTests.swift, three up.
+    private var repoRoot: URL {
+        URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    }
+
+    func testLanguagesMatchTheSharedList() throws {
+        let data = try Data(contentsOf: repoRoot.appendingPathComponent("scripts/i18n-languages.json"))
+        let object = try JSONSerialization.jsonObject(with: data)
+        let rows = try XCTUnwrap(object as? [[Any]])
+        XCTAssertEqual(L10n.languages.count, 120)
+        XCTAssertEqual(rows.count, L10n.languages.count)
+        for (row, l) in zip(rows, L10n.languages) {
+            XCTAssertEqual(row[0] as? String, l.tag)
+            XCTAssertEqual(row[2] as? String, l.native, l.tag)
+            XCTAssertEqual(row[3] as? Bool, l.rtl, l.tag)
+            XCTAssertEqual(row[4] as? String, l.rule.rawValue, l.tag)
+            XCTAssertEqual(row[5] as? String, String(l.decimal), l.tag)
+        }
+        XCTAssertEqual(Set(L10n.languages.map(\.tag)).count, 120)
+        XCTAssertEqual(Set(L10n.languages.filter(\.rtl).map(\.tag)), ["ar", "he", "fa", "ur", "ps", "sd", "ckb", "ug"])
         XCTAssertEqual(L10n.languages[0].tag, "en")
+    }
+
+    /// The Swift rules give the same category as the gettext formula in each
+    /// PO header (i18n/plural-table.json, from scripts/i18n.py plural-table).
+    func testPluralRulesMatchThePOHeaders() throws {
+        let data = try Data(contentsOf: repoRoot.appendingPathComponent("i18n/plural-table.json"))
+        let object = try JSONSerialization.jsonObject(with: data)
+        let table = try XCTUnwrap(object as? [String: String])
+        let initial: [L10nPlural: Character] = [.zero: "z", .one: "o", .two: "t", .few: "f", .many: "m", .other: "x"]
+        for l in L10n.languages {
+            let row = try XCTUnwrap(table[l.tag], l.tag)
+            let want = Array(row)
+            for n in 0..<want.count where initial[l.rule.category(n)] != want[n] {
+                XCTFail("\(l.tag): \(n) is \(l.rule.category(n)), the PO header says \(want[n])")
+                break
+            }
+        }
+        XCTAssertEqual(L10nRule.br.category(1_000_000), .many)
     }
 
     // MARK: Plurals
@@ -216,10 +257,10 @@ final class L10nTests: XCTestCase {
 
     // MARK: The language files
 
-    /// i18n/ at the repo root: Tests/MonitorCoreTests/L10nTests.swift, three up.
+    /// The app's language files as the build makes them from i18n/*.po:
+    /// python3 scripts/i18n.py json build/i18n-json (CI runs it first).
     private var i18nDir: URL {
-        URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("i18n", isDirectory: true)
+        repoRoot.appendingPathComponent("build/i18n-json", isDirectory: true)
     }
 
     private func readJSON(_ url: URL) -> [String: Any]? {
@@ -227,19 +268,18 @@ final class L10nTests: XCTestCase {
         return (try? JSONSerialization.jsonObject(with: d)) as? [String: Any]
     }
 
-    /// Every language file has every string of source.json, of the same kind,
+    /// Every language file has the strings of messages.pot, of the same kind,
     /// with the same placeholders, every plural form the language needs, no
-    /// empty text and nothing extra. Until the translations are in, this
-    /// fails for each missing file.
+    /// empty text and nothing extra.
     func testEveryLanguageFileMatchesTheSource() throws {
-        guard let source = readJSON(i18nDir.appendingPathComponent("source.json")) else {
-            return XCTFail("i18n/source.json is missing or damaged: run python3 scripts/i18n.py extract")
+        guard let source = readJSON(i18nDir.appendingPathComponent("_source.json")) else {
+            throw XCTSkip("run python3 scripts/i18n.py json build/i18n-json first (CI does)")
         }
         XCTAssertGreaterThan(source.count, 100, "source.json looks too small")
         for l in L10n.languages.dropFirst() {
             let url = i18nDir.appendingPathComponent("\(l.tag).json")
             guard FileManager.default.fileExists(atPath: url.path) else {
-                XCTFail("\(l.tag): i18n/\(l.tag).json is missing")
+                XCTFail("\(l.tag): i18n/\(l.tag).po is missing")
                 continue
             }
             guard let file = readJSON(url) else {
@@ -250,11 +290,15 @@ final class L10nTests: XCTestCase {
                 XCTAssertNoThrow(try L10nCatalog.parse(language: l, data: data), "\(l.tag): the app can't load it")
             }
             var problems: [String] = []
+            // A new string may wait for its translations (English is shown),
+            // but a language with more than a tenth missing is broken.
+            // python3 scripts/i18n.py check --strict requires all of them.
+            var untranslated = 0
             for (key, entry) in source {
                 let plural = (entry as? [String: Any])?["plural"] as? Bool == true
                 let want = L10n.placeholders(key)
                 guard let value = file[key] else {
-                    problems.append("missing: \(key)")
+                    untranslated += 1
                     continue
                 }
                 if plural {
@@ -287,8 +331,11 @@ final class L10nTests: XCTestCase {
                     if L10n.placeholders(text) != want { problems.append("placeholders \(L10n.placeholders(text)) != \(want): \(key)") }
                 }
             }
+            if untranslated * 10 > source.count {
+                problems.append("\(untranslated) of \(source.count) strings untranslated")
+            }
             for key in file.keys where !key.hasPrefix("_") && source[key] == nil {
-                problems.append("extra key, not in source.json: \(key)")
+                problems.append("extra key, not in messages.pot: \(key)")
             }
             if !problems.isEmpty {
                 XCTFail("\(l.tag): \(problems.count) problems, first: " + problems.sorted().prefix(10).joined(separator: " | "))
@@ -296,11 +343,11 @@ final class L10nTests: XCTestCase {
         }
     }
 
-    /// Every key of source.json is one the extractor can find again: no
+    /// Every key of messages.pot is one the extractor can find again: no
     /// interpolation, and the context marker only in context keys.
     func testSourceKeysAreClean() throws {
-        guard let source = readJSON(i18nDir.appendingPathComponent("source.json")) else {
-            return XCTFail("i18n/source.json is missing or damaged")
+        guard let source = readJSON(i18nDir.appendingPathComponent("_source.json")) else {
+            throw XCTSkip("run python3 scripts/i18n.py json build/i18n-json first (CI does)")
         }
         for key in source.keys {
             XCTAssertFalse(key.contains("\\("), "interpolation in a key: \(key)")
